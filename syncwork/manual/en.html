@@ -1,0 +1,366 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: 'Segoe UI'; font-size: 10.5pt; color: #223247; }
+h1 { font-size: 20pt; color: #13253d; }
+h2 { font-size: 15pt; color: #008b80; margin-top: 22px; }
+h3 { font-size: 11.5pt; color: #13253d; margin-top: 12px; }
+p, li { margin-top: 3px; margin-bottom: 3px; }
+.note { background-color: #e7f5f3; padding: 8px; }
+.warn { background-color: #fff4e5; padding: 8px; }
+td { padding: 4px 8px; }
+th { background-color: #edf2f7; padding: 4px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<p align="center"><img src="../assets/syncwork-logo.svg" width="170"></p>
+<h1>SyncWork — User Guide</h1>
+<p>SyncWork is a personal, offline desktop application that keeps your tasks, calendar, projects, meeting notes,
+people and file attachments in one place. All data is stored encrypted on your computer.
+You can open this guide at any time with <b>F1</b>.</p>
+
+<h3>Contents</h3>
+<ol>
+<li><a href="#start">Getting started: password, sign-in and locking</a></li>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#tasks">My Tasks</a></li>
+<li><a href="#attachments">Attachments and images</a></li>
+<li><a href="#calendar">Calendar</a></li>
+<li><a href="#projects">Projects</a></li>
+<li><a href="#meetings">Meeting Notes and info notes</a></li>
+<li><a href="#people">People</a></li>
+<li><a href="#search">Global search and keyboard shortcuts</a></li>
+<li><a href="#settings">Settings: language, password, notifications, backups</a></li>
+<li><a href="#security">Your data and security</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+</ol>
+
+<a name="start"></a><h2>1. Getting started: password, sign-in and locking</h2>
+<p><img src="images/en/08-login.png" width="420"></p>
+<ul>
+<li><b>First start:</b> create your own password of at least 6 characters and enter it twice. There is no built-in or default password.</li>
+<li><b>Later starts:</b> sign in with the same password. With a wrong password the records do not open.</li>
+<li><b>Main window:</b> after signing in, the menu on the left lists, under the logo, <b>Overview</b>, <b>My Tasks</b>,
+<b>Calendar</b>, <b>Projects</b>, <b>Meeting Notes</b>, <b>People</b> and, right below it, <b>Settings</b>. There is no separate lock button.</li>
+<li><b>Ctrl+L</b> locks the application: it closes the window and returns to the sign-in screen. Use it when you leave your desk.</li>
+<li>The application can only be open in one window at a time.</li>
+</ul>
+<p class="warn"><b>Important:</b> keep your password somewhere safe. A forgotten password cannot be reset, and the encrypted
+data cannot be opened without it.</p>
+
+<a name="overview"></a><h2>2. Overview</h2>
+<p><img src="images/en/01-overview.png" width="760"></p>
+<ul>
+<li>The cards at the top count <b>open tasks</b>, tasks <b>due today</b> and <b>overdue</b> tasks; click a card to see those tasks
+on My Tasks.</li>
+<li><b>Today's Schedule</b> lists today's planned work, due dates, follow-ups and meetings by time, and <b>Next 7 Days</b> the same
+for the coming week. Double-click a row to open the task or meeting.</li>
+<li><b>Focus Today</b> shows up to five suggestions: pinned tasks, overdue tasks, tasks whose follow-up time has come and
+high-priority tasks come first.</li>
+<li><b>Waiting on Others</b> counts your open follow-up tasks per responsible person, with the overdue ones; hover over a name to
+see the tasks, or double-click it to list them on My Tasks.</li>
+<li>You can drag the borders between the lists to give one of them more room.</li>
+</ul>
+
+<a name="tasks"></a><h2>3. My Tasks</h2>
+<p><img src="images/en/02-tasks.png" width="760"></p>
+<p>Each row shows the task's status first, then its priority, its projects, the task itself, its <b>discipline</b>, the responsible
+person (your name from Settings → User on your own tasks), its due date, when it was <b>opened</b> and when it was <b>closed</b> (completed). The discipline filter above the list shows the tasks of one
+discipline only.</p>
+<p><b>Right-click</b> a task in the list for a menu: <i>Open / Edit</i>, change its <i>Status</i>, <i>Priority</i> or <i>Discipline</i>, pin it to Focus Today,
+<i>Copy</i> and <i>Paste</i> it, or <i>Delete…</i> it (after a confirmation). The same menu works in a project's Tasks tab.</p>
+<p><b>Copy and paste:</b> <i>Copy</i> (Ctrl+C in the list) remembers the task; <i>Paste</i> (Ctrl+V, or right-click anywhere in the
+list) creates a new task from it, titled “… (copy)”, with the same projects, type, responsible person, priority, dates,
+description and attachments. The copy starts as <i>To do</i>, unpinned and without a resolution; you can paste it as many times as
+you need.</p>
+<p><b>Show My Tasks</b> (at the right end of the button row) lists only your own tasks: those without a responsible person and
+those of the person you picked as yourself in Settings → User. The choice is kept while you work on the list.</p>
+<p>The list opens with the <b>Open</b> tasks; choose <i>All</i> or <i>Completed</i> in the last filter to see finished tasks too.</p>
+<p>Narrow the list with the search box and the filters (project, person, and type or state: open, due today, overdue, my tasks,
+follow-up tasks, completed). Search ignores Turkish
+character differences and accents, so typing “sema” also finds “Şema” and “kagit” finds “Kâğıt”. The search text and filters stay
+as they are when the list refreshes after you save a record (they are reset when you go to another screen).</p>
+<p><b>Sorting:</b> in every list of the application, click a column header to sort by that column. The first click sorts
+ascending, the second descending, and the third returns to the default order (you can also right-click the header and
+choose <i>Back to default order</i>). Dates sort chronologically and numbers numerically; empty dates go last. The status
+column follows the workflow (Overdue, To do, In progress, On hold, Done) and priority goes from high to low. Your choice
+is kept for the rest of the session, even when the screen is refreshed.</p>
+<p><b>Column widths:</b> columns fill the full width of the list; spare room goes to the columns with longer content. To widen
+a column, drag its edge in the header; the other columns narrow, and if it no longer fits you can scroll with the horizontal
+scroll bar at the bottom. Right-click the header and choose <i>Fit all columns to their contents</i> to return to the initial widths.</p>
+<h3>Adding and editing tasks</h3>
+<p><img src="images/en/09-task-attachments.png" width="760"></p>
+<ul>
+<li>Open a new task with <b>+ New Task</b> (Ctrl+N); double-click a task in the list to edit it. Save with <b>Save</b> (Ctrl+S).</li>
+<li>Task, meeting, project and person windows and the file viewers can be maximized with the <b>maximize</b> button in the title
+bar or by double-clicking the title.</li>
+<li><b>Projects:</b> with <i>Select Projects</i> a task can belong to several projects. It is still one task: it appears in every
+project and is completed once. Without a selection the task is “General / No project”.</li>
+<li><b>Discipline:</b> what the task belongs to: <i>Electronics</i>, <i>Mechanical</i>, <i>Software</i>, <i>Project</i> or <i>Production</i>
+(<i>Not set</i> for tasks saved before). It can also be changed from the list's right-click menu.</li>
+<li><b>Task type:</b> <i>My task</i> is work you do yourself. A <i>Follow-up task</i> is done by someone else and followed up by you;
+it requires a <b>responsible person</b>.</li>
+<li><b>Dates</b> are independent of each other and are saved only when <i>Set</i> is ticked:
+  <ul>
+  <li><b>Due by:</b> when the task must be finished. After that it is shown as “Overdue”.</li>
+  <li><b>Planned work:</b> when you plan to work on it.</li>
+  <li><b>Follow-up time:</b> for follow-up tasks, when to check with the responsible person.</li>
+  </ul></li>
+<li><b>Pin to the Focus Today section</b> moves the task to the top of the suggestions.</li>
+<li><b>Resolution</b>, under the description, records how the task is progressing or how it was completed or resolved. It can be
+filled in when the status is <i>In progress</i> or <i>Done</i>; for the other statuses the text is kept, greyed out. Global search
+also finds it.</li>
+<li>The <b>Done</b> button in the list completes the selected task; change its status again to reopen it.</li>
+<li><b>Delete</b> (bottom left of the task window) removes a task created by mistake, together with its attachments, after asking
+you. This cannot be undone except by restoring an earlier backup; to keep the history of a finished task, mark it Done instead.</li>
+</ul>
+
+<a name="attachments"></a><h2>4. Attachments and images</h2>
+<p>You can attach files to tasks, meetings and projects.</p>
+<table border="0">
+<tr><th>Type</th><th>Extensions</th><th>How it opens</th></tr>
+<tr><td>Image</td><td>PNG, JPG/JPEG, WebP, BMP, GIF, SVG</td><td>Inside the application</td></tr>
+<tr><td>PDF</td><td>PDF</td><td>Inside the application (or in an external program)</td></tr>
+<tr><td>Text</td><td>TXT, CSV</td><td>Inside the application (or in an external program)</td></tr>
+<tr><td>Word</td><td>DOC, DOCX</td><td>With Word on your computer</td></tr>
+<tr><td>Excel</td><td>XLS, XLSX</td><td>With Excel on your computer</td></tr>
+<tr><td>CAD</td><td>STEP, STP</td><td>Inside the application as 3D views from every axis (or in your CAD program)</td></tr>
+<tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Schematics, boards and footprints are drawn inside the application; projects and symbol libraries open as text (or in KiCad)</td></tr>
+</table>
+<h3>Adding</h3>
+<ul>
+<li>Choose one or more files with <b>+ Add File / Image</b>,</li>
+<li>or <b>drag and drop</b> files from Windows Explorer onto the attachment area,</li>
+<li>or paste with <b>Ctrl+V</b> while the attachment area is selected (a screenshot is added as PNG).</li>
+</ul>
+<p>SVG drawings are vector images: they are drawn sharply at any size, and the 40-megapixel limit does not apply to them. STEP files
+must start with the standard <i>ISO-10303-21</i> header, and KiCad files must match their type (a board file, for example,
+starts with <i>(kicad_pcb</i>).</p>
+<h3>STEP 3D models</h3>
+<p><img src="images/en/14-step-views.png" width="760"></p>
+<ul>
+<li>Double-click a STEP/STP attachment to see the model from every axis: a large <b>isometric</b> view on the left and the
+<b>front, back, top, bottom, left and right</b> views on the right. Click one of them to show it in the large area. The model's
+overall size (X × Y × Z in mm) is shown above the views.</li>
+<li>The views are drawn once, in the background after the record is saved (or when you first open the file), and kept
+encrypted with the attachments; later they open at once. They are not shown as thumbnails in the attachment area, which keeps
+the CAD icon. Large models can take a few minutes the first time; you can cancel the wait.</li>
+<li>The model is read entirely in memory; no unencrypted copy is written for the views. To rotate the model freely, use
+<b>Open in External Program</b> to open it in the CAD program on your computer.</li>
+<li>If no views can be drawn (a damaged or unusual file), you are offered to open the file in your CAD program instead.</li>
+</ul>
+<h3>KiCad files</h3>
+<p><img src="images/en/15-kicad-board.png" width="760"></p>
+<ul>
+<li>Double-click a KiCad schematic (<i>.kicad_sch</i>), circuit board (<i>.kicad_pcb</i>) or footprint (<i>.kicad_mod</i>)
+attachment to see it drawn by the application itself; KiCad does not need to be installed. The line at the top gives the board
+size and its copper layers, footprints, tracks and vias (for a schematic, its title and number of symbols).</li>
+<li>The mouse wheel zooms in where the pointer is, and dragging moves the drawing; <b>Fit to Window</b> shows all of it again.
+For boards and footprints, the check boxes at the top hide and show layers (F.Cu, B.Cu, inner layers, vias, silkscreen, Fab,
+board edge); the Fab layers start hidden, as in KiCad.</li>
+<li>This is a preview: the contents of sub-sheets kept in other files (only their frames are shown), 3D models and design rules
+are not shown. The file is read entirely in memory; no unencrypted copy is written. KiCad projects (<i>.kicad_pro</i>) and
+symbol libraries (<i>.kicad_sym</i>) open as text.</li>
+<li><b>Open in External Program</b> opens the file in KiCad: a schematic in Eeschema, a board in Pcbnew and a project in the
+KiCad project manager, using the newest KiCad version on your computer. Footprints and symbol libraries open in the program
+Windows has chosen for that file type. As with Word and Excel, a temporary, read-only copy is used; changes made in KiCad are
+not saved to the attachment.</li>
+<li>If the file cannot be drawn (damaged or unsupported content), you are offered to open it in KiCad instead.</li>
+</ul>
+<p>Each file can be up to 50 MB, images up to 40 megapixels. Files whose content does not match their extension
+(for example a program named <i>.pdf</i>) are rejected. Added and removed attachments are applied only when you click
+<b>Save</b>; <b>Cancel</b> discards the changes.</p>
+<h3>Attachment list and descriptions</h3>
+<p>Attachments are shown as a list: a small preview (the picture itself for images, a coloured badge showing the type for
+other files), the <b>file name</b>, a <b>description</b> and the <b>size</b>. Double-click an attachment's <b>Description</b>
+cell, type a short note (for example "Rev B, approved by the customer") and press Enter; <b>Write Description…</b> in the
+right-click menu does the same. A description is one line of at most 500 characters and, like a new name, is applied when you
+click <b>Save</b>. A description written by right-clicking in the <b>Attachments</b> tab of the Projects page is saved immediately.
+The global search also looks through descriptions; copying a task copies them too, and the meeting's Word export shows them
+next to the attachment names.</p>
+<h3>Opening, saving, removing</h3>
+<p><img src="images/en/10-pdf-viewer.png" width="560"></p>
+<ul>
+<li><b>Double-click</b> an attachment (anywhere but its description cell) or press <b>Open</b>. Images, PDF, text, STEP and KiCad files open inside the application;
+the PDF viewer can zoom and fit the page.</li>
+<li>Word and Excel files open in the program on your computer. For this a temporary, <b>read-only</b> copy is created and
+deleted when the application is locked or closed. Changes made in that copy are not saved to the attachment. To change
+the file, keep it with <b>Save As</b>, edit it and attach it again.</li>
+<li><b>Save As</b> saves an unencrypted copy of the attachment wherever you choose.</li>
+<li><b>Remove Selected</b> (or the Delete key) takes the attachment off the list; <b>Save</b> makes it permanent.</li>
+<li>To <b>rename</b> an attachment, right-click it and choose <b>Rename…</b>, or press <b>F2</b> while it is selected. The file
+extension is kept (it is added automatically if you leave it out) and the file content does not change. The new name is
+applied when you click <b>Save</b>. A rename made by right-clicking in the <b>Attachments</b> tab of the Projects page is saved immediately.</li>
+</ul>
+<p class="note">All attachments are stored in a single attachment file in the <i>data</i> folder (<i>work_calendar.attachments.bin</i>),
+each encrypted with its own key. They keep opening even if
+you later move or delete the original file.</p>
+
+<a name="calendar"></a><h2>5. Calendar</h2>
+<p><img src="images/en/03-calendar.png" width="760"></p>
+<p>Coloured days have records. Select a day to list its planned work, due dates, follow-ups and meetings on the right;
+double-click a record to open it. <b>+ New Task</b> and <b>+ Meeting</b> start on the selected day (a task planned for 09:00 that day,
+a meeting on that date). The selected day is kept when the calendar refreshes after a save.</p>
+<p>The days of the previous and next month shown at the start and end of the grid are greyed out and cannot be clicked;
+change the month with the arrows at the top or by clicking the month and year.</p>
+
+<a name="projects"></a><h2>6. Projects</h2>
+<p><img src="images/en/04-projects.png" width="760"></p>
+<ul>
+<li>Select a project in the upper list; the tabs below show its <b>tasks</b>, <b>meetings</b>, <b>info notes</b> and <b>attachments</b>.</li>
+<li>The <b>Attachments</b> tab lists the project's own attachments together with those of its tasks and meetings; double-click to open a file.</li>
+<li><b>+ Info Note</b> adds an info note to the selected project (see <a href="#infonotes">Info notes</a>). A task, meeting or
+info note linked to several projects appears under each of them.</li>
+<li>In <b>Edit Project</b> you can attach files to the project itself (for example a requirements document).</li>
+<li>Instead of deleting a finished project, untick <b>Active project</b>; its history is kept.</li>
+</ul>
+
+<a name="meetings"></a><h2>7. Meeting Notes and info notes</h2>
+<p><img src="images/en/05-meetings.png" width="760"></p>
+<p>The list shows every project of a meeting, one per line, and the <b>All projects</b> filter finds a meeting under each of its
+projects. Open a meeting with <b>+ Meeting</b>, with <b>Open / Edit</b> or by double-clicking it.</p>
+<h3>Meeting window</h3>
+<p><img src="images/en/11-meeting.png" width="700"></p>
+<ul>
+<li>At the top, enter the meeting title, projects, date/time, location, <b>participants</b> and agenda. The time can be typed as
+<i>09:30</i>, <i>9:30</i> or <i>9.30</i>; it is saved as 09:30 so meetings sort correctly. The location of a new meeting starts as
+<i>Brensan Toplantı Odası</i>; change or clear it if the meeting is elsewhere.</li>
+<li>A meeting can belong to <b>several projects</b>: open the <b>Projects</b> box and tick the projects; the list stays open so you can
+tick as many as you need, then click outside to close it. The meeting appears in the Meetings tab of every selected project.</li>
+<li>Right below the agenda are four tabs that fill the rest of the window: <b>Meeting Notes</b>, <b>Info Notes</b>,
+<b>Linked Tasks</b> and <b>Attachments</b>. The number in a tab title shows how many entries it holds. Maximize the window
+for more room to write.</li>
+<li>Write the meeting notes on the <b>Meeting Notes</b> tab. Select text and use
+<b>+ Info Note / Use Selected Text</b> to turn it into an info note; the Info Notes tab then opens. In older meetings, text that
+was written in the separate <i>Action items</i> field appears at the end of the notes under <i>Action items:</i> and becomes part
+of the notes when you save.</li>
+<li>On the <b>Info Notes</b> tab, select a note and use <b>Create My Task</b> or <b>Create Follow-up Task</b>; the task stays linked
+to the meeting and the Linked Tasks tab opens. <b>+ Info Note</b> on that tab adds an empty note.</li>
+<li>Use the <b>Attachments</b> tab to add minutes, presentations and other files to the meeting.</li>
+<li><b>Word Export</b> saves the meeting as a Word file for sharing, with its date, time, location, projects, participants, notes,
+info notes, linked tasks and attachment names. That file is <b>not encrypted</b>.</li>
+<li><b>Save</b> (Ctrl+S) saves the meeting and keeps the window open, so you can keep writing during the meeting; the time of the
+last save is shown at the bottom left. <b>Close</b> (Esc) closes the window; if there are unsaved changes, you are asked whether to
+save them first.</li>
+<li><b>Delete</b> removes the meeting with its attachments after asking you. Its info notes and linked tasks are kept; only their
+link to the meeting is removed.</li>
+<li>A meeting or task that is already open in a window behind the current one is not opened a second time (for example through
+<i>Open Source Meeting</i>); make your changes in the window that is already open, so neither window saves over the other.</li>
+</ul>
+<a name="infonotes"></a><h3>Info notes</h3>
+<p><img src="images/en/13-info-note.png" width="560"></p>
+<ul>
+<li>An info note keeps a decision or a piece of information. Add one in a meeting (<b>+ Info Note / Use Selected Text</b> takes the
+selected text; <b>+ Info Note</b> on the Info Notes tab starts empty) or on the Projects page with <b>+ Info Note</b>.</li>
+<li>In the <b>Projects</b> box, tick one or more projects; the list stays open until you click outside it. Without a selection the note
+is “General / No project”. The note appears in the Info Notes tab of every selected project.</li>
+<li>A note added from a meeting starts with all of the meeting's projects, and one added on the Projects page with the selected
+project; you can change the selection before saving.</li>
+<li><b>Create My Task</b> and <b>Create Follow-up Task</b> turn the selected note into a task that gets all of the note's projects and
+stays linked to the meeting. Each note becomes one task; using the button again opens that task.</li>
+<li>Double-click a note in a list to edit it. Global search also finds info notes. <b>Delete</b> in the info note window removes the
+note; a task created from it is kept.</li>
+</ul>
+
+<a name="people"></a><h2>8. People</h2>
+<p><img src="images/en/06-people.png" width="760"></p>
+<ul>
+<li>Add people with name, e-mail, company/department and role. People do not need an account.</li>
+<li><b>Import from Excel</b>: choose an Excel file whose first row holds the headers. Columns: <i>Ad Soyad</i> / <i>Full name</i> (required),
+<i>E-posta</i> / <i>Email</i>, <i>Şirket</i> / <i>Firma</i> / <i>Bölüm</i> / <i>Company</i>, <i>Görev</i> / <i>Unvan</i> / <i>Role</i>
+(<i>Adı Soyadı</i> and <i>E-mail</i> also work). An existing person is found by e-mail first, then by name, and is updated; empty
+cells keep the values already saved.</li>
+<li>Set people who leave to inactive instead of deleting them; past tasks keep their responsible person.</li>
+</ul>
+
+<a name="search"></a><h2>9. Global search and keyboard shortcuts</h2>
+<p><img src="images/en/12-search.png" width="700"></p>
+<p>Type a word or phrase in the <b>Global search</b> box next to the buttons of each screen (on Settings, to the right of the tabs) and press Enter. Results cover tasks (including completed ones),
+projects, people, meetings, info notes and attachment file names. Statuses, priorities and task types are searched as they appear
+on screen, and dates can be typed the way the lists show them (for example <i>03.12.2026</i>). Click a row to open the record.</p>
+<table border="0">
+<tr><th>Key</th><th>Action</th></tr>
+<tr><td>F1</td><td>Open this guide</td></tr>
+<tr><td>Ctrl+F</td><td>Go to global search</td></tr>
+<tr><td>Ctrl+N</td><td>New task, project, meeting or person, depending on the current section</td></tr>
+<tr><td>Ctrl+S</td><td>Save the open form</td></tr>
+<tr><td>F5</td><td>Refresh the screen</td></tr>
+<tr><td>Ctrl+L</td><td>Lock (back to the sign-in screen)</td></tr>
+<tr><td>Esc</td><td>Close the open window / cancel</td></tr>
+<tr><td>Ctrl+V, Delete, Enter, F2</td><td>In the attachment area: paste, remove, open, rename</td></tr>
+</table>
+
+<h3>Right-click menus</h3>
+<p>Right-click a row in any list for the actions that fit it; right-click the empty space below the rows to add a new record.</p>
+<table border="0">
+<tr><th>Screen / list</th><th>Menu</th></tr>
+<tr><td>My Tasks, a project's Tasks</td><td>Open / Edit, Status, Priority, Discipline, Pin, Copy, Paste, Delete…</td></tr>
+<tr><td>Overview: Today's Schedule, Next 7 Days; Calendar</td><td>Open / Edit, Mark as done (tasks), Word Export (meetings); below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
+<tr><td>Overview: Waiting on Others</td><td>Show their tasks, Edit person</td></tr>
+<tr><td>Projects</td><td>Edit Project, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
+<tr><td>A project's Meetings; Meeting Notes</td><td>Open / Edit, Word Export, Delete…; below the rows: + Meeting</td></tr>
+<tr><td>Info notes (project or meeting)</td><td>Open / Edit, Create My Task, Create Follow-up Task, Delete…</td></tr>
+<tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done</td></tr>
+<tr><td>People</td><td>Edit, Show their tasks, Make inactive / Make active; below the rows: + Person, Import from Excel</td></tr>
+<tr><td>A project's Attachments; attachment areas</td><td>Open, Rename…, Write Description…</td></tr>
+<tr><td>Global search results</td><td>Open</td></tr>
+</table>
+<p>Deleting always asks first. Projects and people are never deleted; make them inactive instead.</p>
+
+<a name="settings"></a><h2>10. Settings</h2>
+<p><img src="images/en/07-settings.png" width="760"></p>
+<p>The settings are grouped as User, Language, Security, Notifications, Attachments, Encrypted Backup and Data Import.</p>
+<ul>
+<li><b>User:</b> pick yourself (<b>name and surname</b>) from the People list. Your name is then shown as the responsible person of
+your own tasks instead of <i>Me</i>, and used in Word exports and alerts. The choice is saved at once; if you are not in the list,
+add yourself with <b>+ Person</b> on the People screen first. If that person is later renamed, the new name is shown. For that
+person, the People list's open-task count, <i>Show their tasks</i> and the person filter on My Tasks also include your own tasks.</li>
+<li><b>Language / Dil:</b> switches the interface between Turkish and English. The change applies immediately and is remembered,
+including on the sign-in screen. The content of your records is not translated.</li>
+<li><b>Change Password:</b> enter the current password and the new one twice. Older backups keep opening with their own password.</li>
+<li><b>Notifications:</b> due date and follow-up alerts while the application is open, and showing overdue tasks at startup.
+No notifications arrive while the application is closed.</li>
+<li><b>Verify Attachments:</b> checks that every attachment is present and intact in the attachment file.</li>
+<li><b>Compact Attachment File:</b> reclaims the space that removed attachments take up in the attachment file. This also
+happens automatically at startup when that space grows; the button is only enabled when there is space to reclaim.</li>
+<li><b>Create Encrypted Backup:</b> saves the database and all attachments, encrypted, into a single <i>.wcalbak</i> file.
+Copy it to an external disk or cloud storage.</li>
+<li><b>Restore from Backup:</b> choose a <i>.wcalbak</i> (or older <i>.wcal</i>) backup and enter its password. The whole backup is checked
+first; then the current state is backed up to the <i>data/backups</i> folder and the restore runs. Your sign-in password does not change.
+If some attachments are missing or damaged in the backup (and no intact copy is on this computer), you are told how many and can
+restore everything else; those attachments then show as “File not found”. Backups only include attachments that pass the check.</li>
+<li><b>Data Import:</b> import from the old meeting application's database and people from Excel.</li>
+</ul>
+
+<a name="security"></a><h2>11. Your data and security</h2>
+<ul>
+<li>All records are encrypted with AES-256-GCM in <i>data/work_calendar.wcal</i>. The password is never written to disk.</li>
+<li>Attachments are kept in a single file (<i>data/work_calendar.attachments.bin</i>), each encrypted separately with its own key;
+their names and types are only in the encrypted database. A removed attachment's key is deleted, so its data cannot be read;
+its space is reclaimed by compaction.</li>
+<li>Unencrypted files are created only by the <b>Word export</b>, by <b>Save As</b> for attachments, and as the temporary copy when a
+Word/Excel attachment is opened (deleted on lock or exit).</li>
+<li>If you copy your data by hand, copy the <b>whole</b> <i>data</i> folder; the easiest way is <b>Create Encrypted Backup</b>.</li>
+<li>During an open session the data is decrypted in memory; consider locking your computer and using Windows disk encryption (BitLocker).</li>
+</ul>
+
+<a name="faq"></a><h2>12. Frequently asked questions</h2>
+<h3>I forgot my password. What can I do?</h3>
+<p>The password cannot be reset. If you have a backup made with a password you remember, restore it in a new installation.</p>
+<h3>Why was my change in the Word file not saved to the attachment?</h3>
+<p>The copy opened in an external program is read-only and is not written back. Keep the file with <b>Save As</b>, edit it and attach it again.</p>
+<h3>I created a new password and my attachments are gone.</h3>
+<p>If <i>work_calendar.wcal</i> was moved or renamed, the application starts as on first use. The attachment file of the old database
+is then set aside unchanged as <i>work_calendar.attachments.bin.orphan-…</i> in the <i>data</i> folder. Close the application, put the
+old <i>.wcal</i> back, rename the set-aside file back to <i>work_calendar.attachments.bin</i> (move the new one away first) and sign in
+with the old password.</p>
+<h3>An attachment shows “File not found”.</h3>
+<p>Its encrypted data is missing from the attachment file (<i>data/work_calendar.attachments.bin</i>). Restore from a backup that contains it; <b>Verify Attachments</b> lists what is missing.</p>
+<h3>Can I get reminders while the application is closed?</h3>
+<p>No. Missed due dates are shown when the application starts.</p>
+<h3>How do I move to another computer?</h3>
+<p>Copy the application folder and run <i>Kurulum.bat</i> (needs Python 3.13 or uv and an internet connection once); then either copy the
+<i>data</i> folder or restore a <i>.wcalbak</i> backup.</p>
+</body>
+</html>

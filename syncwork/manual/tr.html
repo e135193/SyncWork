@@ -1,0 +1,360 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body { font-family: 'Segoe UI'; font-size: 10.5pt; color: #223247; }
+h1 { font-size: 20pt; color: #13253d; }
+h2 { font-size: 15pt; color: #008b80; margin-top: 22px; }
+h3 { font-size: 11.5pt; color: #13253d; margin-top: 12px; }
+p, li { margin-top: 3px; margin-bottom: 3px; }
+.note { background-color: #e7f5f3; padding: 8px; }
+.warn { background-color: #fff4e5; padding: 8px; }
+.caption { color: #66768b; font-size: 9pt; }
+td { padding: 4px 8px; }
+th { background-color: #edf2f7; padding: 4px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<p align="center"><img src="../assets/syncwork-logo.svg" width="170"></p>
+<h1>SyncWork — Kullanım Kılavuzu</h1>
+<p>SyncWork; işlerinizi, takvimi, projeleri, toplantı notlarını, personeli ve ek dosyaları tek yerde tutan,
+internetsiz çalışan kişisel bir masaüstü uygulamasıdır. Tüm veriler bilgisayarınızda şifreli saklanır.
+Bu kılavuzu istediğiniz an <b>F1</b> tuşuyla açabilirsiniz.</p>
+
+<h3>İçindekiler</h3>
+<ol>
+<li><a href="#baslarken">Başlarken: parola, giriş ve kilitleme</a></li>
+<li><a href="#genel">Genel Bakış</a></li>
+<li><a href="#isler">İşlerim</a></li>
+<li><a href="#ekler">Ek dosyaları ve resimler</a></li>
+<li><a href="#takvim">Takvim</a></li>
+<li><a href="#projeler">Projeler</a></li>
+<li><a href="#toplanti">Toplantı Notları ve bilgi notları</a></li>
+<li><a href="#personel">Personel</a></li>
+<li><a href="#arama">Genel arama ve klavye kısayolları</a></li>
+<li><a href="#ayarlar">Ayarlar: dil, parola, bildirimler, yedekleme</a></li>
+<li><a href="#guvenlik">Verileriniz ve güvenlik</a></li>
+<li><a href="#sss">Sık sorulan sorular</a></li>
+</ol>
+
+<a name="baslarken"></a><h2>1. Başlarken: parola, giriş ve kilitleme</h2>
+<p><img src="images/tr/08-login.png" width="420"></p>
+<ul>
+<li><b>İlk açılış:</b> en az 6 karakterlik kendi parolanızı oluşturun ve tekrar girin. Hazır veya varsayılan parola yoktur.</li>
+<li><b>Sonraki açılışlar:</b> aynı parolayla giriş yapın. Yanlış parola girilirse kayıtlar açılmaz.</li>
+<li><b>Ana pencere:</b> giriş yapınca soldaki menüde, logonun altında <b>Genel Bakış</b>, <b>İşlerim</b>, <b>Takvim</b>,
+<b>Projeler</b>, <b>Toplantı Notları</b>, <b>Personel</b> ve hemen altında <b>Ayarlar</b> sıralanır. Ayrı bir kilit düğmesi yoktur.</li>
+<li><b>Ctrl+L</b> uygulamayı kilitler: pencereyi kapatıp giriş ekranına döner. Masanızdan ayrılırken kullanın.</li>
+<li>Uygulama aynı anda yalnızca bir pencerede açılabilir.</li>
+</ul>
+<p class="warn"><b>Önemli:</b> Parolanızı güvenli bir yerde saklayın. Unutulan parola sıfırlanamaz; şifreli verileriniz
+parola olmadan açılamaz.</p>
+
+<a name="genel"></a><h2>2. Genel Bakış</h2>
+<p><img src="images/tr/01-overview.png" width="760"></p>
+<ul>
+<li>Üstteki kartlar <b>açık işleri</b>, <b>bugün son günü olanları</b> ve <b>gecikenleri</b> sayar; karta tıklayınca bu işler
+İşlerim ekranında listelenir.</li>
+<li><b>Bugünün Akışı</b> bugünkü çalışma planlarını, son tarihleri, takipleri ve toplantıları saat sırasıyla; <b>Önümüzdeki 7 Gün</b>
+aynısını gelecek hafta için listeler. Bir satıra çift tıklayınca iş veya toplantı açılır.</li>
+<li><b>Bugün Odaklan</b> en fazla beş öneri gösterir: sabitlediğiniz işler, son tarihi geçenler, takip zamanı gelenler
+ve yüksek öncelikliler öne çıkar.</li>
+<li><b>Başkalarından Beklediklerim</b>, takip ettiğiniz açık işleri sorumlu kişiye göre, gecikenleriyle birlikte sayar. İşleri görmek için
+fareyi isim üzerinde tutun; çift tıklayınca o kişinin işleri İşlerim ekranında listelenir.</li>
+<li>Listeler arasındaki ayırıcıları sürükleyerek birine daha fazla yer verebilirsiniz.</li>
+</ul>
+
+<a name="isler"></a><h2>3. İşlerim</h2>
+<p><img src="images/tr/02-tasks.png" width="760"></p>
+<p>Her satırda önce işin durumu, ardından önceliği, projeleri, işin kendisi, <b>disiplini</b>, sorumlu kişi (kendi işlerinizde Ayarlar → Kullanıcı'daki adınız), son tarihi,
+<b>açılış</b> zamanı ve <b>kapanış</b> (tamamlanma) zamanı görünür. Listenin üstündeki disiplin filtresiyle yalnızca bir disiplinin işlerini görebilirsiniz.</p>
+<p>Listedeki bir işe <b>sağ tıklayınca</b> menü açılır: <i>Aç / Düzenle</i>, <i>Durum</i>, <i>Öncelik</i> veya <i>Disiplin</i> değiştirme, Bugün Odaklan
+bölümüne sabitleme, <i>Kopyala</i>, <i>Yapıştır</i> ve onay alındıktan sonra <i>Sil…</i>. Aynı menü bir projenin İşler sekmesinde de çalışır.</p>
+<p><b>Kopyala / yapıştır:</b> <i>Kopyala</i> (listede Ctrl+C) işi hafızaya alır; <i>Yapıştır</i> (Ctrl+V veya listede herhangi bir yere
+sağ tıklayarak) ondan “… (kopya)” adlı yeni bir iş oluşturur. Projeler, iş türü, sorumlu, öncelik, tarihler, açıklama ve ekler kopyalanır;
+kopya <i>Yapılacak</i> durumunda, sabitlenmemiş ve çözüm metni boş başlar. İstediğiniz kadar yapıştırabilirsiniz.</p>
+<p><b>Benim İşlerimi Göster</b> (düğme satırının sağ ucunda) yalnızca sizin işlerinizi listeler: sorumlusu olmayan işler ve Ayarlar →
+Kullanıcı'da kendiniz olarak seçtiğiniz kişinin işleri. Seçim, liste üzerinde çalışırken korunur.</p>
+<p>Liste <b>Açık</b> işlerle açılır; biten işleri de görmek için son filtrede <i>Tümü</i> veya <i>Tamamlanan</i>'ı seçin.</p>
+<p>Üstteki arama kutusu ve filtrelerle (proje, sorumlu ve tür/durum: açık, bugün son gün, geciken, benim işim, takip ettiğim iş,
+tamamlanan) listeyi daraltabilirsiniz. Arama Türkçe karakter ve
+şapka farklarını yok sayar: “sema” yazmak “Şema”yı, “kagit” yazmak “Kâğıt”ı bulur. Bir kaydı kaydettikten sonra liste yenilense
+de arama metni ve filtreler korunur (başka bir ekrana geçince sıfırlanır).</p>
+<p><b>Sıralama:</b> Uygulamadaki tüm listelerde bir sütun başlığına tıklayınca liste o sütuna göre sıralanır. İlk tıklama
+artan, ikincisi azalan sıralar, üçüncüsü varsayılan sıraya döndürür (başlığa sağ tıklayıp <i>Varsayılan sıraya dön</i> da
+seçebilirsiniz). Tarihler kronolojik, sayılar sayısal sıralanır; boş tarihler en sona gelir. Durum sütunu iş akışına göre
+(Gecikti, Yapılacak, Devam ediyor, Beklemede, Tamamlandı), öncelik yüksekten düşüğe sıralanır. Seçtiğiniz sıralama, ekran
+yenilense de oturum boyunca korunur.</p>
+<p><b>Sütun genişlikleri:</b> Sütunlar listenin tüm genişliğini doldurur; boşluk içeriği uzun olan sütunlara paylaştırılır.
+Bir sütunu genişletmek için başlıktaki kenarını sürükleyin; diğer sütunlar daralır, ekrana sığmazsa alttaki yatay kaydırma
+çubuğuyla kaydırabilirsiniz. Başlığa sağ tıklayıp <i>Tüm sütunları içeriğe göre sığdır</i> ile başlangıç genişliklerine dönersiniz.</p>
+<h3>İş eklemek ve düzenlemek</h3>
+<p><img src="images/tr/09-task-attachments.png" width="760"></p>
+<ul>
+<li><b>+ Yeni İş</b> (Ctrl+N) ile yeni iş açın; listede çift tıklayarak mevcut işi düzenleyin. <b>Kaydet</b> (Ctrl+S) ile kaydedin.</li>
+<li>İş, toplantı, proje ve personel pencereleri ile dosya görüntüleyicileri, başlık çubuğundaki <b>büyüt</b> düğmesiyle veya başlığa
+çift tıklayarak tam ekran yapılabilir.</li>
+<li><b>Projeler:</b> <i>Projeleri Seç</i> ile bir işi birden fazla projeye bağlayabilirsiniz. İş tek kayıttır, her projede görünür ve
+bir kez tamamlanır. Seçim yapmazsanız iş “Genel / Projesiz” olur.</li>
+<li><b>Disiplin:</b> işin ait olduğu disiplin: <i>Elektronik</i>, <i>Mekanik</i>, <i>Yazılım</i>, <i>Proje</i> veya <i>Üretim</i> (daha önce
+kaydedilen işlerde <i>Seçilmedi</i>). Listedeki sağ tık menüsünden de değiştirilebilir.</li>
+<li><b>İş türü:</b> <i>Benim işim</i> sizin yapacağınız iştir. <i>Takip ettiğim iş</i> başkasının yapacağı, sizin takip ettiğiniz iştir;
+bunda <b>sorumlu personel</b> seçmek zorunludur.</li>
+<li><b>Tarihler</b> birbirinden bağımsızdır ve yalnızca <i>Belirle</i> işaretliyse kaydedilir:
+  <ul>
+  <li><b>Son tamamlanma:</b> işin bitmesi gereken an. Geçince iş “Gecikti” olur.</li>
+  <li><b>Çalışma planı:</b> işe ne zaman çalışacağınız.</li>
+  <li><b>Takip zamanı:</b> takip işinde sorumluya ne zaman soracağınız.</li>
+  </ul></li>
+<li><b>Bugün Odaklan bölümüne sabitle</b> işi öneri listesinin başına taşır.</li>
+<li>Açıklamanın altındaki <b>Çözüm</b> alanına işin nasıl ilerlediğini, tamamlandığını veya çözüldüğünü yazarsınız. Alan durum
+<i>Devam ediyor</i> veya <i>Tamamlandı</i> iken yazılabilir; diğer durumlarda metin korunur ve soluk görünür. Genel arama bu metni
+de bulur.</li>
+<li>Listede <b>Tamamlandı</b> düğmesi seçili işi bitirir; durumu tekrar değiştirerek yeniden açabilirsiniz.</li>
+<li><b>Sil</b> (iş penceresinin sol altında) yanlışlıkla açılmış bir işi ekleriyle birlikte, onayınızı aldıktan sonra siler. Bu işlem
+ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; biten işin geçmişini korumak için onu Tamamlandı yapın.</li>
+</ul>
+
+<a name="ekler"></a><h2>4. Ek dosyaları ve resimler</h2>
+<p>İşlere, toplantılara ve projelere dosya ekleyebilirsiniz.</p>
+<table border="0">
+<tr><th>Tür</th><th>Uzantılar</th><th>Nasıl açılır</th></tr>
+<tr><td>Resim</td><td>PNG, JPG/JPEG, WebP, BMP, GIF, SVG</td><td>Uygulama içinde</td></tr>
+<tr><td>PDF</td><td>PDF</td><td>Uygulama içinde (istenirse harici programla)</td></tr>
+<tr><td>Metin</td><td>TXT, CSV</td><td>Uygulama içinde (istenirse harici programla)</td></tr>
+<tr><td>Word</td><td>DOC, DOCX</td><td>Bilgisayardaki Word ile</td></tr>
+<tr><td>Excel</td><td>XLS, XLSX</td><td>Bilgisayardaki Excel ile</td></tr>
+<tr><td>CAD</td><td>STEP, STP</td><td>Uygulama içinde tüm eksenlerden 3B görünümler olarak (istenirse CAD programıyla)</td></tr>
+<tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Şema, kart ve footprint uygulama içinde çizilir; proje ve sembol kütüphanesi metin olarak açılır (istenirse KiCad ile)</td></tr>
+</table>
+<h3>Eklemek</h3>
+<ul>
+<li><b>+ Dosya / Resim Ekle</b> ile bir veya birden fazla dosya seçin,</li>
+<li>ya da dosyaları Windows Gezgini'nden ek alanına <b>sürükleyip bırakın</b>,</li>
+<li>ya da ek alanı seçiliyken <b>Ctrl+V</b> ile yapıştırın (ekran görüntüsü PNG olarak eklenir).</li>
+</ul>
+<p>SVG çizimleri vektörel resimlerdir: her boyutta net çizilir ve 40 megapiksel sınırı bunlara uygulanmaz. STEP dosyaları standart
+<i>ISO-10303-21</i> başlığıyla başlamalıdır; KiCad dosyalarının içeriği de türüne uygun olmalıdır (ör. kart dosyası
+<i>(kicad_pcb</i> ile başlar).</p>
+<h3>STEP 3B modelleri</h3>
+<p><img src="images/tr/14-step-views.png" width="760"></p>
+<ul>
+<li>Bir STEP/STP ekine çift tıklayınca model tüm eksenlerden gösterilir: solda büyük <b>izometrik</b> görünüm, sağda <b>ön, arka,
+üst, alt, sol ve sağ</b> görünümler. Birine tıklayınca büyük alana gelir. Görünümlerin üstünde modelin dış ölçüleri (X × Y × Z, mm)
+yazar.</li>
+<li>Görünümler bir kez çizilir (kayıt kaydedildikten sonra arka planda veya dosya ilk açıldığında) ve eklerle birlikte şifreli
+saklanır; sonraki açılışlar anında olur. Ek alanında küçük resim olarak gösterilmez, orada CAD simgesi kalır. Büyük modellerde
+ilk çizim birkaç dakika sürebilir; beklemeyi iptal edebilirsiniz.</li>
+<li>Model tamamen bellekte okunur; görünümler için şifresiz kopya yazılmaz. Modeli serbestçe döndürmek için <b>Harici Programla Aç</b>
+ile bilgisayardaki CAD programında açın.</li>
+<li>Görünüm çizilemezse (bozuk veya alışılmadık bir dosya) dosyayı CAD programıyla açmanız önerilir.</li>
+</ul>
+<h3>KiCad dosyaları</h3>
+<p><img src="images/tr/15-kicad-board.png" width="760"></p>
+<ul>
+<li>KiCad şeması (<i>.kicad_sch</i>), baskı devre kartı (<i>.kicad_pcb</i>) ve footprint (<i>.kicad_mod</i>) eklerine çift
+tıklayınca dosya uygulamanın kendi çiziminde açılır; bilgisayarda KiCad kurulu olması gerekmez. Üst satırda kartın ölçüleri ile
+bakır katman, footprint, iz ve via sayıları (şemada başlık ve sembol sayısı) yazar.</li>
+<li>Fare tekerleği imlecin olduğu yere yakınlaştırır, sürükleyerek çizimi kaydırırsınız; <b>Pencereye Sığdır</b> tüm çizimi
+yeniden gösterir. Kartta ve footprintte üstteki onay kutularıyla katmanları (F.Cu, B.Cu, iç katmanlar, vialar, serigrafi, Fab,
+kart kenarı) gizleyip gösterebilirsiniz; Fab katmanları KiCad'deki gibi başta kapalıdır.</li>
+<li>Bu bir önizlemedir: başka dosyalardaki alt sayfaların içi (yalnızca çerçeveleri görünür), 3B modeller ve tasarım kuralları
+gösterilmez. Dosya tamamen bellekte okunur, şifresiz kopya yazılmaz. KiCad projesi (<i>.kicad_pro</i>) ve sembol kütüphanesi
+(<i>.kicad_sym</i>) metin olarak açılır.</li>
+<li><b>Harici Programla Aç</b> dosyayı KiCad'de açar: şemayı Eeschema'da, kartı Pcbnew'de, projeyi KiCad proje yöneticisinde,
+bilgisayardaki en yeni KiCad sürümüyle. Footprint ve sembol kütüphanesi Windows'un bu dosya türü için seçtiği programla açılır.
+Word ve Excel'de olduğu gibi geçici, salt okunur bir kopya kullanılır; KiCad'de yaptığınız değişiklikler eke kaydedilmez.</li>
+<li>Dosya çizilemezse (bozuk veya desteklenmeyen bir içerik) KiCad ile açmanız önerilir.</li>
+</ul>
+<p>Her dosya en fazla 50 MB, resimler en fazla 40 megapiksel olabilir. Uzantısı içeriğiyle uyuşmayan dosyalar
+(ör. adı <i>.pdf</i> olan bir program) kabul edilmez. Eklenen ve kaldırılan ekler yalnızca <b>Kaydet</b> ile uygulanır;
+<b>Vazgeç</b> değişiklikleri iptal eder.</p>
+<h3>Ek listesi ve açıklamalar</h3>
+<p>Ekler bir liste olarak görünür: küçük önizleme (resimlerde resmin kendisi, diğer dosyalarda türünü gösteren renkli simge),
+<b>dosya adı</b>, <b>açıklama</b> ve <b>boyut</b>. Bir ekin <b>Açıklama</b> hücresine çift tıklayıp kısa bir not yazın
+(ör. "Rev B, müşteri onaylı") ve Enter'a basın; sağ tık menüsündeki <b>Açıklama Yaz…</b> da aynı işi yapar. Açıklama tek
+satırdır, en fazla 500 karakterdir ve ad değişikliği gibi <b>Kaydet</b> ile uygulanır. Projeler sayfasının <b>Ekler</b>
+sekmesinde sağ tıklayarak yazdığınız açıklama ise hemen kaydedilir. Genel arama açıklamaları da tarar; iş kopyalanınca
+açıklamalar da kopyalanır ve toplantının Word çıktısında ek adının yanında yazar.</p>
+<h3>Açmak, kaydetmek, kaldırmak</h3>
+<p><img src="images/tr/10-pdf-viewer.png" width="560"></p>
+<ul>
+<li>Eke (açıklama hücresi dışında bir yere) <b>çift tıklayın</b> veya <b>Aç</b>'a basın. Resim, PDF, metin, STEP ve KiCad dosyaları uygulama içinde açılır; PDF'te
+yakınlaştırma ve sayfaya sığdırma vardır.</li>
+<li>Word ve Excel dosyaları bilgisayarınızdaki programla açılır. Bunun için geçici, <b>salt okunur</b> bir kopya oluşturulur;
+uygulama kilitlenince veya kapanınca silinir. Bu kopyada yaptığınız değişiklikler eke kaydedilmez. Değiştirmek
+isterseniz <b>Farklı Kaydet</b> ile saklayın, düzenleyin ve yeniden ekleyin.</li>
+<li><b>Farklı Kaydet</b> ekin şifresiz bir kopyasını seçtiğiniz yere kaydeder.</li>
+<li><b>Seçileni Kaldır</b> (veya Delete tuşu) eki listeden çıkarır; <b>Kaydet</b> ile kalıcı olur.</li>
+<li><b>Yeniden adlandırmak</b> için eke sağ tıklayıp <b>Yeniden Adlandır…</b> seçin veya ek seçiliyken <b>F2</b>'ye basın.
+Dosya uzantısı korunur (uzantıyı yazmazsanız kendiliğinden eklenir); dosyanın içeriği değişmez. Yeni ad <b>Kaydet</b> ile
+uygulanır. Projeler sayfasının <b>Ekler</b> sekmesinde sağ tıklayarak yaptığınız ad değişikliği ise hemen kaydedilir.</li>
+</ul>
+<p class="note">Tüm ekler <i>data</i> klasöründeki tek bir ek dosyasında (<i>work_calendar.attachments.bin</i>), her biri ayrı
+anahtarla şifrelenmiş olarak durur. Kaynak dosyayı sonradan taşısanız veya silseniz de ek açılmaya devam eder.</p>
+
+<a name="takvim"></a><h2>5. Takvim</h2>
+<p><img src="images/tr/03-calendar.png" width="760"></p>
+<p>Renkli günlerde kayıt vardır. Bir gün seçince o günün çalışma planları, son tarihleri, takipleri ve toplantıları
+sağda listelenir; kayda çift tıklayarak açın. <b>+ Yeni İş</b> ve <b>+ Toplantı</b> seçili günle başlar (iş o gün saat 09:00'a
+planlanır, toplantı o tarihe açılır). Kaydettikten sonra takvim yenilense de seçili gün korunur.</p>
+<p>Ayın başında ve sonunda görünen önceki ve sonraki ayın günleri soluk yazılır ve tıklanmaz; başka aya üstteki
+oklarla veya ay ve yıl adına tıklayarak geçin.</p>
+
+<a name="projeler"></a><h2>6. Projeler</h2>
+<p><img src="images/tr/04-projects.png" width="760"></p>
+<ul>
+<li>Üstteki listeden bir proje seçin; alttaki sekmeler o projenin <b>işlerini</b>, <b>toplantılarını</b>, <b>bilgi notlarını</b> ve
+<b>eklerini</b> gösterir.</li>
+<li><b>Ekler</b> sekmesi projenin kendi eklerini, projedeki işlerin ve toplantıların eklerini birlikte listeler; çift tıklayınca dosya açılır.</li>
+<li><b>+ Bilgi Notu</b> seçili projeye bir bilgi notu ekler (bkz. <a href="#bilginotlari">Bilgi notları</a>). Birden fazla projeye
+bağlı bir iş, toplantı veya bilgi notu bu projelerin her birinde görünür.</li>
+<li><b>Projeyi Düzenle</b> ekranında projeye doğrudan ek (ör. gereksinim belgesi) bağlayabilirsiniz.</li>
+<li>Biten projeyi silmek yerine <b>Aktif proje</b> işaretini kaldırın; geçmiş korunur.</li>
+</ul>
+
+<a name="toplanti"></a><h2>7. Toplantı Notları ve bilgi notları</h2>
+<p><img src="images/tr/05-meetings.png" width="760"></p>
+<p>Liste, toplantının tüm projelerini alt alta gösterir; <b>Tüm projeler</b> filtresi bir toplantıyı her projesinin altında bulur.
+Toplantıyı <b>+ Toplantı</b>, <b>Aç / Düzenle</b> veya satıra çift tıklayarak açın.</p>
+<h3>Toplantı penceresi</h3>
+<p><img src="images/tr/11-meeting.png" width="700"></p>
+<ul>
+<li>Üst kısımda toplantının başlığını, projelerini, tarih/saatini, konumunu, <b>katılımcılarını</b> ve gündemini girin. Saati
+<i>09:30</i>, <i>9:30</i> veya <i>9.30</i> olarak yazabilirsiniz; toplantılar doğru sıralansın diye 09:30 olarak kaydedilir. Yeni
+toplantının konumu <i>Brensan Toplantı Odası</i> olarak gelir; toplantı başka yerdeyse değiştirin veya silin.</li>
+<li>Bir toplantı <b>birden fazla projeye</b> bağlanabilir: <b>Projeler</b> kutusunu açıp ilgili projeleri işaretleyin; liste açık kalır,
+istediğiniz kadar proje seçip dışarı tıklayarak kapatın. Toplantı, seçilen her projenin Toplantılar sekmesinde görünür.</li>
+<li>Gündemin hemen altında dört sekme vardır ve pencerenin kalan yüksekliğini kaplar: <b>Toplantı Notları</b>, <b>Bilgi Notları</b>,
+<b>Bağlantılı İşler</b> ve <b>Ekler</b>. Sekme başlığındaki sayı o sekmedeki kayıt sayısını gösterir. Yazmak için daha fazla
+alan isterseniz pencereyi büyütün.</li>
+<li><b>Toplantı Notları</b> sekmesinde toplantı notlarını yazın. Bir metni seçip <b>+ Bilgi Notu / Seçili Metni Al</b>
+ile bilgi notuna dönüştürün; ardından Bilgi Notları sekmesi açılır. Eski toplantılarda ayrı bir <i>Yapılacaklar</i> alanına
+yazılmış metin, notların sonunda <i>Yapılacaklar:</i> başlığıyla görünür ve kaydettiğinizde notlara katılır.</li>
+<li><b>Bilgi Notları</b> sekmesinde bir not seçip <b>Bana İş Oluştur</b> veya <b>Takip İşi Oluştur</b> ile iş açın; iş, kaynak toplantıya
+bağlı kalır ve Bağlantılı İşler sekmesi açılır. Bu sekmedeki <b>+ Bilgi Notu</b> ile boş bir not da ekleyebilirsiniz.</li>
+<li><b>Ekler</b> sekmesinden toplantıya tutanak, sunum gibi dosyalar ekleyin.</li>
+<li><b>Word Çıktısı</b> toplantıyı tarih, saat, konum, projeler, katılımcılar, notlar, bilgi notları, bağlantılı işler ve ek adlarıyla
+paylaşılabilir bir Word dosyası olarak kaydeder. Bu dosya <b>şifresizdir</b>.</li>
+<li><b>Kaydet</b> (Ctrl+S) toplantıyı kaydeder ve pencereyi açık bırakır; toplantı sürerken yazmaya devam edebilirsiniz. Son kayıt
+saati sol altta görünür. <b>Kapat</b> (Esc) pencereyi kapatır; kaydedilmemiş değişiklik varsa önce kaydedilip kaydedilmeyeceği
+sorulur.</li>
+<li><b>Sil</b> toplantıyı ekleriyle birlikte, onayınızı aldıktan sonra siler. Bilgi notları ve bağlantılı işler silinmez; yalnızca
+toplantıyla bağlantıları kaldırılır.</li>
+<li>Arkadaki bir pencerede zaten açık olan bir toplantı veya iş ikinci kez açılmaz (örneğin <i>Kaynak Toplantıyı Aç</i> ile);
+değişiklikleri açık olan pencerede yapın, böylece pencereler birbirinin üzerine kaydetmez.</li>
+</ul>
+<a name="bilginotlari"></a><h3>Bilgi notları</h3>
+<p><img src="images/tr/13-info-note.png" width="560"></p>
+<ul>
+<li>Bilgi notu bir kararı veya bilgiyi saklar. Toplantıda (<b>+ Bilgi Notu / Seçili Metni Al</b> seçili metni alır; Bilgi Notları
+sekmesindeki <b>+ Bilgi Notu</b> boş başlar) veya Projeler sayfasında <b>+ Bilgi Notu</b> ile ekleyin.</li>
+<li><b>Projeler</b> kutusunda bir veya daha fazla projeyi işaretleyin; liste, dışarı tıklayana kadar açık kalır. Hiç proje seçilmezse
+not “Genel / Projesiz” olur. Not, seçilen her projenin Bilgi Notları sekmesinde görünür.</li>
+<li>Toplantıdan eklenen not toplantının tüm projeleriyle, Projeler sayfasından eklenen not seçili projeyle başlar; kaydetmeden önce
+seçimi değiştirebilirsiniz.</li>
+<li><b>Bana İş Oluştur</b> ve <b>Takip İşi Oluştur</b>, seçili notu notun tüm projelerine bağlı ve toplantıyla ilişkili bir işe dönüştürür.
+Her nottan bir iş oluşur; düğmeyi tekrar kullanınca o iş açılır.</li>
+<li>Bir notu düzenlemek için listede çift tıklayın. Genel arama bilgi notlarını da bulur. Bilgi notu penceresindeki <b>Sil</b>
+notu siler; nottan oluşturulan iş korunur.</li>
+</ul>
+
+<a name="personel"></a><h2>8. Personel</h2>
+<p><img src="images/tr/06-people.png" width="760"></p>
+<ul>
+<li>Kişileri ad, e-posta, firma/bölüm ve görevle ekleyin. Kişilerin hesap açması gerekmez.</li>
+<li><b>Excel'den Aktar</b>: ilk satırı başlık olan bir Excel dosyası seçin. Sütunlar: <i>Ad Soyad</i> (zorunlu), <i>E-posta</i>,
+<i>Şirket/Firma/Bölüm</i>, <i>Görev/Unvan/Rol</i> (<i>Adı Soyadı</i> ve <i>E-mail</i> de olur). Mevcut kişi önce e-postaya, sonra ada
+göre bulunup güncellenir; boş hücreler kayıtlı değerleri silmez.</li>
+<li>Ayrılan bir kişiyi silmek yerine pasife alın; geçmiş işlerdeki sorumlu bilgisi korunur.</li>
+</ul>
+
+<a name="arama"></a><h2>9. Genel arama ve klavye kısayolları</h2>
+<p><img src="images/tr/12-search.png" width="700"></p>
+<p>Her ekranda düğmelerin yanında duran (Ayarlar'da sekmelerin sağındaki) <b>Genel arama</b> kutusuna bir kelime veya cümle yazıp Enter'a basın. Sonuçlar işleri (tamamlananlar dahil),
+projeleri, personeli, toplantıları, bilgi notlarını ve ek dosya adlarını kapsar. Durum, öncelik ve iş türü ekranda göründüğü gibi
+aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Satıra tıklayınca kayıt açılır.</p>
+<table border="0">
+<tr><th>Tuş</th><th>İşlev</th></tr>
+<tr><td>F1</td><td>Bu kılavuzu aç</td></tr>
+<tr><td>Ctrl+F</td><td>Genel aramaya git</td></tr>
+<tr><td>Ctrl+N</td><td>Bulunduğunuz bölüme göre yeni iş, proje, toplantı veya personel</td></tr>
+<tr><td>Ctrl+S</td><td>Açık formu kaydet</td></tr>
+<tr><td>F5</td><td>Ekranı yenile</td></tr>
+<tr><td>Ctrl+L</td><td>Kilitle (giriş ekranına dön)</td></tr>
+<tr><td>Esc</td><td>Açık pencereyi kapat / vazgeç</td></tr>
+<tr><td>Ctrl+V, Delete, Enter, F2</td><td>Ek alanında: yapıştır, kaldır, aç, yeniden adlandır</td></tr>
+</table>
+
+<h3>Sağ tık menüleri</h3>
+<p>Herhangi bir listede bir satıra sağ tıklayınca o satıra uygun işlemler çıkar; satırların altındaki boş alana sağ tıklayınca yeni kayıt eklenebilir.</p>
+<table border="0">
+<tr><th>Ekran / liste</th><th>Menü</th></tr>
+<tr><td>İşlerim, bir projenin İşler sekmesi</td><td>Aç / Düzenle, Durum, Öncelik, Disiplin, Sabitle, Kopyala, Yapıştır, Sil…</td></tr>
+<tr><td>Genel Bakış: Bugünün Akışı, Önümüzdeki 7 Gün; Takvim</td><td>Aç / Düzenle, Tamamlandı olarak işaretle (işler), Word Çıktısı (toplantılar); satırların altında: + Yeni İş, + Toplantı (Takvim'de seçili güne)</td></tr>
+<tr><td>Genel Bakış: Başkalarından Beklediklerim</td><td>İşlerini Göster, Kişiyi Düzenle</td></tr>
+<tr><td>Projeler</td><td>Projeyi Düzenle, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
+<tr><td>Bir projenin Toplantıları; Toplantı Notları</td><td>Aç / Düzenle, Word Çıktısı, Sil…; satırların altında: + Toplantı</td></tr>
+<tr><td>Bilgi notları (proje veya toplantı)</td><td>Aç / Düzenle, Bana İş Oluştur, Takip İşi Oluştur, Sil…</td></tr>
+<tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle</td></tr>
+<tr><td>Personel</td><td>Düzenle, İşlerini Göster, Pasife Al / Aktif Yap; satırların altında: + Personel, Excel'den Aktar</td></tr>
+<tr><td>Bir projenin Ekleri; ek alanları</td><td>Aç, Yeniden Adlandır…, Açıklama Yaz…</td></tr>
+<tr><td>Genel arama sonuçları</td><td>Aç</td></tr>
+</table>
+<p>Silme işlemleri her zaman önce onay ister. Projeler ve personel silinmez; bunun yerine pasife alınır.</p>
+
+<a name="ayarlar"></a><h2>10. Ayarlar</h2>
+<p><img src="images/tr/07-settings.png" width="760"></p>
+<p>Ayarlar şu başlıklar altında toplanır: Kullanıcı, Dil, Güvenlik, Bildirimler, Ekler, Şifreli Yedekleme ve Veri Aktarımı.</p>
+<ul>
+<li><b>Kullanıcı:</b> personel listesinden kendinizi (<b>Adı Soyadı</b>) seçin. Kendi işlerinizde Sorumlu olarak <i>Ben</i> yerine bu ad
+görünür; Word çıktılarında ve uyarılarda da kullanılır. Seçim hemen kaydedilir; listede yoksanız önce Personel ekranında
+<b>+ Personel</b> ile kendinizi ekleyin. Kişinin adı sonradan değişirse yeni ad görünür. Bu kişi için Personel listesindeki açık iş
+sayısı, <i>İşlerini Göster</i> ve İşlerim'deki sorumlu filtresi kendi işlerinizi de kapsar.</li>
+<li><b>Dil / Language:</b> arayüzü Türkçe veya İngilizce yapar. Değişiklik hemen uygulanır ve giriş ekranı dahil hatırlanır.
+Kayıtlarınızın içeriği çevrilmez.</li>
+<li><b>Parolayı Değiştir:</b> mevcut parolayı ve yeni parolayı (iki kez) girin. Eski yedekler kendi parolalarıyla açılmaya devam eder.</li>
+<li><b>Bildirimler:</b> uygulama açıkken son tarih ve takip uyarıları ile açılışta geciken işlerin gösterilmesi.
+Uygulama kapalıyken bildirim gelmez.</li>
+<li><b>Ekleri Doğrula:</b> tüm eklerin ek dosyasında yerinde ve sağlam olduğunu denetler.</li>
+<li><b>Ek Dosyasını Sıkıştır:</b> kaldırılan eklerin ek dosyasında kapladığı yeri geri kazanır. Bu, yer büyüdüğünde uygulama
+açılırken kendiliğinden de yapılır; düğme yalnızca geri kazanılacak yer varken etkindir.</li>
+<li><b>Şifreli Yedek Al:</b> veritabanını ve tüm ekleri tek bir <i>.wcalbak</i> dosyasına şifreli olarak kaydeder.
+Yedeği harici bir diske veya buluta kopyalayabilirsiniz.</li>
+<li><b>Yedekten Geri Yükle:</b> bir <i>.wcalbak</i> (veya eski <i>.wcal</i>) yedeği seçip yedeğin parolasını girin. Önce yedeğin tamamı
+denetlenir; ardından mevcut durum <i>data/backups</i> klasörüne yedeklenir ve geri yükleme yapılır. Giriş parolanız değişmez.
+Yedekte bazı ekler eksik veya hasarlıysa (ve bilgisayarda sağlam kopyaları yoksa) kaç tane olduğu söylenir ve geri kalan her şeyi
+geri yükleyebilirsiniz; bu ekler “Dosya bulunamadı” olarak görünür. Yedeğe yalnızca denetimden geçen ekler alınır.</li>
+<li><b>Veri Aktarımı:</b> eski toplantı uygulamasının veritabanından ve Excel'den personel aktarımı.</li>
+</ul>
+
+<a name="guvenlik"></a><h2>11. Verileriniz ve güvenlik</h2>
+<ul>
+<li>Tüm kayıtlar <i>data/work_calendar.wcal</i> dosyasında AES-256-GCM ile şifrelidir. Parola diske yazılmaz.</li>
+<li>Ekler tek bir dosyada (<i>data/work_calendar.attachments.bin</i>) her biri kendi anahtarıyla ayrı şifrelenir; ek adları ve
+türleri yalnızca şifreli veritabanında durur. Kaldırılan bir ekin anahtarı silindiği için verisi okunamaz; kapladığı yer sıkıştırmayla geri kazanılır.</li>
+<li>Şifresiz dosya yalnızca şu durumlarda oluşur: <b>Word çıktısı</b>, ekler için <b>Farklı Kaydet</b> ve Word/Excel eklerini açarken oluşan
+geçici kopya (kilitleme/kapanışta silinir).</li>
+<li>Verilerinizi elle kopyalayacaksanız <i>data</i> klasörünün <b>tamamını</b> kopyalayın; en kolayı <b>Şifreli Yedek Al</b>'dır.</li>
+<li>Açık oturum sırasında veriler bellekte açıktır; bilgisayarınızı kilitlemeyi ve Windows disk şifrelemesini (BitLocker) kullanmayı düşünün.</li>
+</ul>
+
+<a name="sss"></a><h2>12. Sık sorulan sorular</h2>
+<h3>Parolamı unuttum, ne yapabilirim?</h3>
+<p>Parola sıfırlanamaz. Hatırladığınız parolayla alınmış bir yedeğiniz varsa yeni bir kurulumda o yedeği geri yükleyebilirsiniz.</p>
+<h3>Word dosyasında yaptığım değişiklik neden eke kaydedilmedi?</h3>
+<p>Harici programla açılan kopya salt okunurdur ve eke geri yazılmaz. Dosyayı <b>Farklı Kaydet</b> ile saklayın, düzenleyin ve yeniden ekleyin.</p>
+<h3>Yeni parola oluşturdum, eklerim görünmüyor.</h3>
+<p><i>work_calendar.wcal</i> taşınmış veya adı değişmişse uygulama ilk kullanımdaki gibi açılır. Eski veritabanının ek dosyası bu
+durumda <i>data</i> klasöründe <i>work_calendar.attachments.bin.orphan-…</i> adıyla, değiştirilmeden kenara alınır. Uygulamayı
+kapatın, eski <i>.wcal</i> dosyasını yerine koyun, kenara alınan dosyanın adını yeniden <i>work_calendar.attachments.bin</i> yapın
+(önce yenisini başka yere taşıyın) ve eski parolayla giriş yapın.</p>
+<h3>Bir ek “Dosya bulunamadı” görünüyor.</h3>
+<p>Ekin şifreli verisi ek dosyasında (<i>data/work_calendar.attachments.bin</i>) yok. Bu eki içeren bir yedekten geri yükleyin;
+<b>Ekleri Doğrula</b> eksikleri listeler.</p>
+<h3>Uygulama kapalıyken hatırlatma alabilir miyim?</h3>
+<p>Hayır. Uygulama açıldığında kaçırılan son tarihler gösterilir.</p>
+<h3>Başka bir bilgisayara nasıl taşırım?</h3>
+<p>Uygulama klasörünü kopyalayıp <i>Kurulum.bat</i>'ı çalıştırın (bir kez Python 3.13 veya uv ve internet bağlantısı gerekir); ardından ya <i>data</i> klasörünü kopyalayın ya da bir <i>.wcalbak</i> yedeğini geri yükleyin.</p>
+</body>
+</html>
