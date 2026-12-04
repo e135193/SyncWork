@@ -25,7 +25,7 @@ LOCAL_TZ = timezone(timedelta(hours=3), 'Europe/Istanbul')
 STATUSES = ['Yapılacak', 'Devam ediyor', 'Beklemede', 'Tamamlandı']
 KINDS = ['Benim işim', 'Takip ettiğim iş']
 PRIORITIES = ['Düşük', 'Normal', 'Yüksek']
-AREAS = ['Elektronik', 'Mekanik', 'Yazılım', 'Proje', 'Üretim']   # a task's area; '' when not chosen
+AREAS = ['Elektronik', 'Mekanik', 'Yazılım', 'Proje', 'Üretim', 'Satın Alma', 'Kalite']   # a task's area; '' when not chosen
 
 
 def now():

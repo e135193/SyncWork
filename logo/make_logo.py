@@ -4,7 +4,9 @@ mark with S and W three times the size of the other letters.
 Change the colours in COLORS below, then run from the project folder:
     .\\.venv\\Scripts\\python.exe logo\\make_logo.py
 It rewrites syncwork/assets/ (syncwork-icon.svg, syncwork-icon-small.svg, syncwork-logo.svg,
-syncwork-logo-dark.svg, syncwork.ico, syncwork-icon-256.png) and the preview logo/onizleme.png.
+syncwork-logo-dark.svg, syncwork.ico, logo.ico, syncwork-icon-256.png) and the preview logo/onizleme.png.
+syncwork.ico is the mark alone; logo.ico is the whole logo with the name from 128 px up and the mark below that,
+where the name could not be read.
 Letters are turned into paths, so the SVG files need no font."""
 import math, os, struct
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -190,9 +192,32 @@ def png(picture):
     return bytes(data)
 
 
-def write_ico(path, sizes=(16, 20, 24, 32, 40, 48, 64, 128, 256)):
-    """A Windows icon with PNG entries; the small drawing is used up to 32 px."""
-    entries = [png(image(ASSETS / ('syncwork-icon-small.svg' if s <= 32 else 'syncwork-icon.svg'), s, s)) for s in sizes]
+def square(path, side):
+    """`path` drawn as large as fits in a transparent side × side square, centred (the logo is not quite square)."""
+    renderer = QSvgRenderer(str(path)); size = renderer.defaultSize()
+    scale = side / max(size.width(), size.height())
+    width, height = size.width() * scale, size.height() * scale
+    picture = QImage(side, side, QImage.Format.Format_ARGB32); picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    renderer.render(painter, QRectF((side - width) / 2, (side - height) / 2, width, height)); painter.end()
+    return picture
+
+
+def mark_icon(side):
+    """The mark on its tile; the small drawing is used up to 32 px."""
+    return image(ASSETS / ('syncwork-icon-small.svg' if side <= 32 else 'syncwork-icon.svg'), side, side)
+
+
+LOGO_ICON_MIN = 128   # logo.ico shows the whole logo from this size; below it the name cannot be read
+
+
+def logo_icon(side):
+    return square(ASSETS / 'syncwork-logo.svg', side) if side >= LOGO_ICON_MIN else mark_icon(side)
+
+
+def write_ico(path, draw=mark_icon, sizes=(16, 20, 24, 32, 40, 48, 64, 128, 256)):
+    """A Windows icon with PNG entries; `draw(side)` makes the picture of each size."""
+    entries = [png(draw(s)) for s in sizes]
     offset, table = 6 + 16 * len(sizes), b''
     for s, data in zip(sizes, entries):
         table += struct.pack('<BBBBHHII', s % 256, s % 256, 0, 0, 1, 32, len(data), offset); offset += len(data)
@@ -224,6 +249,7 @@ if __name__ == '__main__':
                           ('syncwork-logo.svg', logo()), ('syncwork-logo-dark.svg', logo(on_dark=True))):
         (ASSETS / name).write_text(content, encoding='utf-8')
     write_ico(ASSETS / 'syncwork.ico')
+    write_ico(ASSETS / 'logo.ico', logo_icon)
     image(ASSETS / 'syncwork-icon.svg', 256, 256).save(str(ASSETS / 'syncwork-icon-256.png'))
     preview(Path(__file__).resolve().parent / 'onizleme.png')
     print('SyncWork logo files written to', ASSETS)

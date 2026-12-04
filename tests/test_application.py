@@ -1432,7 +1432,7 @@ class UITests(unittest.TestCase):
         self.window.show_page(6)
         choice=self.window.body.findChild(QComboBox,'language_choice')
         choice.setCurrentIndex(choice.findData('en')); self.app.processEvents()
-        self.assertEqual([b.text() for b in self.window.nav][:2],['Overview','My Tasks'])
+        self.assertEqual([b.text() for b in self.window.nav][:2],['Overview','Tasks'])
         self.assertEqual(self.window.nav[-1].text(),'Settings')
         self.assertEqual(load_language(Path(self.temp.name)),'en')
         self.window.show_page(1)

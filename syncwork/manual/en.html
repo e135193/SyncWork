@@ -24,7 +24,7 @@ You can open this guide at any time with <b>F1</b>.</p>
 <ol>
 <li><a href="#start">Getting started: password, sign-in and locking</a></li>
 <li><a href="#overview">Overview</a></li>
-<li><a href="#tasks">My Tasks</a></li>
+<li><a href="#tasks">Tasks</a></li>
 <li><a href="#attachments">Attachments and images</a></li>
 <li><a href="#calendar">Calendar</a></li>
 <li><a href="#projects">Projects</a></li>
@@ -41,7 +41,7 @@ You can open this guide at any time with <b>F1</b>.</p>
 <ul>
 <li><b>First start:</b> create your own password of at least 6 characters and enter it twice. There is no built-in or default password.</li>
 <li><b>Later starts:</b> sign in with the same password. With a wrong password the records do not open.</li>
-<li><b>Main window:</b> after signing in, the menu on the left lists, under the logo, <b>Overview</b>, <b>My Tasks</b>,
+<li><b>Main window:</b> after signing in, the menu on the left lists, under the logo, <b>Overview</b>, <b>Tasks</b>,
 <b>Calendar</b>, <b>Projects</b>, <b>Meeting Notes</b>, <b>People</b> and, right below it, <b>Settings</b>. There is no separate lock button.</li>
 <li><b>Ctrl+L</b> locks the application: it closes the window and returns to the sign-in screen. Use it when you leave your desk.</li>
 <li>The application can only be open in one window at a time.</li>
@@ -53,17 +53,17 @@ data cannot be opened without it.</p>
 <p><img src="images/en/01-overview.png" width="760"></p>
 <ul>
 <li>The cards at the top count <b>open tasks</b>, tasks <b>due today</b> and <b>overdue</b> tasks; click a card to see those tasks
-on My Tasks.</li>
+on the Tasks screen.</li>
 <li><b>Today's Schedule</b> lists today's planned work, due dates, follow-ups and meetings by time, and <b>Next 7 Days</b> the same
 for the coming week. Double-click a row to open the task or meeting.</li>
 <li><b>Focus Today</b> shows up to five suggestions: pinned tasks, overdue tasks, tasks whose follow-up time has come and
 high-priority tasks come first.</li>
 <li><b>Waiting on Others</b> counts your open follow-up tasks per responsible person, with the overdue ones; hover over a name to
-see the tasks, or double-click it to list them on My Tasks.</li>
+see the tasks, or double-click it to list them on the Tasks screen.</li>
 <li>You can drag the borders between the lists to give one of them more room.</li>
 </ul>
 
-<a name="tasks"></a><h2>3. My Tasks</h2>
+<a name="tasks"></a><h2>3. Tasks</h2>
 <p><img src="images/en/02-tasks.png" width="760"></p>
 <p>Each row shows the task's status first, then its priority, its projects, the task itself, its <b>discipline</b>, the responsible
 person (your name from Settings → User on your own tasks), its due date, when it was <b>opened</b> and when it was <b>closed</b> (completed). The discipline filter above the list shows the tasks of one
@@ -97,7 +97,7 @@ scroll bar at the bottom. Right-click the header and choose <i>Fit all columns t
 bar or by double-clicking the title.</li>
 <li><b>Projects:</b> with <i>Select Projects</i> a task can belong to several projects. It is still one task: it appears in every
 project and is completed once. Without a selection the task is “General / No project”.</li>
-<li><b>Discipline:</b> what the task belongs to: <i>Electronics</i>, <i>Mechanical</i>, <i>Software</i>, <i>Project</i> or <i>Production</i>
+<li><b>Discipline:</b> what the task belongs to: <i>Electronics</i>, <i>Mechanical</i>, <i>Software</i>, <i>Project</i>, <i>Production</i>, <i>Purchasing</i> or <i>Quality</i>
 (<i>Not set</i> for tasks saved before). It can also be changed from the list's right-click menu.</li>
 <li><b>Task type:</b> <i>My task</i> is work you do yourself. A <i>Follow-up task</i> is done by someone else and followed up by you;
 it requires a <b>responsible person</b>.</li>
@@ -131,8 +131,8 @@ you. This cannot be undone except by restoring an earlier backup; to keep the hi
 <h3>Adding</h3>
 <ul>
 <li>Choose one or more files with <b>+ Add File / Image</b>,</li>
-<li>or <b>drag and drop</b> files from Windows Explorer onto the attachment area,</li>
-<li>or paste with <b>Ctrl+V</b> while the attachment area is selected (a screenshot is added as PNG).</li>
+<li>or <b>drag and drop</b> files from Windows Explorer onto the attachment list,</li>
+<li>or paste with <b>Ctrl+V</b> while the attachment list is selected (a screenshot is added as PNG).</li>
 </ul>
 <p>SVG drawings are vector images: they are drawn sharply at any size, and the 40-megapixel limit does not apply to them. STEP files
 must start with the standard <i>ISO-10303-21</i> header, and KiCad files must match their type (a board file, for example,
@@ -144,7 +144,7 @@ starts with <i>(kicad_pcb</i>).</p>
 <b>front, back, top, bottom, left and right</b> views on the right. Click one of them to show it in the large area. The model's
 overall size (X × Y × Z in mm) is shown above the views.</li>
 <li>The views are drawn once, in the background after the record is saved (or when you first open the file), and kept
-encrypted with the attachments; later they open at once. They are not shown as thumbnails in the attachment area, which keeps
+encrypted with the attachments; later they open at once. They are not shown as previews in the attachment list, which keeps
 the CAD icon. Large models can take a few minutes the first time; you can cancel the wait.</li>
 <li>The model is read entirely in memory; no unencrypted copy is written for the views. To rotate the model freely, use
 <b>Open in External Program</b> to open it in the CAD program on your computer.</li>
@@ -235,6 +235,9 @@ for more room to write.</li>
 <b>+ Info Note / Use Selected Text</b> to turn it into an info note; the Info Notes tab then opens. In older meetings, text that
 was written in the separate <i>Action items</i> field appears at the end of the notes under <i>Action items:</i> and becomes part
 of the notes when you save.</li>
+<li><b>Create Task / Use Selected Text</b>, next to it, opens a new task linked to this meeting: it gets the meeting's projects, and
+the selected text is written into its <b>Description</b>; you type the title (it also works without a selection). Once the task is
+saved, the Linked Tasks tab opens. You can also right-click the empty space of the Linked Tasks list and choose <b>Create Task</b>.</li>
 <li>On the <b>Info Notes</b> tab, select a note and use <b>Create My Task</b> or <b>Create Follow-up Task</b>; the task stays linked
 to the meeting and the Linked Tasks tab opens. <b>+ Info Note</b> on that tab adds an empty note.</li>
 <li>Use the <b>Attachments</b> tab to add minutes, presentations and other files to the meeting.</li>
@@ -288,22 +291,22 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 <tr><td>F5</td><td>Refresh the screen</td></tr>
 <tr><td>Ctrl+L</td><td>Lock (back to the sign-in screen)</td></tr>
 <tr><td>Esc</td><td>Close the open window / cancel</td></tr>
-<tr><td>Ctrl+V, Delete, Enter, F2</td><td>In the attachment area: paste, remove, open, rename</td></tr>
+<tr><td>Ctrl+V, Delete, Enter, F2</td><td>In the attachment list: paste, remove, open, rename</td></tr>
 </table>
 
 <h3>Right-click menus</h3>
 <p>Right-click a row in any list for the actions that fit it; right-click the empty space below the rows to add a new record.</p>
 <table border="0">
 <tr><th>Screen / list</th><th>Menu</th></tr>
-<tr><td>My Tasks, a project's Tasks</td><td>Open / Edit, Status, Priority, Discipline, Pin, Copy, Paste, Delete…</td></tr>
+<tr><td>Tasks screen, a project's Tasks tab</td><td>Open / Edit, Status, Priority, Discipline, Pin, Copy, Paste, Delete…</td></tr>
 <tr><td>Overview: Today's Schedule, Next 7 Days; Calendar</td><td>Open / Edit, Mark as done (tasks), Word Export (meetings); below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
 <tr><td>Overview: Waiting on Others</td><td>Show their tasks, Edit person</td></tr>
 <tr><td>Projects</td><td>Edit Project, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
 <tr><td>A project's Meetings; Meeting Notes</td><td>Open / Edit, Word Export, Delete…; below the rows: + Meeting</td></tr>
 <tr><td>Info notes (project or meeting)</td><td>Open / Edit, Create My Task, Create Follow-up Task, Delete…</td></tr>
-<tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done</td></tr>
+<tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done; below the rows: Create Task</td></tr>
 <tr><td>People</td><td>Edit, Show their tasks, Make inactive / Make active; below the rows: + Person, Import from Excel</td></tr>
-<tr><td>A project's Attachments; attachment areas</td><td>Open, Rename…, Write Description…</td></tr>
+<tr><td>A project's Attachments; attachment lists</td><td>Open, Rename…, Write Description…</td></tr>
 <tr><td>Global search results</td><td>Open</td></tr>
 </table>
 <p>Deleting always asks first. Projects and people are never deleted; make them inactive instead.</p>
@@ -315,7 +318,7 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 <li><b>User:</b> pick yourself (<b>name and surname</b>) from the People list. Your name is then shown as the responsible person of
 your own tasks instead of <i>Me</i>, and used in Word exports and alerts. The choice is saved at once; if you are not in the list,
 add yourself with <b>+ Person</b> on the People screen first. If that person is later renamed, the new name is shown. For that
-person, the People list's open-task count, <i>Show their tasks</i> and the person filter on My Tasks also include your own tasks.</li>
+person, the People list's open-task count, <i>Show their tasks</i> and the person filter on the Tasks screen also include your own tasks.</li>
 <li><b>Language / Dil:</b> switches the interface between Turkish and English. The change applies immediately and is remembered,
 including on the sign-in screen. The content of your records is not translated.</li>
 <li><b>Change Password:</b> enter the current password and the new one twice. Older backups keep opening with their own password.</li>

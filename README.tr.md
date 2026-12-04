@@ -41,7 +41,7 @@ Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listel
 
 ### İşlerim
 
-Durum, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim), sorumlu, son tarih ve işin açıldığı ve
+Durum, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim, Satın Alma, Kalite), sorumlu, son tarih ve işin açıldığı ve
 kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, **Benim İşlerimi Göster**'i işaretleyin; bir işe sağ
 tıklayıp durumunu veya önceliğini değiştirin, sabitleyin, kopyalayın, yapıştırın ya da silin.
 
@@ -88,7 +88,8 @@ toplantılarının dosyalarını açıklamalarıyla birlikte listeler; listelere
 
 Katılımcılar, bir veya birden fazla proje, gündem ve notlarla toplantılar. Toplantı penceresinde notlar, bilgi notları,
 bağlantılı işler ve ekler için ayrı sekmeler vardır (her biri kayıt sayısını gösterir); **Kaydet** pencereyi kapatmaz,
-toplantı Word'e aktarılabilir.
+toplantı Word'e aktarılabilir. **İş Oluştur / Seçili Metni Al** toplantıya bağlı yeni bir iş
+açar; notlarda seçili metin işin açıklaması olur.
 
 | Toplantı listesi | Toplantı penceresi |
 |---|---|
@@ -347,11 +348,13 @@ görüntülerini örnek verilerle yeniden üretir; gerçek veritabanını açmaz
 Kaynaklar: `syncwork/storage.py` şifreleme, atomik kayıt ve şema geçişleri;
 `attachments.py` ek dosyası şifrelemesi, tür denetimi, geçici kopyalar;
 `service.py` iş kuralları, ekler, yedekleme, aktarım, Word çıktısı; `ui.py`
-PySide6 arayüzü ve görüntüleyiciler; `i18n.py` ve `lang_en.py` arayüz dili;
+PySide6 arayüzü ve görüntüleyiciler; `cad_views.py` STEP 3B görünümleri (ayrı süreçte);
+`kicad_view.py` KiCad olmadan şema, kart ve footprint çizimi; `i18n.py` ve `lang_en.py` arayüz dili;
 `manual/` kullanım kılavuzu (HTML + ekran görüntüleri); `assets/` logo ve ikon
-(SVG, `syncwork.ico`; `logo/make_logo.py` üretir, renkleri betiğin başında); `SyncWork.py`
-giriş ve tek süreç kilidi. Testler gerçek kayıtlar yerine geçici veritabanları kullanır; Qt
-ekran testleri offscreen çalışır.
+(SVG, simgeli `syncwork.ico`, logonun tamamıyla `logo.ico`; `logo/make_logo.py` üretir, renkleri betiğin başında); `SyncWork.py`
+giriş ve tek süreç kilidi; `main.spec` PyInstaller ile `SyncWork.exe` üretmek için (ikon `logo.ico`;
+logolar ve kılavuz henüz pakete eklenmiyor). Testler (`tests/`) gerçek kayıtlar yerine geçici
+veritabanları kullanır; Qt ekran testleri offscreen çalışır.
 
 Yeni bir arayüz metni eklerken Türkçe metni `tr('...')` içine alın ve İngilizcesini
 `syncwork/lang_en.py` dosyasına ekleyin; testler eksik çeviriyi yakalar.

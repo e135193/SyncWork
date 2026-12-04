@@ -699,7 +699,7 @@ class UIFixTests(unittest.TestCase):
             combo.setCurrentIndex(combo.findData('Elektronik')); dialog.submit()
         seen={}
         self.modal(choose,lambda:self.window.edit_task(task))
-        self.assertEqual(seen['items'],['Seçilmedi','Elektronik','Mekanik','Yazılım','Proje','Üretim'])
+        self.assertEqual(seen['items'],['Seçilmedi','Elektronik','Mekanik','Yazılım','Proje','Üretim','Satın Alma','Kalite'])
         self.assertEqual(self.s.get('tasks',task)['area'],'Elektronik')
         self.window.show_page(1)
         grid=self.window.body.findChild(QTableWidget)
@@ -719,6 +719,10 @@ class UIFixTests(unittest.TestCase):
         next(a for a in next(a for a in menu.actions() if a.text()=='Disiplin').menu().actions() if a.text()=='Üretim').trigger()
         self.app.processEvents(); menu.deleteLater()
         self.assertEqual(self.s.get('tasks',[t for t in self.s.tasks() if t['title']=='Kutu'][0]['id'])['area'],'Üretim')
+        self.s.save_task({'area':'Satın Alma'},task)   # purchasing is a discipline too, shown as Purchasing in English
+        self.assertEqual([t['title'] for t in self.s.tasks(area='Satın Alma')],['Kart tasarımı'])
+        from syncwork.lang_en import EN
+        self.assertEqual((EN['Satın Alma'],EN['Kalite'],EN['Üretim']),('Purchasing','Quality','Production'))
 
     def test_users_name_replaces_me_as_the_responsible_person(self):
         from docx import Document
@@ -832,6 +836,32 @@ class UIFixTests(unittest.TestCase):
         self.assertEqual(seen['opened'],['çizim.svg'])
         self.assertEqual(seen['staged'],('Logo taslağı',True,False))
         self.assertEqual([a['description'] for a in self.s.attachments(task=ident)],['Şarj devresi','Logo taslağı'])
+
+    def test_meeting_window_creates_a_task_linked_to_the_meeting(self):
+        from PySide6.QtWidgets import QTabWidget, QWidget
+        project=self.s.save_project({'name':'Güç Kartı'})
+        ident=self.s.save_meeting({'title':'Tasarım gözden geçirme','meeting_date':'2026-12-04','meeting_time':'10:00','project_ids':[project]})
+        seen={}
+        def meeting(dialog):
+            notes=dialog.findChild(QWidget,'meeting_notes')
+            notes.setPlainText('Konnektörü değiştir\nEski parça stokta yok')
+            notes.selectAll()
+            create=next(b for b in dialog.findChildren(QPushButton) if b.text()=='İş Oluştur / Seçili Metni Al')
+            seen['text']=create.objectName()
+            def task(form):
+                seen['title']=form.findChild(QLineEdit,'task_title').text()   # the user writes the title
+                form.findChild(QLineEdit,'task_title').setText('Konnektör değişikliği')
+                form.submit()
+            QTimer.singleShot(50,lambda:task(self.app.activeModalWidget()))
+            create.click()
+            seen['tab']=dialog.findChild(QTabWidget,'meeting_tabs').currentIndex()
+            seen['linked']=dialog.findChild(QTableWidget,'meeting_linked_tasks').rowCount()
+            dialog.confirm_close=None; dialog.reject()
+        self.modal(meeting,lambda:self.window.edit_meeting(ident))
+        task=self.s.tasks()[0]
+        self.assertEqual(seen,{'text':'primary','title':'','tab':2,'linked':1})
+        self.assertEqual((task['title'],task['description'],task['meeting_id'],task['project_ids']),
+                         ('Konnektör değişikliği','Konnektörü değiştir\nEski parça stokta yok',ident,[project]))
 
 
 if __name__=='__main__':

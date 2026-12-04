@@ -1552,7 +1552,7 @@ class MainWindow(QMainWindow):
         return combo([(tr('Personel seçin'),None)]+[(r['name']+(' ('+tr('Pasif')+')' if not r['active'] else ''),r['id']) for r in self.s.rows('SELECT * FROM people WHERE active=1 OR id=? ORDER BY name',(value,))],value)
 
     def task_headers(self):
-        """Columns of the task lists (My Tasks, a project's tasks); task_rows() fills them in this order."""
+        """Columns of the task lists (the Tasks page, a project's tasks); task_rows() fills them in this order."""
         return [tr('Durum'),tr('Öncelik'),tr('Proje'),tr('İş'),tr('Disiplin'),tr('Sorumlu'),tr('Son Tarih'),tr('Açılış'),tr('Kapanış')]
 
     def task_rows(self,items):
@@ -1562,7 +1562,7 @@ class MainWindow(QMainWindow):
                           date_text(t['due_at']),date_text(t['created_at']),date_text(t['completed_at'])]) for t in items]
 
     def open_tasks(self,**filters):
-        """Show My Tasks with filters set (search, project, person, mode), e.g. from an Overview card."""
+        """Show the Tasks page with filters set (search, project, person, mode), e.g. from an Overview card."""
         self.show_page(1)   # clears the filters of the page we come from
         self.page_state.update({(1,name):value for name,value in filters.items()})
         self.show_page(1)
@@ -1576,7 +1576,7 @@ class MainWindow(QMainWindow):
         moment=stamp(); today=now().date()
         open_tasks=[t for t in tasks if t['status']!='Tamamlandı']
         overdue=[t for t in open_tasks if t['due_at'] and t['due_at']<=moment]
-        # top: the counters open My Tasks filtered
+        # top: the counters open the Tasks page filtered
         summary=QHBoxLayout()
         for title,value,color,action,tip in [
                 (tr('Açık İşler'),len(open_tasks),'#008b80',lambda:self.open_tasks(mode='Açık'),tr('İşlerim ekranında göster')),
@@ -2234,6 +2234,17 @@ class MainWindow(QMainWindow):
                 refresh_related()
                 tabs.setCurrentIndex(1)
             except Exception as exc: QMessageBox.warning(dialog,tr('Not eklenemedi'),str(exc))
+        def add_task():
+            """A new task linked to this meeting, with its projects; selected text of the notes becomes its description
+            (the user writes the title). The meeting is saved first, because a new one has no id yet."""
+            try:
+                save()
+                selected_text=notes.textCursor().selectedText().replace('\u2029','\n').strip()
+                before=linked.rowCount()
+                self.edit_task(defaults=dict(description=selected_text,project_ids=project.value(),meeting_id=meeting_id[0]))
+                refresh_related()
+                if linked.rowCount()>before: tabs.setCurrentIndex(2)   # show it among the linked tasks
+            except Exception as exc: QMessageBox.warning(dialog,tr('İş oluşturulamadı'),str(exc))
         def convert(kind):
             nid=selected(note_list)
             if nid:
@@ -2247,6 +2258,9 @@ class MainWindow(QMainWindow):
         notes_layout.addWidget(notes,1)
         note_actions=QHBoxLayout()
         note_actions.addWidget(button(tr('+ Bilgi Notu / Seçili Metni Al'),add_note,True))
+        create_task=button(tr('İş Oluştur / Seçili Metni Al'),add_task,True)   # keeps the 'primary' object name that colours it
+        create_task.setToolTip(tr('Bu toplantıya bağlı yeni bir iş açar; seçili metin işin açıklaması olur.'))
+        note_actions.addWidget(create_task)
         note_actions.addStretch()
         notes_layout.addLayout(note_actions)
         # Bilgi Notları: the list, and the buttons that turn the selected note into a task
@@ -2270,7 +2284,8 @@ class MainWindow(QMainWindow):
         note_list.cellDoubleClicked.connect(lambda *_:(self.edit_note(selected(note_list)),refresh_related()))
         self.list_menu(note_list,lambda nid:self.note_menu(nid,after=refresh_related),[(tr('+ Bilgi Notu'),add_note)])
         self.list_menu(linked,lambda tid:[(tr('Aç / Düzenle'),lambda:(self.edit_task(tid),refresh_related())),
-                                          (tr('Tamamlandı olarak işaretle'),lambda:(self.update_task(tid,status='Tamamlandı'),refresh_related()))])
+                                          (tr('Tamamlandı olarak işaretle'),lambda:(self.update_task(tid,status='Tamamlandı'),refresh_related()))],
+                       [(tr('İş Oluştur'),add_task)])
         def export():
             try: save(); self.export_meeting(meeting_id[0])
             except Exception as exc: QMessageBox.warning(dialog,tr('Çıktı alınamadı'),str(exc))

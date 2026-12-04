@@ -1,4 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
 
 
 a = Analysis(
@@ -35,4 +36,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=[os.path.join(SPECPATH, 'syncwork', 'assets', 'logo.ico')],   # made by logo/make_logo.py
 )

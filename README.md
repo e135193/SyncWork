@@ -19,7 +19,7 @@ The screenshots are generated from sample data by `preview.py`; the same picture
 ### Sign-in
 
 Create your own password on first start (at least 6 characters). There is no default password and no password recovery.
-After sign-in the menu on the left lists Overview, My Tasks, Calendar, Projects, Meeting Notes, People and Settings;
+After sign-in the menu on the left lists Overview, Tasks, Calendar, Projects, Meeting Notes, People and Settings;
 **Ctrl+L** locks the application and returns to this screen.
 
 <p align="center"><img src="syncwork/manual/images/en/08-login.png" alt="Sign-in screen" width="380"></p>
@@ -31,13 +31,13 @@ up to five **Focus Today** suggestions, and **Waiting on Others**: the open foll
 
 ![Overview](syncwork/manual/images/en/01-overview.png)
 
-### My Tasks
+### Tasks
 
-Status, priority, projects, discipline (Electronics, Mechanical, Software, Project, Production), responsible person, due date,
+Status, priority, projects, discipline (Electronics, Mechanical, Software, Project, Production, Purchasing, Quality), responsible person, due date,
 and when each task was opened and closed. Filter by project, person, discipline and status, search, tick **Show My Tasks**, and
 right-click a task to change its status or priority, pin, copy, paste or delete it.
 
-![My Tasks](syncwork/manual/images/en/02-tasks.png)
+![Tasks](syncwork/manual/images/en/02-tasks.png)
 
 ### Task window and attachments
 
@@ -80,7 +80,8 @@ project itself, its tasks and its meetings, with their descriptions; drag the di
 ### Meeting notes
 
 Meetings with participants, one or more projects, agenda and notes. The meeting window has tabs for the notes, info notes, linked
-tasks and attachments (each showing its count), saves without closing and exports the meeting to Word.
+tasks and attachments (each showing its count), saves without closing and exports the meeting to Word. **Create Task / Use Selected
+Text** opens a new task linked to the meeting, with the selected text of the notes as its description.
 
 | Meeting list | Meeting window |
 |---|---|
@@ -219,12 +220,15 @@ to several projects, keep every existing link and take no backup, so the folder 
 | `syncwork/storage.py` | Encrypted in-memory vault, atomic writes, schema migrations |
 | `syncwork/attachments.py` | Attachment encryption, file type checks, temporary copies |
 | `syncwork/service.py` | Business rules, attachments, backup/restore, imports, Word export |
-| `syncwork/ui.py` | PySide6 interface, attachment panel, image/PDF/text viewers |
+| `syncwork/ui.py` | PySide6 interface, attachment list, image/PDF/text/STEP/KiCad viewers |
+| `syncwork/cad_views.py` | STEP 3D views, drawn in a separate process (cascadio, trimesh) |
+| `syncwork/kicad_view.py` | KiCad schematic, board and footprint drawing without KiCad |
 | `syncwork/i18n.py`, `lang_en.py` | Interface language; Turkish source text with an English catalogue |
 | `syncwork/manual/` | In-app user guide (HTML) and its screenshots |
-| `syncwork/assets/` | Logo and icon (SVG, `syncwork.ico`), made by `logo/make_logo.py`: change the colours at the top of that script and run it |
+| `syncwork/assets/` | Logo and icons (SVG, `syncwork.ico` with the mark, `logo.ico` with the whole logo), made by `logo/make_logo.py`: change the colours at the top of that script and run it |
 | `preview.py` | Renders screenshots from throwaway sample data |
-| `tests/test_application.py` | Storage, attachment pack, migrations, backups, multi-project links, sorting, translations and UI tests |
+| `tests/` | `test_application.py` (storage, attachment pack, migrations, backups, multi-project links, sorting, translations, UI), `test_review_fixes.py` (regression tests), `test_context_menus.py`, `test_cad_views.py`, `test_kicad_view.py` |
+| `main.spec` | PyInstaller spec for a `SyncWork.exe` with `logo.ico` as its icon; it does not yet bundle the assets and manual |
 
 **Translations:** user-facing text is written in Turkish and wrapped in `tr('…')`. Add the English text to
 `syncwork/lang_en.py`. The tests fail if a `tr()` string has no English entry, and they also render every screen in English to

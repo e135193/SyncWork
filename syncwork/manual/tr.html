@@ -96,7 +96,7 @@ Bir sütunu genişletmek için başlıktaki kenarını sürükleyin; diğer süt
 çift tıklayarak tam ekran yapılabilir.</li>
 <li><b>Projeler:</b> <i>Projeleri Seç</i> ile bir işi birden fazla projeye bağlayabilirsiniz. İş tek kayıttır, her projede görünür ve
 bir kez tamamlanır. Seçim yapmazsanız iş “Genel / Projesiz” olur.</li>
-<li><b>Disiplin:</b> işin ait olduğu disiplin: <i>Elektronik</i>, <i>Mekanik</i>, <i>Yazılım</i>, <i>Proje</i> veya <i>Üretim</i> (daha önce
+<li><b>Disiplin:</b> işin ait olduğu disiplin: <i>Elektronik</i>, <i>Mekanik</i>, <i>Yazılım</i>, <i>Proje</i>, <i>Üretim</i>, <i>Satın Alma</i> veya <i>Kalite</i> (daha önce
 kaydedilen işlerde <i>Seçilmedi</i>). Listedeki sağ tık menüsünden de değiştirilebilir.</li>
 <li><b>İş türü:</b> <i>Benim işim</i> sizin yapacağınız iştir. <i>Takip ettiğim iş</i> başkasının yapacağı, sizin takip ettiğiniz iştir;
 bunda <b>sorumlu personel</b> seçmek zorunludur.</li>
@@ -130,8 +130,8 @@ ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; bite
 <h3>Eklemek</h3>
 <ul>
 <li><b>+ Dosya / Resim Ekle</b> ile bir veya birden fazla dosya seçin,</li>
-<li>ya da dosyaları Windows Gezgini'nden ek alanına <b>sürükleyip bırakın</b>,</li>
-<li>ya da ek alanı seçiliyken <b>Ctrl+V</b> ile yapıştırın (ekran görüntüsü PNG olarak eklenir).</li>
+<li>ya da dosyaları Windows Gezgini'nden ek listesine <b>sürükleyip bırakın</b>,</li>
+<li>ya da ek listesi seçiliyken <b>Ctrl+V</b> ile yapıştırın (ekran görüntüsü PNG olarak eklenir).</li>
 </ul>
 <p>SVG çizimleri vektörel resimlerdir: her boyutta net çizilir ve 40 megapiksel sınırı bunlara uygulanmaz. STEP dosyaları standart
 <i>ISO-10303-21</i> başlığıyla başlamalıdır; KiCad dosyalarının içeriği de türüne uygun olmalıdır (ör. kart dosyası
@@ -143,7 +143,7 @@ ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; bite
 üst, alt, sol ve sağ</b> görünümler. Birine tıklayınca büyük alana gelir. Görünümlerin üstünde modelin dış ölçüleri (X × Y × Z, mm)
 yazar.</li>
 <li>Görünümler bir kez çizilir (kayıt kaydedildikten sonra arka planda veya dosya ilk açıldığında) ve eklerle birlikte şifreli
-saklanır; sonraki açılışlar anında olur. Ek alanında küçük resim olarak gösterilmez, orada CAD simgesi kalır. Büyük modellerde
+saklanır; sonraki açılışlar anında olur. Ek listesinde önizleme olarak gösterilmez, orada CAD simgesi kalır. Büyük modellerde
 ilk çizim birkaç dakika sürebilir; beklemeyi iptal edebilirsiniz.</li>
 <li>Model tamamen bellekte okunur; görünümler için şifresiz kopya yazılmaz. Modeli serbestçe döndürmek için <b>Harici Programla Aç</b>
 ile bilgisayardaki CAD programında açın.</li>
@@ -231,6 +231,9 @@ alan isterseniz pencereyi büyütün.</li>
 <li><b>Toplantı Notları</b> sekmesinde toplantı notlarını yazın. Bir metni seçip <b>+ Bilgi Notu / Seçili Metni Al</b>
 ile bilgi notuna dönüştürün; ardından Bilgi Notları sekmesi açılır. Eski toplantılarda ayrı bir <i>Yapılacaklar</i> alanına
 yazılmış metin, notların sonunda <i>Yapılacaklar:</i> başlığıyla görünür ve kaydettiğinizde notlara katılır.</li>
+<li>Yanındaki <b>İş Oluştur / Seçili Metni Al</b> doğrudan bu toplantıya bağlı yeni bir iş açar: iş toplantının projelerini alır,
+seçili metin işin <b>Açıklama</b> alanına yazılır; başlığı siz yazarsınız (metin seçmeden de kullanabilirsiniz). İşi kaydedince
+Bağlantılı İşler sekmesi açılır. Bağlantılı İşler listesinin boş yerine sağ tıklayıp <b>İş Oluştur</b> ile de iş açabilirsiniz.</li>
 <li><b>Bilgi Notları</b> sekmesinde bir not seçip <b>Bana İş Oluştur</b> veya <b>Takip İşi Oluştur</b> ile iş açın; iş, kaynak toplantıya
 bağlı kalır ve Bağlantılı İşler sekmesi açılır. Bu sekmedeki <b>+ Bilgi Notu</b> ile boş bir not da ekleyebilirsiniz.</li>
 <li><b>Ekler</b> sekmesinden toplantıya tutanak, sunum gibi dosyalar ekleyin.</li>
@@ -283,7 +286,7 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 <tr><td>F5</td><td>Ekranı yenile</td></tr>
 <tr><td>Ctrl+L</td><td>Kilitle (giriş ekranına dön)</td></tr>
 <tr><td>Esc</td><td>Açık pencereyi kapat / vazgeç</td></tr>
-<tr><td>Ctrl+V, Delete, Enter, F2</td><td>Ek alanında: yapıştır, kaldır, aç, yeniden adlandır</td></tr>
+<tr><td>Ctrl+V, Delete, Enter, F2</td><td>Ek listesinde: yapıştır, kaldır, aç, yeniden adlandır</td></tr>
 </table>
 
 <h3>Sağ tık menüleri</h3>
@@ -296,9 +299,9 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 <tr><td>Projeler</td><td>Projeyi Düzenle, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
 <tr><td>Bir projenin Toplantıları; Toplantı Notları</td><td>Aç / Düzenle, Word Çıktısı, Sil…; satırların altında: + Toplantı</td></tr>
 <tr><td>Bilgi notları (proje veya toplantı)</td><td>Aç / Düzenle, Bana İş Oluştur, Takip İşi Oluştur, Sil…</td></tr>
-<tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle</td></tr>
+<tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle; satırların altında: İş Oluştur</td></tr>
 <tr><td>Personel</td><td>Düzenle, İşlerini Göster, Pasife Al / Aktif Yap; satırların altında: + Personel, Excel'den Aktar</td></tr>
-<tr><td>Bir projenin Ekleri; ek alanları</td><td>Aç, Yeniden Adlandır…, Açıklama Yaz…</td></tr>
+<tr><td>Bir projenin Ekleri; ek listeleri</td><td>Aç, Yeniden Adlandır…, Açıklama Yaz…</td></tr>
 <tr><td>Genel arama sonuçları</td><td>Aç</td></tr>
 </table>
 <p>Silme işlemleri her zaman önce onay ister. Projeler ve personel silinmez; bunun yerine pasife alınır.</p>
