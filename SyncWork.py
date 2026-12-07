@@ -22,6 +22,7 @@ from syncwork.i18n import load_language, tr
 from syncwork.service import Service
 from syncwork.storage import remove_leftovers
 from syncwork.ui import Login, MainWindow, apply_language, configure_app
+from syncwork.watchdog import HangRecorder
 
 
 def main():
@@ -39,6 +40,7 @@ def main():
     def exception_hook(kind,value,trace):
         QMessageBox.critical(None,tr('Beklenmeyen hata'),f'{kind.__name__}: {value}\n'+tr('Kaydedilmiş kayıtlar korunur.'))
     sys.excepthook=exception_hook
+    recorder=HangRecorder(base/'logs')   # a freeze of 10 s or more writes every thread's stack to logs/hang-*.txt
     # Only after the lock: every SyncWork-* (or older IsTakibim-*) temp folder now belongs to an earlier session.
     cleanup_stale_copies()
     for folder in (data,data/'backups'):   # temporary files of a save interrupted by a crash
@@ -71,6 +73,7 @@ def main():
                 vault.close()
             if result!=42: return result
     finally:
+        recorder.stop()
         lock.unlock()
 
 

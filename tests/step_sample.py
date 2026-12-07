@@ -1,8 +1,9 @@
 """Write a small STEP (AP214) solid with planar faces, the way CAD programs export them."""
 
 
-def brep_step(vertices, faces, name='parca'):
-    """`faces` are vertex index lists, counter-clockwise seen from outside the solid."""
+def brep_step(vertices, faces, name='parca', colors=None):
+    """`faces` are vertex index lists, counter-clockwise seen from outside the solid. `colors` maps 'solid' or a
+    face index to an (r, g, b) colour (0…1), written as AP214 styled items the way CAD programs colour parts."""
     lines = []
     count = [0]
 
@@ -63,6 +64,18 @@ def brep_step(vertices, faces, name='parca'):
     unc = add(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),#{mm},'distance_accuracy_value','')")
     ctx = add(f"( GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{unc})) GLOBAL_UNIT_ASSIGNED_CONTEXT((#{mm},#{rad},#{sr})) REPRESENTATION_CONTEXT('','') )")
     rep = add(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',(#{solid},#{axis}),#{ctx})")
+    styled = []
+    for target, rgb in (colors or {}).items():
+        colour = add("COLOUR_RGB(''," + ','.join(f'{c:.4f}' for c in rgb) + ")")
+        fill_colour = add(f"FILL_AREA_STYLE_COLOUR('',#{colour})")
+        fill = add(f"FILL_AREA_STYLE('',(#{fill_colour}))")
+        area = add(f"SURFACE_STYLE_FILL_AREA(#{fill})")
+        side = add(f"SURFACE_SIDE_STYLE('',(#{area}))")
+        usage = add(f"SURFACE_STYLE_USAGE(.BOTH.,#{side})")
+        assignment = add(f"PRESENTATION_STYLE_ASSIGNMENT((#{usage}))")
+        styled.append(add(f"STYLED_ITEM('color',(#{assignment}),#{solid if target == 'solid' else face_ids[target]})"))
+    if styled:
+        add("MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION(''," + '(' + ','.join(f'#{s}' for s in styled) + f'),#{ctx})')
     app = add("APPLICATION_CONTEXT('automotive design')")
     add(f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#{app})")
     pctx = add(f"PRODUCT_CONTEXT('',#{app},'mechanical')")
@@ -78,8 +91,9 @@ def brep_step(vertices, faces, name='parca'):
     return (header + '\n'.join(lines) + '\nENDSEC;\nEND-ISO-10303-21;\n').encode('ascii')
 
 
-def l_bracket(width=120.0, depth=80.0, height=60.0, thickness=15.0, name='l-braket'):
-    """An L-shaped prism along Y: a base plate and an upright wall at x=0."""
+def l_bracket(width=120.0, depth=80.0, height=60.0, thickness=15.0, name='l-braket', colors=None):
+    """An L-shaped prism along Y: a base plate and an upright wall at x=0. Faces 0 and 1 are the front (y=0) and
+    back L; 2… the sides along the profile, starting with the bottom (z=0)."""
     w, d, h, t = width, depth, height, thickness
     profile = [(0, 0), (w, 0), (w, t), (t, t), (t, h), (0, h)]   # counter-clockwise seen from the front (-Y)
     k = len(profile)
@@ -88,4 +102,4 @@ def l_bracket(width=120.0, depth=80.0, height=60.0, thickness=15.0, name='l-brak
     for i in range(k):
         j = (i + 1) % k
         faces.append([i, k + i, k + j, j])
-    return brep_step(vertices, faces, name)
+    return brep_step(vertices, faces, name, colors)

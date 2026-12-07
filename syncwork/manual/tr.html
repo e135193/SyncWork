@@ -33,6 +33,7 @@ Bu kılavuzu istediğiniz an <b>F1</b> tuşuyla açabilirsiniz.</p>
 <li><a href="#personel">Personel</a></li>
 <li><a href="#arama">Genel arama ve klavye kısayolları</a></li>
 <li><a href="#ayarlar">Ayarlar: dil, parola, bildirimler, yedekleme</a></li>
+<li><a href="#google-calendar">Mail / Takvim Senkronizasyonu (Google Takvim / Outlook)</a></li>
 <li><a href="#guvenlik">Verileriniz ve güvenlik</a></li>
 <li><a href="#sss">Sık sorulan sorular</a></li>
 </ol>
@@ -55,8 +56,8 @@ parola olmadan açılamaz.</p>
 <ul>
 <li>Üstteki kartlar <b>açık işleri</b>, <b>bugün son günü olanları</b> ve <b>gecikenleri</b> sayar; karta tıklayınca bu işler
 İşlerim ekranında listelenir.</li>
-<li><b>Bugünün Akışı</b> bugünkü çalışma planlarını, son tarihleri, takipleri ve toplantıları saat sırasıyla; <b>Önümüzdeki 7 Gün</b>
-aynısını gelecek hafta için listeler. Bir satıra çift tıklayınca iş veya toplantı açılır.</li>
+<li><b>Bugünün Akışı</b> bugünkü çalışma planlarını, son tarihleri, takipleri ve toplantıları saat sırasıyla; <b>Bu Hafta</b>
+aynısını haftanın kalan günleri için (yarından Pazar'a kadar) listeler; Pazar günü bu liste boştur. Bir satıra çift tıklayınca iş veya toplantı açılır.</li>
 <li><b>Bugün Odaklan</b> en fazla beş öneri gösterir: sabitlediğiniz işler, son tarihi geçenler, takip zamanı gelenler
 ve yüksek öncelikliler öne çıkar.</li>
 <li><b>Başkalarından Beklediklerim</b>, takip ettiğiniz açık işleri sorumlu kişiye göre, gecikenleriyle birlikte sayar. İşleri görmek için
@@ -73,8 +74,9 @@ bölümüne sabitleme, <i>Kopyala</i>, <i>Yapıştır</i> ve onay alındıktan s
 <p><b>Kopyala / yapıştır:</b> <i>Kopyala</i> (listede Ctrl+C) işi hafızaya alır; <i>Yapıştır</i> (Ctrl+V veya listede herhangi bir yere
 sağ tıklayarak) ondan “… (kopya)” adlı yeni bir iş oluşturur. Projeler, iş türü, sorumlu, öncelik, tarihler, açıklama ve ekler kopyalanır;
 kopya <i>Yapılacak</i> durumunda, sabitlenmemiş ve çözüm metni boş başlar. İstediğiniz kadar yapıştırabilirsiniz.</p>
-<p><b>Benim İşlerimi Göster</b> (düğme satırının sağ ucunda) yalnızca sizin işlerinizi listeler: sorumlusu olmayan işler ve Ayarlar →
-Kullanıcı'da kendiniz olarak seçtiğiniz kişinin işleri. Seçim, liste üzerinde çalışırken korunur.</p>
+<p>Düğme satırının sağ ucundaki liste hangi işlerin görüneceğini seçer: <b>Tüm İşler</b> (varsayılan); <b>Benim İşlerimi Göster</b>
+yalnızca sizin işlerinizi listeler: sorumlusu olmayan işler ve Ayarlar → Kullanıcı'da kendiniz olarak seçtiğiniz kişinin işleri;
+<b>Takip Ettiğim İşler</b> sorumlusu başka biri olan, takip ettiğiniz işleri listeler. Seçim, liste üzerinde çalışırken korunur.</p>
 <p>Liste <b>Açık</b> işlerle açılır; biten işleri de görmek için son filtrede <i>Tümü</i> veya <i>Tamamlanan</i>'ı seçin.</p>
 <p>Üstteki arama kutusu ve filtrelerle (proje, sorumlu ve tür/durum: açık, bugün son gün, geciken, benim işim, takip ettiğim iş,
 tamamlanan) listeyi daraltabilirsiniz. Arama Türkçe karakter ve
@@ -126,6 +128,7 @@ ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; bite
 <tr><td>Excel</td><td>XLS, XLSX</td><td>Bilgisayardaki Excel ile</td></tr>
 <tr><td>CAD</td><td>STEP, STP</td><td>Uygulama içinde tüm eksenlerden 3B görünümler olarak (istenirse CAD programıyla)</td></tr>
 <tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Şema, kart ve footprint uygulama içinde çizilir; proje ve sembol kütüphanesi metin olarak açılır (istenirse KiCad ile)</td></tr>
+<tr><td>Arşiv</td><td>ZIP, 7Z, RAR</td><td>Bilgisayardaki arşiv programıyla (ör. 7-Zip, WinRAR; ZIP Windows Gezgini ile de açılır), Word/Excel gibi geçici salt okunur bir kopyadan</td></tr>
 </table>
 <h3>Eklemek</h3>
 <ul>
@@ -142,6 +145,14 @@ ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; bite
 <li>Bir STEP/STP ekine çift tıklayınca model tüm eksenlerden gösterilir: solda büyük <b>izometrik</b> görünüm, sağda <b>ön, arka,
 üst, alt, sol ve sağ</b> görünümler. Birine tıklayınca büyük alana gelir. Görünümlerin üstünde modelin dış ölçüleri (X × Y × Z, mm)
 yazar.</li>
+<li>Model, STEP dosyasındaki kendi renkleriyle çizilir: örneğin KiCad'den alınan bir kartta lehim maskesi yeşil, konnektörler ve
+entegreler kendi renklerinde görünür. Dosyada rengi olmayan parçalar açık gri, hiç renk içermeyen modeller çelik mavisi çizilir.</li>
+<li>Büyük görünümde fare tekerleğiyle imlecin olduğu yere doğru yakınlaştırıp uzaklaştırın, basılı tutup sürükleyerek kaydırın.
+<b>Pencereye Sığdır</b> görünümü yeniden pencereye sığdırır; <b>Yakınlaştır</b> ve <b>Uzaklaştır</b> düğmeleri de vardır. Başka bir
+görünüm büyük alana geldiğinde pencereye sığdırılmış olarak açılır. Görünümler 1800 × 1360 piksellik hazır resimlerdir: normal
+pencerede yaklaşık 3 kata kadar net kalır, daha fazla yaklaşınca çizgiler yumuşar ve yakınlaştırma bir noktada durur. Eski bir
+sürümün daha küçük veya tek renk (çelik mavisi) çizdiği görünümler, girişten sonra uygulama açıkken arka planda tek tek yeniden
+çizilir. O sırada açtığınız bir dosya eski görünümleriyle gelir, bir sonraki açışınızda net ve renkli olur.</li>
 <li>Görünümler bir kez çizilir (kayıt kaydedildikten sonra arka planda veya dosya ilk açıldığında) ve eklerle birlikte şifreli
 saklanır; sonraki açılışlar anında olur. Ek listesinde önizleme olarak gösterilmez, orada CAD simgesi kalır. Büyük modellerde
 ilk çizim birkaç dakika sürebilir; beklemeyi iptal edebilirsiniz.</li>
@@ -166,7 +177,7 @@ bilgisayardaki en yeni KiCad sürümüyle. Footprint ve sembol kütüphanesi Win
 Word ve Excel'de olduğu gibi geçici, salt okunur bir kopya kullanılır; KiCad'de yaptığınız değişiklikler eke kaydedilmez.</li>
 <li>Dosya çizilemezse (bozuk veya desteklenmeyen bir içerik) KiCad ile açmanız önerilir.</li>
 </ul>
-<p>Her dosya en fazla 50 MB, resimler en fazla 40 megapiksel olabilir. Uzantısı içeriğiyle uyuşmayan dosyalar
+<p>Her dosya en fazla 100 MB, resimler en fazla 40 megapiksel olabilir. Uzantısı içeriğiyle uyuşmayan dosyalar
 (ör. adı <i>.pdf</i> olan bir program) kabul edilmez. Eklenen ve kaldırılan ekler yalnızca <b>Kaydet</b> ile uygulanır;
 <b>Vazgeç</b> değişiklikleri iptal eder.</p>
 <h3>Ek listesi ve açıklamalar</h3>
@@ -206,14 +217,32 @@ oklarla veya ay ve yıl adına tıklayarak geçin.</p>
 <ul>
 <li>Üstteki listeden bir proje seçin; alttaki sekmeler o projenin <b>işlerini</b>, <b>toplantılarını</b>, <b>bilgi notlarını</b> ve
 <b>eklerini</b> gösterir.</li>
+<li><b>Proje klasörü:</b> proje penceresinde projenin dosyalarının bulunduğu klasörü yazın, yapıştırın (Gezgin'in “Yol olarak
+kopyala”sındaki tırnaklar kendiliğinden temizlenir) veya <b>Gözat…</b> ile seçin; ağ klasörleri (\\sunucu\paylaşım) de olur.
+Yanındaki <b>Aç</b> ya da Projeler listesinde projeye sağ tıklayıp <b>Proje Klasörünü Aç</b> klasörü Windows Gezgini'nde açar.
+Klasör taşınmış veya ağ sürücüsü bağlı değilse uyarı verilir.</li>
+<li><b>İşler</b> sekmesinde durumu <i>Tamamlandı</i> olan işler her zaman en alttadır; bir sütuna göre sıraladığınızda da
+açık işlerin altında kalırlar.</li>
 <li><b>Ekler</b> sekmesi projenin kendi eklerini, projedeki işlerin ve toplantıların eklerini birlikte listeler; çift tıklayınca dosya açılır.</li>
 <li><b>+ Bilgi Notu</b> seçili projeye bir bilgi notu ekler (bkz. <a href="#bilginotlari">Bilgi notları</a>). Birden fazla projeye
 bağlı bir iş, toplantı veya bilgi notu bu projelerin her birinde görünür.</li>
 <li><b>Projeyi Düzenle</b> ekranında projeye doğrudan ek (ör. gereksinim belgesi) bağlayabilirsiniz.</li>
 <li>Biten projeyi silmek yerine <b>Aktif proje</b> işaretini kaldırın; geçmiş korunur.</li>
+<li><b>Aktif Projeleri Göster</b> (düğme satırının sağ ucunda) işaretliyken listede yalnızca aktif projeler görünür; işaretini
+kaldırınca pasif projeler de listelenir (ör. bir projeyi yeniden aktif yapmak için). Kutu girişte işaretli gelir, seçiminiz
+kilitleyene veya uygulamayı kapatana kadar sayfalar arasında korunur. Arama kutusuyla birlikte çalışır.</li>
+<li>Yanındaki liste, İşlerim sayfasındaki gibi, <b>İşler</b> sekmesinde seçili projenin hangi işlerinin görüneceğini seçer:
+<b>Tüm İşler</b> (varsayılan), <b>Benim İşlerimi Göster</b> (sorumlusu olmayan işler ve Ayarlar → Kullanıcı'da kendiniz olarak
+seçtiğiniz kişinin işleri) veya <b>Takip Ettiğim İşler</b> (sorumlusu başka biri olan işler). Üstteki listedeki iş sayıları
+projenin tüm işlerini saymaya devam eder.</li>
 </ul>
 
 <a name="toplanti"></a><h2>7. Toplantı Notları ve bilgi notları</h2>
+<p>Bu liste içinde bulunduğunuz haftanın (Pazartesi–Pazar) bütün toplantılarını ve geçmişte kaydı tutulan toplantıları gösterir:
+SyncWork'te oluşturduklarınız ile Google Takvim'den gelip içine not, gündem, katılımcı, ek, bilgi notu veya bağlantılı iş
+eklediğiniz toplantılar. Sonraki haftaların toplantıları ve Google Takvim'den gelen boş geçmiş etkinlikler listede görünmez;
+onları Takvim ekranından açın. Henüz tarihi gelmemiş toplantılar (bugünden sonraki günler) <b>kalın</b> yazılır. Arama kutusu ve
+proje filtresi listeyi daraltır.</p>
 <p><img src="images/tr/05-meetings.png" width="760"></p>
 <p>Liste, toplantının tüm projelerini alt alta gösterir; <b>Tüm projeler</b> filtresi bir toplantıyı her projesinin altında bulur.
 Toplantıyı <b>+ Toplantı</b>, <b>Aç / Düzenle</b> veya satıra çift tıklayarak açın.</p>
@@ -242,6 +271,10 @@ paylaşılabilir bir Word dosyası olarak kaydeder. Bu dosya <b>şifresizdir</b>
 <li><b>Kaydet</b> (Ctrl+S) toplantıyı kaydeder ve pencereyi açık bırakır; toplantı sürerken yazmaya devam edebilirsiniz. Son kayıt
 saati sol altta görünür. <b>Kapat</b> (Esc) pencereyi kapatır; kaydedilmemiş değişiklik varsa önce kaydedilip kaydedilmeyeceği
 sorulur.</li>
+<li><b>Bitiş</b> toplantının bittiği an; yeni toplantı bir saatlik gelir. Tarihi veya saati değiştirdiğinizde bitiş, toplantının
+süresini koruyarak birlikte kayar; bitişi elle değiştirirseniz yeni süre korunur. <b>Tüm gün</b> işaretliyken saat kullanılmaz ve
+bitiş tarihi hariçtir: 4 Aralık için bitiş 5 Aralık olur. Google Takvim'de iptal edilen bir toplantıda pencerenin üstünde bunu
+söyleyen bir uyarı görünür; notlarınız korunur.</li>
 <li><b>Sil</b> toplantıyı ekleriyle birlikte, onayınızı aldıktan sonra siler. Bilgi notları ve bağlantılı işler silinmez; yalnızca
 toplantıyla bağlantıları kaldırılır.</li>
 <li>Arkadaki bir pencerede zaten açık olan bir toplantı veya iş ikinci kez açılmaz (örneğin <i>Kaynak Toplantıyı Aç</i> ile);
@@ -294,9 +327,9 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 <table border="0">
 <tr><th>Ekran / liste</th><th>Menü</th></tr>
 <tr><td>İşlerim, bir projenin İşler sekmesi</td><td>Aç / Düzenle, Durum, Öncelik, Disiplin, Sabitle, Kopyala, Yapıştır, Sil…</td></tr>
-<tr><td>Genel Bakış: Bugünün Akışı, Önümüzdeki 7 Gün; Takvim</td><td>Aç / Düzenle, Tamamlandı olarak işaretle (işler), Word Çıktısı (toplantılar); satırların altında: + Yeni İş, + Toplantı (Takvim'de seçili güne)</td></tr>
+<tr><td>Genel Bakış: Bugünün Akışı, Bu Hafta; Takvim</td><td>Aç / Düzenle, Tamamlandı olarak işaretle (işler), Word Çıktısı (toplantılar); satırların altında: + Yeni İş, + Toplantı (Takvim'de seçili güne)</td></tr>
 <tr><td>Genel Bakış: Başkalarından Beklediklerim</td><td>İşlerini Göster, Kişiyi Düzenle</td></tr>
-<tr><td>Projeler</td><td>Projeyi Düzenle, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
+<tr><td>Projeler</td><td>Projeyi Düzenle, Proje Klasörünü Aç, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
 <tr><td>Bir projenin Toplantıları; Toplantı Notları</td><td>Aç / Düzenle, Word Çıktısı, Sil…; satırların altında: + Toplantı</td></tr>
 <tr><td>Bilgi notları (proje veya toplantı)</td><td>Aç / Düzenle, Bana İş Oluştur, Takip İşi Oluştur, Sil…</td></tr>
 <tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle; satırların altında: İş Oluştur</td></tr>
@@ -308,7 +341,8 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 
 <a name="ayarlar"></a><h2>10. Ayarlar</h2>
 <p><img src="images/tr/07-settings.png" width="760"></p>
-<p>Ayarlar şu başlıklar altında toplanır: Kullanıcı, Dil, Güvenlik, Bildirimler, Ekler, Şifreli Yedekleme ve Veri Aktarımı.</p>
+<p>Ayarlar şu başlıklar altında toplanır: Kullanıcı, Dil, Güvenlik, Bildirimler, Ekler, Şifreli Yedekleme, Değişiklik Geçmişi, Veri Aktarımı ve
+Mail / Takvim Senkronizasyonu.</p>
 <ul>
 <li><b>Kullanıcı:</b> personel listesinden kendinizi (<b>Adı Soyadı</b>) seçin. Kendi işlerinizde Sorumlu olarak <i>Ben</i> yerine bu ad
 görünür; Word çıktılarında ve uyarılarda da kullanılır. Seçim hemen kaydedilir; listede yoksanız önce Personel ekranında
@@ -328,21 +362,71 @@ Yedeği harici bir diske veya buluta kopyalayabilirsiniz.</li>
 denetlenir; ardından mevcut durum <i>data/backups</i> klasörüne yedeklenir ve geri yükleme yapılır. Giriş parolanız değişmez.
 Yedekte bazı ekler eksik veya hasarlıysa (ve bilgisayarda sağlam kopyaları yoksa) kaç tane olduğu söylenir ve geri kalan her şeyi
 geri yükleyebilirsiniz; bu ekler “Dosya bulunamadı” olarak görünür. Yedeğe yalnızca denetimden geçen ekler alınır.</li>
+<li><b>LOG Kayıtları (Değişiklik Geçmişi):</b> işlerde, toplantılarda, bilgi notlarında, projelerde, personelde, eklerde ve ayarlarda
+yapılan her ekleme, değişiklik ve silme, yapıldığı anda şifreli veritabanına kaydedilir. Düğme bu kayıtları en yeniden eskiye
+listeleyen bir pencere açar: her satırda zaman, kayıt türü, işlem (Eklendi, Güncellendi, Silindi), kaydın adı, neyin nasıl değiştiği
+(ör. <i>Durum: Yapılacak → Tamamlandı</i>; uzun metinlerin yalnızca başı), ilgili projeler ve personel yazar. Üstteki alanlarla tarih
+aralığına, personele, projeye ve kayıt türüne göre süzebilir, kayıtlarda ve değişikliklerde arayabilirsiniz. Google Takvim'den gelen
+değişiklikler <i>(Google Takvim)</i>, içe aktarılanlar <i>(İçe aktarma)</i> diye işaretlenir. Bu özellikten önceki kayıtlar için
+geçmiş, kayıtların kendi tarihlerinden (işin ve toplantının eklenmesi, işin tamamlanması, ek eklenmesi) <i>(Önceki kayıtlar)</i>
+işaretiyle başlatılır. Kayıtlar yedeklere de girer; bir yedek geri yüklendiğinde yedeğin geçmişi gelir ve sonuna geri yükleme
+kaydı eklenir. Pencere en fazla en yeni 1000 kaydı gösterir; daha eskiler için filtreleri daraltın.
+<p><img src="images/tr/16-change-log.png" width="760"></p></li>
 <li><b>Veri Aktarımı:</b> eski toplantı uygulamasının veritabanından ve Excel'den personel aktarımı.</li>
+<li><b>Mail / Takvim Senkronizasyonu:</b> toplantıların Google Takvim (ve onu gösteren Outlook) ile eşitlenmesi; kurulum ve
+ayrıntılar <a href="#google-calendar">11. bölümde</a>.</li>
 </ul>
 
-<a name="guvenlik"></a><h2>11. Verileriniz ve güvenlik</h2>
+<a name="google-calendar"></a><h2>11. Mail / Takvim Senkronizasyonu</h2>
+<p><b>Ayarlar → Senkronizasyon aktif (Google Takvim / Outlook)</b> kutusu eşitlemeyi açar/kapatır. Başlangıçta pasiftir.
+Outlook'ta Google hesabını kullananlar aynı takvimi seçmelidir. E-posta mesajları okunmaz.</p>
+<h3>Google bağlantısını kurma</h3>
+<ol>
+<li>Güncellemeden sonra <b>Kurulum.bat</b> çalıştırın.</li>
+<li><a href="https://console.cloud.google.com/">Google Cloud Console</a> üzerinde proje oluşturun ve <b>Google Calendar API</b> hizmetini etkinleştirin.</li>
+<li><b>Google Auth Platform</b> altında Branding, Audience ve Data Access bilgilerini tamamlayın. Kuruluşunuz destekliyorsa Internal, aksi halde External seçin. Testing kullanılıyorsa kendi e-posta adresinizi test kullanıcılarına ekleyin.</li>
+<li>İzinler: <code>https://www.googleapis.com/auth/calendar.events</code> ve <code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>.</li>
+<li><b>Clients → Create client → Desktop app</b> ile istemci oluşturun, JSON dosyasını indirin.</li>
+<li>SyncWork'te <b>Google Hesabını Bağla</b> ile JSON dosyasını seçin. Tarayıcıda Google hesabınıza giriş yapıp izinleri verin, Outlook'ta kullandığınız takvimi seçin.</li>
+<li><b>Senkronizasyon aktif</b> kutusunu işaretleyin. <b>Şimdi Eşitle</b> ile elle de çalıştırabilirsiniz.</li>
+</ol>
+<p>Kuruluş yöneticinizin uygulamaya izin vermesi gerekebilir. External/Testing hesaplarında bağlantı yedi gün sonra yeniden yetkilendirme isteyebilir.
+<a href="https://developers.google.com/identity/protocols/oauth2/native-app">Google kurulum belgesi</a>.</p>
+<h3>Neler eşitlenir?</h3>
+<p>Başlık, konum, başlangıç ve bitiş. Gündem, özel toplantı notları, projeler, dosya ekleri ve katılımcılar gönderilmez.
+İlk tarama geçmiş bir yıl ve gelecek iki yıldaki toplantıları kapsar; bağlantılı kayıtlar aralık dışında da izlenir.
+Uygulama açık ve kilitsizken beş dakikada bir çalışır; siz yazarken, tıklarken veya bir pencere açıkken araya girmez,
+klavye ve fare bir dakika boşta kalınca çalışır. Pasifken Google'a bağlanmaz; normal yerel kullanım devam eder.</p>
+<p>Katılımcısız kişisel tekil toplantılar çift yönlü düzenlenebilir. Davetler ve tekrarlayan toplantı oturumları içeri alınır;
+değişikliklerini Outlook/Google'da yapın. Davetiye gönderilmez. İş son tarihleri ve çalışma planları bu sürümde eşitlenmez.</p>
+<p>Tüm gün toplantılarda bitiş tarihi Google'daki gibi hariçtir (bkz. <a href="#toplanti">Toplantı penceresi</a>). Google'da başlığı
+olmayan etkinlikler <i>Başlıksız toplantı</i> adıyla gelir. Google'dan gelen ve içine bir şey eklemediğiniz geçmiş etkinlikler
+Toplantı Notları listesinde değil, Takvim ekranında görünür.</p>
+<h3>Çakışma, silme ve bağlantıyı kaldırma</h3>
+<p>İki tarafta değişen toplantı <b>Çakışmaları İncele</b> ekranında bekler. Google sürümünü alın veya izin verilen kişisel
+toplantılarda yerel sürümü sonraki eşitlemede gönderin. Google iptalleri yerelde işaretlenir, takvimden çıkarılır; not ve ekler korunur.
+SyncWork'te silme Google'daki etkinliği silmez ve yeniden içeri alınmasını engeller.</p>
+<p><b>Bağlantıyı Kaldır</b> yerel erişim bilgilerini siler; Google iznini Google hesabınızdan ayrıca kaldırabilirsiniz.
+Eşleştirmeler korunduğundan aynı hesap/takvime yeniden bağlanınca hiçbir toplantı ikinci kez gönderilmez. Başka bir hesap
+veya takvim seçerseniz uygulama onay ister: onaylarsanız eski eşleştirmeler silinir (etkinlikler eski takvimde olduğu gibi
+kalır), eşitleme kapanır ve yeniden açtığınızda toplantılar yeni takvime gönderilir. Erişim bilgileri yalnızca şifreli kasada
+ve onun yedeklerinde tutulur. Yedekten dönüş eşitlemeyi pasife alır; tekrar açmadan önce kayıtları kontrol edin.</p>
+
+<a name="guvenlik"></a><h2>12. Verileriniz ve güvenlik</h2>
 <ul>
 <li>Tüm kayıtlar <i>data/work_calendar.wcal</i> dosyasında AES-256-GCM ile şifrelidir. Parola diske yazılmaz.</li>
 <li>Ekler tek bir dosyada (<i>data/work_calendar.attachments.bin</i>) her biri kendi anahtarıyla ayrı şifrelenir; ek adları ve
 türleri yalnızca şifreli veritabanında durur. Kaldırılan bir ekin anahtarı silindiği için verisi okunamaz; kapladığı yer sıkıştırmayla geri kazanılır.</li>
-<li>Şifresiz dosya yalnızca şu durumlarda oluşur: <b>Word çıktısı</b>, ekler için <b>Farklı Kaydet</b> ve Word/Excel eklerini açarken oluşan
-geçici kopya (kilitleme/kapanışta silinir).</li>
+<li>Şifresiz dosya yalnızca şu durumlarda oluşur: <b>Word çıktısı</b>, ekler için <b>Farklı Kaydet</b> ve bir ek harici programla
+açılırken (Word, Excel, ZIP/7Z/RAR arşivleri, <b>Harici Programla Aç</b> ile CAD ve KiCad dosyaları) oluşan geçici, salt okunur
+kopya; kilitleme veya kapanışta silinir. Resim, PDF, metin, STEP görünümleri ve KiCad çizimleri yalnızca bellekte açılır.</li>
+<li>Takvim eşitlemesi açıksa toplantıların yalnızca başlığı, konumu, başlangıcı ve bitişi Google'a gönderilir. Google erişim
+bilgileri şifreli kasada ve yedeklerinde durur.</li>
 <li>Verilerinizi elle kopyalayacaksanız <i>data</i> klasörünün <b>tamamını</b> kopyalayın; en kolayı <b>Şifreli Yedek Al</b>'dır.</li>
 <li>Açık oturum sırasında veriler bellekte açıktır; bilgisayarınızı kilitlemeyi ve Windows disk şifrelemesini (BitLocker) kullanmayı düşünün.</li>
 </ul>
 
-<a name="sss"></a><h2>12. Sık sorulan sorular</h2>
+<a name="sss"></a><h2>13. Sık sorulan sorular</h2>
 <h3>Parolamı unuttum, ne yapabilirim?</h3>
 <p>Parola sıfırlanamaz. Hatırladığınız parolayla alınmış bir yedeğiniz varsa yeni bir kurulumda o yedeği geri yükleyebilirsiniz.</p>
 <h3>Word dosyasında yaptığım değişiklik neden eke kaydedilmedi?</h3>
@@ -355,6 +439,10 @@ kapatın, eski <i>.wcal</i> dosyasını yerine koyun, kenara alınan dosyanın a
 <h3>Bir ek “Dosya bulunamadı” görünüyor.</h3>
 <p>Ekin şifreli verisi ek dosyasında (<i>data/work_calendar.attachments.bin</i>) yok. Bu eki içeren bir yedekten geri yükleyin;
 <b>Ekleri Doğrula</b> eksikleri listeler.</p>
+<h3>Eski bir toplantım Toplantı Notları listesinde görünmüyor.</h3>
+<p>Liste bu haftanın toplantılarını ve geçmişte kaydı tutulan toplantıları gösterir. Google Takvim'den gelip içine not, gündem,
+katılımcı, ek, bilgi notu veya iş eklemediğiniz geçmiş etkinlikler ile sonraki haftaların toplantıları Takvim ekranındadır;
+genel arama (Ctrl+F) ve Projeler → Toplantılar sekmesi de onları bulur. Toplantı silinmemiştir.</p>
 <h3>Uygulama kapalıyken hatırlatma alabilir miyim?</h3>
 <p>Hayır. Uygulama açıldığında kaçırılan son tarihler gösterilir.</p>
 <h3>Başka bir bilgisayara nasıl taşırım?</h3>

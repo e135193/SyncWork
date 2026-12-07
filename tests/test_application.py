@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QDialog, QLineEdit, QTableWidget
 
 from syncwork.attachments import MissingAttachmentsError, cleanup_stale_copies, safe_filename
@@ -914,6 +914,28 @@ class UITests(unittest.TestCase):
         self.assertEqual(login.result(),QDialog.DialogCode.Accepted)
         login.vault.close()
 
+    def test_meeting_notes_shows_this_week_and_recorded_past_meetings(self):
+        ids={}
+        for title,day,notes in [('Yerel geçmiş','2026-06-02',''),('Google boş','2026-12-21',''),('Google notlu','2026-12-22','Kararlar'),
+                                ('Google bu hafta','2026-12-29',''),('Bugünkü','2026-12-31',''),('Yerel bu hafta','2027-01-03',''),('Yerel gelecek','2027-01-04','')]:
+            ids[title]=self.s.save_meeting({'title':title,'meeting_date':day,'meeting_notes':notes})
+        for n,title in enumerate(['Google boş','Google notlu','Google bu hafta']):   # imported from Google Calendar
+            self.s.db.execute("INSERT INTO google_links(account,calendar_id,event_id,meeting_id,origin) VALUES ('a','c',?,?,'remote')",(f'e{n}',ids[title]))
+        self.assertEqual(self.s.recorded_meetings(),{ids['Yerel geçmiş'],ids['Google notlu'],ids['Bugünkü'],ids['Yerel bu hafta'],ids['Yerel gelecek']})
+        with patch('syncwork.ui.now',return_value=datetime(2026,12,31,9,0)):   # a Thursday; the week runs from 28 December to 3 January
+            self.window.show_page(4)
+            grid=self.window.findChild(QTableWidget)
+            self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount())},{'Yerel geçmiş','Google notlu','Google bu hafta','Bugünkü','Yerel bu hafta'})
+            bold={grid.item(r,0).text() for r in range(grid.rowCount()) if all(grid.item(r,c).font().bold() for c in range(grid.columnCount()))}
+            self.assertEqual(bold,{'Yerel bu hafta'})   # only meetings whose day has not come yet; today's is not
+            grid.horizontalHeader().setSortIndicator(0,Qt.SortOrder.AscendingOrder)   # bold survives sorting
+            self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount()) if grid.item(r,0).font().bold()},{'Yerel bu hafta'})
+            search=next(w for w in self.window.findChildren(QLineEdit) if w.placeholderText()=='Toplantı başlığı, gündem veya not ara')
+            search.setText('yerel')
+            self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount())},{'Yerel geçmiş','Yerel bu hafta'})
+        self.s.save_task({'title':'Takip','meeting_id':ids['Google boş']})   # a linked task is a record too
+        self.assertIn(ids['Google boş'],self.s.recorded_meetings())
+
     def test_first_run_password_mismatch_does_not_create_file(self):
         path=Path(self.temp.name)/'new.wcal'
         login=Login(path)
@@ -1415,7 +1437,7 @@ class UITests(unittest.TestCase):
             for i in range(7):
                 window.show_page(i); self.app.processEvents()
                 problems+=leftovers(window)
-            for opener in [lambda:window.edit_task(task),window.edit_task,lambda:window.edit_meeting(meeting),lambda:window.edit_project(project),lambda:window.edit_person(person),lambda:window.edit_note(note)]:
+            for opener in [lambda:window.edit_task(task),window.edit_task,lambda:window.edit_meeting(meeting),lambda:window.edit_project(project),lambda:window.edit_person(person),lambda:window.edit_note(note),window.show_change_log]:
                 QTimer.singleShot(50,lambda:(problems.extend(leftovers(self.app.activeModalWidget())),self.app.activeModalWidget().reject()))
                 opener()
             window.global_search.setText('review')

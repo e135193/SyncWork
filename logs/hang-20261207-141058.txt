@@ -1,0 +1,784 @@
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>
+Timeout (0:00:10)!
+Thread 0x000012d0 (most recent call first):
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 705 in show_pdf
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1028 in open_attachment
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1006 in guarded
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1252 in open_selected
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1118 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2056 in edit_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 1963 in edit_selected_task
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 2167 in <lambda>
+  File "C:\Personal\Prog Codes\SyncWork\syncwork\ui.py", line 233 in viewportEvent
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 66 in main
+  File "C:\Personal\Prog Codes\SyncWork\SyncWork.py", line 81 in <module>

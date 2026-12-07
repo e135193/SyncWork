@@ -26,7 +26,7 @@ After sign-in the menu on the left lists Overview, Tasks, Calendar, Projects, Me
 
 ### Overview
 
-Counters for open, due-today and overdue tasks (click one to list those tasks), today's schedule and the next 7 days,
+Counters for open, due-today and overdue tasks (click one to list those tasks), today's schedule and the rest of this week,
 up to five **Focus Today** suggestions, and **Waiting on Others**: the open follow-up tasks per responsible person.
 
 ![Overview](syncwork/manual/images/en/01-overview.png)
@@ -34,7 +34,7 @@ up to five **Focus Today** suggestions, and **Waiting on Others**: the open foll
 ### Tasks
 
 Status, priority, projects, discipline (Electronics, Mechanical, Software, Project, Production, Purchasing, Quality), responsible person, due date,
-and when each task was opened and closed. Filter by project, person, discipline and status, search, tick **Show My Tasks**, and
+and when each task was opened and closed. Filter by project, person, discipline and status, search, pick **Show My Tasks** or **Follow-up Tasks** at the top right, and
 right-click a task to change its status or priority, pin, copy, paste or delete it.
 
 ![Tasks](syncwork/manual/images/en/02-tasks.png)
@@ -51,10 +51,11 @@ screenshot with Ctrl+V.
 ### Viewing attachments inside the app
 
 Images, PDFs and text files open in built-in viewers, decrypted in memory only. A **STEP** model is shown from every axis
-(isometric plus front, back, top, bottom, left and right) without a CAD program, and **KiCad** schematics, boards and
+(isometric plus front, back, top, bottom, left and right) in the model's own colours without a CAD program, with zoom and
+panning in the large view, and **KiCad** schematics, boards and
 footprints are drawn by the app itself, with zoom, panning and board layers, so KiCad does not need to be installed.
-**Open in External Program** still opens them in KiCad or your CAD program; Word and Excel open in the installed program from a
-temporary read-only copy.
+**Open in External Program** still opens them in KiCad or your CAD program; Word, Excel and archives (ZIP, 7Z, RAR) open in the
+installed program from a temporary read-only copy.
 
 ![PDF viewer](syncwork/manual/images/en/10-pdf-viewer.png)
 
@@ -72,8 +73,11 @@ months' days at the start and end of the grid are greyed out and cannot be click
 
 ### Projects
 
-Each project's tasks, meetings, info notes and attachments in one place. The **Attachments** tab collects the files of the
+Each project's tasks, meetings, info notes and attachments in one place, and the folder where its files live: right-click a
+project and choose **Open Project Folder** to open it in Explorer. The **Attachments** tab collects the files of the
 project itself, its tasks and its meetings, with their descriptions; drag the divider to give the lists more room.
+**Show Active Projects** (ticked at sign-in) hides inactive projects from the list; untick it to see them all.
+The list next to it narrows the Tasks tab to **Show My Tasks** or **Follow-up Tasks**.
 
 ![Projects](syncwork/manual/images/en/04-projects.png)
 
@@ -112,7 +116,8 @@ names and descriptions, ignoring Turkish character differences. The results show
 
 Pick yourself from the People list (your name then appears as the responsible person of your own tasks), switch the language,
 change the password, set notifications, verify and compact the attachments, and create or restore encrypted backups. The
-**User Guide** tab (also **F1**) holds the illustrated manual in both languages.
+**User Guide** tab (also **F1**) holds the illustrated manual in both languages. **LOGs** opens the change history: every
+addition, change and deletion with its time and what changed, filtered by date, person, project and record type.
 
 ![Settings](syncwork/manual/images/en/07-settings.png)
 
@@ -126,11 +131,13 @@ change the password, set notifications, verify and compact the attachments, and 
   info notes and linked tasks; projects and people are made inactive instead.
 - **Sortable lists:** click any column header to sort (ascending, descending, default). Dates, numbers, statuses and priorities
   sort by meaning, not as plain text. Columns fill the full width and can be dragged wider, with horizontal scrolling.
-- **Attachment types:** images (including SVG), PDF, Word, Excel, CSV, TXT, STEP/STP and KiCad (schematic, board, footprint,
-  project, symbol library), up to 50 MB each. The extension must match the content. Right-click (or F2) to rename an
+- **Attachment types:** images (including SVG), PDF, Word, Excel, CSV, TXT, STEP/STP, KiCad (schematic, board, footprint,
+  project, symbol library) and archives (ZIP, 7Z, RAR), up to 100 MB each. The extension must match the content. Right-click (or F2) to rename an
   attachment; the extension is kept. All attachments live in one encrypted file, which can be compacted from Settings.
 - **Encrypted backups:** one `.wcalbak` file holds the database and all attachments that pass an integrity check. Restores are
   validated before anything changes; if some attachments are missing or damaged, everything else can still be restored.
+- **Change history (LOGs):** every change made to tasks, meetings, info notes, projects, people, attachments and settings is
+  logged in the encrypted database in the same step as the change itself; **Settings → LOGs** lists and filters it.
 - **Languages:** English and Turkish, switchable at runtime in Settings.
 - **Keyboard:** F1 guide, Ctrl+F search, Ctrl+N new record, Ctrl+S save, F5 refresh, Ctrl+L lock; in the attachment list
   Ctrl+V paste, Delete remove, Enter open, F2 rename.
@@ -201,6 +208,43 @@ sign-in after an update, after the backup described above. Upgrades that only ad
 to several projects, keep every existing link and take no backup, so the folder stays limited to the current files.
 
 ## Development
+
+### Google Calendar / Outlook synchronization
+
+Optional two-way meeting sync is available under **Settings → Mail / Calendar Synchronization**.
+It is **off by default**. For a Google account connected to new Outlook, SyncWork communicates with
+Google Calendar; Outlook displays that same calendar. Mail messages are not read.
+
+1. Run `Kurulum.bat` after updating (installs `google-auth-oauthlib`).
+2. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project and enable **Google Calendar API**.
+3. Configure **Google Auth Platform → Branding, Audience and Data Access**. Use Internal only if your Workspace
+   organization supports it; otherwise use External and add your email as a test user while testing.
+4. Add these scopes: `https://www.googleapis.com/auth/calendar.events` and
+   `https://www.googleapis.com/auth/calendar.calendarlist.readonly`.
+5. Under **Clients**, create a **Desktop app** OAuth client and download its JSON file. Do not commit it.
+6. In SyncWork, select **Connect Google Account**, choose the JSON file, then sign in and grant access in your browser.
+   Select the same Google calendar you use in Outlook. Finally enable the synchronization checkbox.
+
+Google Workspace administrators may need to allow the OAuth application. External apps in Testing can require
+reauthorization after seven days; use the appropriate production/internal configuration for ongoing use.
+See [Google's desktop OAuth instructions](https://developers.google.com/identity/protocols/oauth2/native-app).
+
+**Behavior:** title, location, start and end are synchronized; notes, agenda, projects, attachments and participants
+stay local. Initial discovery covers the past year and next two years; linked events remain tracked outside that
+window. Recurring occurrences and invitations are imported, but must be edited in Outlook/Google. Personal,
+non-recurring events without attendees support updates in both directions. SyncWork sends no invitations.
+Meetings have an end field and an all-day option; the all-day end date is exclusive.
+
+Sync runs every five minutes while unlocked, or through **Sync Now**. Disable the checkbox to stop all automatic
+Google access. A progress window protects meeting edits while syncing. Conflicting edits wait in **Review Conflicts**;
+you can keep Google or queue the local version for the next sync where permitted. Google cancellations preserve
+local meeting notes and remove the event from the calendar. Local deletion does not delete Google's event and
+suppresses re-import. Task due dates/work plans are not included in this meeting-only integration.
+
+Credentials are stored only inside the encrypted vault (and therefore encrypted backups). **Disconnect** removes
+local credentials; revoke Google access separately in your Google account if needed. Links are retained to prevent
+duplicates, so reconnection requires the same account/calendar. Restoring a backup disables synchronization until
+explicitly enabled again. No live Google connection is possible until the OAuth client is configured.
 
 ```powershell
 # full test suite (Qt widgets run offscreen; tests never touch data/)

@@ -32,6 +32,7 @@ You can open this guide at any time with <b>F1</b>.</p>
 <li><a href="#people">People</a></li>
 <li><a href="#search">Global search and keyboard shortcuts</a></li>
 <li><a href="#settings">Settings: language, password, notifications, backups</a></li>
+<li><a href="#google-calendar">Mail / Calendar Synchronization (Google Calendar / Outlook)</a></li>
 <li><a href="#security">Your data and security</a></li>
 <li><a href="#faq">Frequently asked questions</a></li>
 </ol>
@@ -54,8 +55,8 @@ data cannot be opened without it.</p>
 <ul>
 <li>The cards at the top count <b>open tasks</b>, tasks <b>due today</b> and <b>overdue</b> tasks; click a card to see those tasks
 on the Tasks screen.</li>
-<li><b>Today's Schedule</b> lists today's planned work, due dates, follow-ups and meetings by time, and <b>Next 7 Days</b> the same
-for the coming week. Double-click a row to open the task or meeting.</li>
+<li><b>Today's Schedule</b> lists today's planned work, due dates, follow-ups and meetings by time, and <b>This Week</b> the same
+for the rest of the week (tomorrow to Sunday; on Sunday it is empty). Double-click a row to open the task or meeting.</li>
 <li><b>Focus Today</b> shows up to five suggestions: pinned tasks, overdue tasks, tasks whose follow-up time has come and
 high-priority tasks come first.</li>
 <li><b>Waiting on Others</b> counts your open follow-up tasks per responsible person, with the overdue ones; hover over a name to
@@ -74,8 +75,10 @@ discipline only.</p>
 list) creates a new task from it, titled “… (copy)”, with the same projects, type, responsible person, priority, dates,
 description and attachments. The copy starts as <i>To do</i>, unpinned and without a resolution; you can paste it as many times as
 you need.</p>
-<p><b>Show My Tasks</b> (at the right end of the button row) lists only your own tasks: those without a responsible person and
-those of the person you picked as yourself in Settings → User. The choice is kept while you work on the list.</p>
+<p>The list at the right end of the button row chooses which tasks are shown: <b>All Tasks</b> (the default); <b>Show My Tasks</b>
+lists only your own tasks: those without a responsible person and those of the person you picked as yourself in Settings → User;
+<b>Follow-up Tasks</b> lists the tasks you follow up on, which someone else is responsible for. The choice is kept while you work
+on the list.</p>
 <p>The list opens with the <b>Open</b> tasks; choose <i>All</i> or <i>Completed</i> in the last filter to see finished tasks too.</p>
 <p>Narrow the list with the search box and the filters (project, person, and type or state: open, due today, overdue, my tasks,
 follow-up tasks, completed). Search ignores Turkish
@@ -127,6 +130,7 @@ you. This cannot be undone except by restoring an earlier backup; to keep the hi
 <tr><td>Excel</td><td>XLS, XLSX</td><td>With Excel on your computer</td></tr>
 <tr><td>CAD</td><td>STEP, STP</td><td>Inside the application as 3D views from every axis (or in your CAD program)</td></tr>
 <tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Schematics, boards and footprints are drawn inside the application; projects and symbol libraries open as text (or in KiCad)</td></tr>
+<tr><td>Archive</td><td>ZIP, 7Z, RAR</td><td>In the archive program on your computer (for example 7-Zip or WinRAR; Windows Explorer also opens ZIP), from a temporary read-only copy like Word/Excel</td></tr>
 </table>
 <h3>Adding</h3>
 <ul>
@@ -143,6 +147,15 @@ starts with <i>(kicad_pcb</i>).</p>
 <li>Double-click a STEP/STP attachment to see the model from every axis: a large <b>isometric</b> view on the left and the
 <b>front, back, top, bottom, left and right</b> views on the right. Click one of them to show it in the large area. The model's
 overall size (X × Y × Z in mm) is shown above the views.</li>
+<li>The model is drawn in its own colours from the STEP file: on a board exported from KiCad, for example, the solder mask is
+green and connectors and ICs show their own colours. Parts without a colour in the file are light grey; models with no colours
+at all are drawn in steel blue.</li>
+<li>In the large view, the mouse wheel zooms in and out around the pointer, and dragging with the button held moves the
+picture. <b>Fit to Window</b> fits it to the window again; there are <b>Zoom In</b> and <b>Zoom Out</b> buttons too. A view
+brought to the large area opens fitted to it. The views are ready-made pictures of 1800 × 1360 pixels: in a normal window they
+stay sharp up to about 3×; closer in, lines get soft, and zooming stops at some point. Views that an earlier version drew
+smaller or in a single colour (steel blue) are drawn again one by one in the background after you sign in, while the app is open.
+A file you open before its turn shows its old views, and is sharp and in colour the next time you open it.</li>
 <li>The views are drawn once, in the background after the record is saved (or when you first open the file), and kept
 encrypted with the attachments; later they open at once. They are not shown as previews in the attachment list, which keeps
 the CAD icon. Large models can take a few minutes the first time; you can cancel the wait.</li>
@@ -168,7 +181,7 @@ Windows has chosen for that file type. As with Word and Excel, a temporary, read
 not saved to the attachment.</li>
 <li>If the file cannot be drawn (damaged or unsupported content), you are offered to open it in KiCad instead.</li>
 </ul>
-<p>Each file can be up to 50 MB, images up to 40 megapixels. Files whose content does not match their extension
+<p>Each file can be up to 100 MB, images up to 40 megapixels. Files whose content does not match their extension
 (for example a program named <i>.pdf</i>) are rejected. Added and removed attachments are applied only when you click
 <b>Save</b>; <b>Cancel</b> discards the changes.</p>
 <h3>Attachment list and descriptions</h3>
@@ -209,14 +222,31 @@ change the month with the arrows at the top or by clicking the month and year.</
 <p><img src="images/en/04-projects.png" width="760"></p>
 <ul>
 <li>Select a project in the upper list; the tabs below show its <b>tasks</b>, <b>meetings</b>, <b>info notes</b> and <b>attachments</b>.</li>
+<li><b>Project folder:</b> in the project window, type or paste the folder where the project's files live (the quotes that
+Explorer's “Copy as path” adds are removed) or choose it with <b>Browse…</b>; network folders (\\server\share) work too.
+<b>Open</b> next to it, or right-clicking the project in the Projects list and choosing <b>Open Project Folder</b>, opens it in
+Windows Explorer. If the folder was moved or the network drive is not connected, a warning says so.</li>
+<li>On the <b>Tasks</b> tab, tasks whose status is <i>Done</i> are always at the bottom; they stay below the open tasks
+when you sort by a column too.</li>
 <li>The <b>Attachments</b> tab lists the project's own attachments together with those of its tasks and meetings; double-click to open a file.</li>
 <li><b>+ Info Note</b> adds an info note to the selected project (see <a href="#infonotes">Info notes</a>). A task, meeting or
 info note linked to several projects appears under each of them.</li>
 <li>In <b>Edit Project</b> you can attach files to the project itself (for example a requirements document).</li>
 <li>Instead of deleting a finished project, untick <b>Active project</b>; its history is kept.</li>
+<li>With <b>Show Active Projects</b> (at the right end of the button row) ticked, the list shows only active projects; untick it
+to list inactive projects too (for example to make one active again). The box is ticked when you sign in, and your choice is
+kept across pages until you lock or close the application. It works together with the search box.</li>
+<li>The list next to it chooses, as on the Tasks page, which of the selected project's tasks the <b>Tasks</b> tab shows:
+<b>All Tasks</b> (the default), <b>Show My Tasks</b> (those without a responsible person and those of the person you picked as
+yourself in Settings → User) or <b>Follow-up Tasks</b> (those someone else is responsible for). The task counts in the upper
+list still count all of the project's tasks.</li>
 </ul>
 
 <a name="meetings"></a><h2>7. Meeting Notes and info notes</h2>
+<p>This list shows all meetings of the current week (Monday–Sunday) and past meetings with records: those you created in
+SyncWork, and those that came from Google Calendar and to which you added notes, an agenda, participants, attachments, info
+notes or linked tasks. Meetings of later weeks and empty past Google Calendar events are not listed; open them from Calendar.
+Meetings whose day has not come yet (after today) are shown in <b>bold</b>. The search box and the project filter narrow the list down.</p>
 <p><img src="images/en/05-meetings.png" width="760"></p>
 <p>The list shows every project of a meeting, one per line, and the <b>All projects</b> filter finds a meeting under each of its
 projects. Open a meeting with <b>+ Meeting</b>, with <b>Open / Edit</b> or by double-clicking it.</p>
@@ -246,6 +276,10 @@ info notes, linked tasks and attachment names. That file is <b>not encrypted</b>
 <li><b>Save</b> (Ctrl+S) saves the meeting and keeps the window open, so you can keep writing during the meeting; the time of the
 last save is shown at the bottom left. <b>Close</b> (Esc) closes the window; if there are unsaved changes, you are asked whether to
 save them first.</li>
+<li><b>End</b> is when the meeting ends; a new meeting is one hour long. When you change the date or time, the end moves with
+them so the meeting keeps its length; if you change the end yourself, the new length is kept. With <b>All day</b> ticked the time
+is not used and the end date is exclusive: a meeting on December 4 ends on December 5. A meeting cancelled in Google Calendar
+shows a warning at the top of the window; your notes are kept.</li>
 <li><b>Delete</b> removes the meeting with its attachments after asking you. Its info notes and linked tasks are kept; only their
 link to the meeting is removed.</li>
 <li>A meeting or task that is already open in a window behind the current one is not opened a second time (for example through
@@ -299,9 +333,9 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 <table border="0">
 <tr><th>Screen / list</th><th>Menu</th></tr>
 <tr><td>Tasks screen, a project's Tasks tab</td><td>Open / Edit, Status, Priority, Discipline, Pin, Copy, Paste, Delete…</td></tr>
-<tr><td>Overview: Today's Schedule, Next 7 Days; Calendar</td><td>Open / Edit, Mark as done (tasks), Word Export (meetings); below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
+<tr><td>Overview: Today's Schedule, This Week; Calendar</td><td>Open / Edit, Mark as done (tasks), Word Export (meetings); below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
 <tr><td>Overview: Waiting on Others</td><td>Show their tasks, Edit person</td></tr>
-<tr><td>Projects</td><td>Edit Project, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
+<tr><td>Projects</td><td>Edit Project, Open Project Folder, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
 <tr><td>A project's Meetings; Meeting Notes</td><td>Open / Edit, Word Export, Delete…; below the rows: + Meeting</td></tr>
 <tr><td>Info notes (project or meeting)</td><td>Open / Edit, Create My Task, Create Follow-up Task, Delete…</td></tr>
 <tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done; below the rows: Create Task</td></tr>
@@ -313,7 +347,8 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 
 <a name="settings"></a><h2>10. Settings</h2>
 <p><img src="images/en/07-settings.png" width="760"></p>
-<p>The settings are grouped as User, Language, Security, Notifications, Attachments, Encrypted Backup and Data Import.</p>
+<p>The settings are grouped as User, Language, Security, Notifications, Attachments, Encrypted Backup, Change History, Data Import and
+Mail / Calendar Synchronization.</p>
 <ul>
 <li><b>User:</b> pick yourself (<b>name and surname</b>) from the People list. Your name is then shown as the responsible person of
 your own tasks instead of <i>Me</i>, and used in Word exports and alerts. The choice is saved at once; if you are not in the list,
@@ -333,22 +368,74 @@ Copy it to an external disk or cloud storage.</li>
 first; then the current state is backed up to the <i>data/backups</i> folder and the restore runs. Your sign-in password does not change.
 If some attachments are missing or damaged in the backup (and no intact copy is on this computer), you are told how many and can
 restore everything else; those attachments then show as “File not found”. Backups only include attachments that pass the check.</li>
+<li><b>LOGs (Change History):</b> every addition, change and deletion in tasks, meetings, info notes, projects, people,
+attachments and settings is saved to the encrypted database the moment it is made. The button opens a window listing them from
+newest to oldest: each row shows the time, record type, action (Added, Changed, Deleted), the record's name, what changed and how
+(for example <i>Status: To do → Done</i>; only the start of long texts), and the projects and people involved. The fields at the
+top filter by date range, person, project and record type, and search the records and changes. Changes that came from Google
+Calendar are marked <i>(Google Calendar)</i>, imported ones <i>(Import)</i>. For records made before this feature, the history
+starts from the records' own dates (when tasks and meetings were added, tasks completed and files attached), marked
+<i>(Earlier records)</i>. The entries are part of backups; restoring a backup brings back its history and adds a restore entry.
+The window shows at most the newest 1000 entries; narrow the filters to see older ones.
+<p><img src="images/en/16-change-log.png" width="760"></p></li>
 <li><b>Data Import:</b> import from the old meeting application's database and people from Excel.</li>
+<li><b>Mail / Calendar Synchronization:</b> keeps meetings in step with Google Calendar (and Outlook showing it); setup and
+details in <a href="#google-calendar">section 11</a>.</li>
 </ul>
 
-<a name="security"></a><h2>11. Your data and security</h2>
+<a name="google-calendar"></a><h2>11. Mail / Calendar Synchronization</h2>
+<p><b>Settings → Enable synchronization (Google Calendar / Outlook)</b> switches sync on/off. It is disabled by default.
+If Outlook uses your Google account, select that same calendar. Mail messages are not read.</p>
+<h3>Connect your Google account</h3>
+<ol>
+<li>Run <b>Kurulum.bat</b> after updating.</li>
+<li>Create/select a project in <a href="https://console.cloud.google.com/">Google Cloud Console</a> and enable <b>Google Calendar API</b>.</li>
+<li>Complete Branding, Audience and Data Access in <b>Google Auth Platform</b>. Use Internal where supported by your organization; otherwise External. Add your email as a test user when using Testing.</li>
+<li>Add scopes <code>https://www.googleapis.com/auth/calendar.events</code> and <code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>.</li>
+<li>Create an OAuth client under <b>Clients → Create client → Desktop app</b> and download its JSON file.</li>
+<li>Choose <b>Connect Google Account</b> in SyncWork, select the JSON file, sign in and grant permissions in your browser. Select the calendar you use in Outlook.</li>
+<li>Enable synchronization. <b>Sync Now</b> also runs it immediately.</li>
+</ol>
+<p>Your Workspace administrator may need to allow the app. External/Testing apps may require reauthorization after seven days.
+<a href="https://developers.google.com/identity/protocols/oauth2/native-app">Google setup documentation</a>.</p>
+<h3>Scope</h3>
+<p>Titles, locations and start/end times sync. Agenda, private meeting notes, projects, attachments and participants are not sent.
+Initial discovery covers the past year and next two years; linked records remain tracked outside this window.
+Sync runs every five minutes while the app is open and unlocked; it never interrupts while you type, click or have a window
+open, but runs once the keyboard and mouse have been idle for a minute. When disabled, no Google connection is made.</p>
+<p>Personal, non-recurring meetings without attendees can be edited both ways. Invitations and recurring occurrences are
+imported; edit them in Outlook/Google. No invitations are sent. Task due dates and work plans are not synchronized.</p>
+<p>For all-day meetings the end date is exclusive, as in Google (see <a href="#meetings">the meeting window</a>). Google events
+without a title arrive as <i>Başlıksız toplantı</i>. Past events that came from Google and to which you added nothing are shown
+in Calendar, not in the Meeting Notes list.</p>
+<h3>Conflicts, deletions and disconnecting</h3>
+<p>Meetings changed on both sides wait in <b>Review Conflicts</b>. Accept Google or queue the local version for the next sync
+where edits are allowed. Google cancellations are marked and removed from the calendar; local notes and attachments remain.
+Deleting in SyncWork does not delete the Google event and prevents it being imported again.</p>
+<p><b>Disconnect</b> removes local credentials; revoke the Google permission separately in your Google account if needed.
+Mappings remain, so reconnecting the same account/calendar never sends a meeting twice. If you choose another account or
+calendar, the application asks first: if you agree, the old mappings are removed (the events stay in the old calendar as they
+are), synchronization is switched off, and once you switch it on again the meetings are sent to the new calendar.
+Credentials live only in the encrypted vault and its backups.
+Restoring a backup disables synchronization until you explicitly enable it again.</p>
+
+<a name="security"></a><h2>12. Your data and security</h2>
 <ul>
 <li>All records are encrypted with AES-256-GCM in <i>data/work_calendar.wcal</i>. The password is never written to disk.</li>
 <li>Attachments are kept in a single file (<i>data/work_calendar.attachments.bin</i>), each encrypted separately with its own key;
 their names and types are only in the encrypted database. A removed attachment's key is deleted, so its data cannot be read;
 its space is reclaimed by compaction.</li>
-<li>Unencrypted files are created only by the <b>Word export</b>, by <b>Save As</b> for attachments, and as the temporary copy when a
-Word/Excel attachment is opened (deleted on lock or exit).</li>
+<li>Unencrypted files are created only by the <b>Word export</b>, by <b>Save As</b> for attachments, and as the temporary,
+read-only copy made when an attachment opens in another program (Word, Excel, ZIP/7Z/RAR archives, and CAD and KiCad files
+with <b>Open in External Program</b>); it is deleted on lock or exit. Images, PDFs, text, STEP views and KiCad drawings open in
+memory only.</li>
+<li>When calendar synchronization is on, only the title, location, start and end of meetings are sent to Google. The Google
+credentials stay in the encrypted vault and its backups.</li>
 <li>If you copy your data by hand, copy the <b>whole</b> <i>data</i> folder; the easiest way is <b>Create Encrypted Backup</b>.</li>
 <li>During an open session the data is decrypted in memory; consider locking your computer and using Windows disk encryption (BitLocker).</li>
 </ul>
 
-<a name="faq"></a><h2>12. Frequently asked questions</h2>
+<a name="faq"></a><h2>13. Frequently asked questions</h2>
 <h3>I forgot my password. What can I do?</h3>
 <p>The password cannot be reset. If you have a backup made with a password you remember, restore it in a new installation.</p>
 <h3>Why was my change in the Word file not saved to the attachment?</h3>
@@ -362,6 +449,10 @@ with the old password.</p>
 <p>Its encrypted data is missing from the attachment file (<i>data/work_calendar.attachments.bin</i>). Restore from a backup that contains it; <b>Verify Attachments</b> lists what is missing.</p>
 <h3>Can I get reminders while the application is closed?</h3>
 <p>No. Missed due dates are shown when the application starts.</p>
+<h3>An old meeting is not in the Meeting Notes list.</h3>
+<p>The list shows this week's meetings and past meetings with records. Past events that came from Google Calendar and to which
+you added no notes, agenda, participants, attachments, info notes or tasks, and meetings of later weeks, are in Calendar; the
+global search (Ctrl+F) and the Projects → Meetings tab find them too. The meeting has not been deleted.</p>
 <h3>How do I move to another computer?</h3>
 <p>Copy the application folder and run <i>Kurulum.bat</i> (needs Python 3.13 or uv and an internet connection once); then either copy the
 <i>data</i> folder or restore a <i>.wcalbak</i> backup.</p>

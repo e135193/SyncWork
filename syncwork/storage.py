@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import sqlite3
 import tempfile
@@ -223,6 +224,9 @@ class Vault:
                 if has_column(self.conn, 'attachments', 'pack_offset'):
                     self.conn.execute("UPDATE attachments SET pack_offset=NULL, pack_length=NULL")
                 migrate(self.conn, stage)
+                # Restored credentials and old sync baselines must never start
+                # uploading automatically. The user explicitly re-enables sync.
+                self.conn.execute("INSERT OR REPLACE INTO settings VALUES ('google_sync_enabled','0')")
                 self.conn.commit()
                 self.conn.execute("VACUUM")
                 self.persist()
@@ -237,7 +241,7 @@ class Vault:
 
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, folder TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS meetings(id INTEGER PRIMARY KEY, title TEXT NOT NULL, project_id INTEGER REFERENCES projects(id), meeting_date TEXT NOT NULL, meeting_time TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', agenda TEXT NOT NULL DEFAULT '', meeting_notes TEXT NOT NULL DEFAULT '', todos TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meeting_people(meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, person_id INTEGER REFERENCES people(id), PRIMARY KEY(meeting_id,person_id));
@@ -257,9 +261,12 @@ CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY, file_id TEXT NOT 
 CREATE INDEX IF NOT EXISTS attachments_task ON attachments(task_id);
 CREATE INDEX IF NOT EXISTS attachments_meeting ON attachments(meeting_id);
 CREATE INDEX IF NOT EXISTS attachments_project ON attachments(project_id);
+CREATE TABLE IF NOT EXISTS google_links(account TEXT NOT NULL, calendar_id TEXT NOT NULL, event_id TEXT NOT NULL, meeting_id INTEGER UNIQUE REFERENCES meetings(id) ON DELETE SET NULL, origin TEXT NOT NULL, baseline TEXT NOT NULL DEFAULT '', conflict TEXT NOT NULL DEFAULT '', PRIMARY KEY(account,calendar_id,event_id));
+CREATE TABLE IF NOT EXISTS change_log(id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, kind TEXT NOT NULL, record_id INTEGER, title TEXT NOT NULL DEFAULT '', changes TEXT NOT NULL DEFAULT '[]', projects TEXT NOT NULL DEFAULT '', people TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS change_log_at ON change_log(at);
 """
-SCHEMA_VERSION = '11'
-SUPPORTED_VERSIONS = ('1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11')
+SCHEMA_VERSION = '14'
+SUPPORTED_VERSIONS = tuple(str(n) for n in range(1, 15))
 ATTACHMENT_OWNERS = ('task_id', 'meeting_id', 'project_id')
 
 
@@ -293,6 +300,10 @@ def inspect_snapshot(data):
             required.add('meeting_projects')
         if int(version) >= 7:
             required.add('note_projects')
+        if int(version) >= 12:
+            required.add('google_links')
+        if int(version) >= 14:
+            required.add('change_log')
         tables = {r[0] for r in candidate.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if not required <= tables or candidate.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError(tr("Yedek yapısı veya bağlantıları geçersiz."))
@@ -335,6 +346,41 @@ def place_attachments(conn, stage):
             conn.execute("UPDATE attachments SET pack_offset=?, pack_length=? WHERE id=?", (*position, ident))
 
 
+def seed_change_log(conn):
+    """Start the change log (schema 14) from the dates the records carry: when tasks and meetings were added, tasks
+    were completed and files were attached; marked with the source 'Önceki kayıtlar'. It only adds rows to the new
+    table, so no backup is taken."""
+    def at(value):
+        return str(value or '').replace(' ', 'T')[:19]
+    def ids(sql, ident):
+        values = sorted({r[0] for r in conn.execute(sql, (ident,)) if r[0] is not None})
+        return ','+','.join(map(str, values))+',' if values else ''
+    task_projects = lambda ident: ids('SELECT project_id FROM task_projects WHERE task_id=?', ident)
+    meeting_projects = lambda ident: ids('SELECT project_id FROM meeting_projects WHERE meeting_id=?', ident)
+    participants = lambda ident: ids('SELECT person_id FROM meeting_people WHERE meeting_id=?', ident)
+    entries = []
+    for ident, title, person, created, completed in conn.execute('SELECT id,title,person_id,created_at,completed_at FROM tasks'):
+        people = f',{person},' if person else ''
+        entries.append((at(created), 'Eklendi', 'İş', ident, title, '[]', task_projects(ident), people))
+        if completed:
+            entries.append((at(completed), 'Güncellendi', 'İş', ident, title, json.dumps([{'f': 'status', 'n': 'Tamamlandı'}], ensure_ascii=False), task_projects(ident), people))
+    for ident, title, created in conn.execute('SELECT id,title,created_at FROM meetings'):
+        entries.append((at(created), 'Eklendi', 'Toplantı', ident, title, '[]', meeting_projects(ident), participants(ident)))
+    for name, created, task, meeting, project in conn.execute('SELECT name,created_at,task_id,meeting_id,project_id FROM attachments WHERE views_of IS NULL'):
+        changes = json.dumps([{'f': 'attachments', 'add': [name]}], ensure_ascii=False)
+        if task is not None:
+            row = conn.execute('SELECT title,person_id FROM tasks WHERE id=?', (task,)).fetchone()
+            entries.append((at(created), 'Güncellendi', 'İş', task, row[0], changes, task_projects(task), f',{row[1]},' if row[1] else ''))
+        elif meeting is not None:
+            row = conn.execute('SELECT title FROM meetings WHERE id=?', (meeting,)).fetchone()
+            entries.append((at(created), 'Güncellendi', 'Toplantı', meeting, row[0], changes, meeting_projects(meeting), participants(meeting)))
+        else:
+            row = conn.execute('SELECT name FROM projects WHERE id=?', (project,)).fetchone()
+            entries.append((at(created), 'Güncellendi', 'Proje', project, row[0], changes, f',{project},', ''))
+    conn.executemany("INSERT INTO change_log(at,action,kind,record_id,title,changes,projects,people,source) VALUES (?,?,?,?,?,?,?,?,'Önceki kayıtlar')",
+                     sorted(e for e in entries if e[0]))
+
+
 def migrate(conn, stage=None):
     existing = conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()
     if existing and existing[0] not in SUPPORTED_VERSIONS:
@@ -366,6 +412,14 @@ def migrate(conn, stage=None):
     if not has_column(conn, 'tasks', 'resolution'):
         # schema 8: how a completed task was resolved; only adds an empty column, so no backup is taken
         conn.execute("ALTER TABLE tasks ADD COLUMN resolution TEXT NOT NULL DEFAULT ''")
+    if not has_column(conn, 'projects', 'folder'):
+        # schema 13: the folder where a project's files live; only adds an empty column, so no backup is taken
+        conn.execute("ALTER TABLE projects ADD COLUMN folder TEXT NOT NULL DEFAULT ''")
+    for name, definition in [('end_at', "TEXT NOT NULL DEFAULT ''"), ('all_day', 'INTEGER NOT NULL DEFAULT 0'), ('calendar_cancelled', 'INTEGER NOT NULL DEFAULT 0')]:
+        if not has_column(conn, 'meetings', name):
+            conn.execute(f'ALTER TABLE meetings ADD COLUMN {name} {definition}')
+    if existing and int(existing[0]) < 14:
+        seed_change_log(conn)   # schema 14: the change log starts with what the records themselves tell
     if has_table(conn, 'task_images'):
         if stage is None:
             raise RuntimeError(tr("Resimleri taşımak için ek deposu gerekli."))

@@ -229,8 +229,53 @@ class ServiceFixTests(unittest.TestCase):
         conn.execute("ALTER TABLE attachments DROP COLUMN description"); conn.execute("UPDATE metadata SET value='10' WHERE key='schema'")
         migrate(conn)
         self.assertTrue(has_column(conn,'attachments','description'))
-        self.assertEqual((SCHEMA_VERSION,conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()[0]),('11','11'))
+        self.assertEqual(conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()[0],SCHEMA_VERSION)
         self.assertEqual([(a['name'],a['description']) for a in self.s.attachments(task=self.s.tasks()[0]['id'])],[('eski.txt','')])
+
+    def test_attachments_may_be_up_to_100_mb(self):
+        from syncwork.attachments import MAX_ATTACHMENT_BYTES
+        self.assertEqual(MAX_ATTACHMENT_BYTES,100*1024*1024)
+        big=b'olcum;deger'+bytes([10])   # one CSV line
+        big*=60*1024*1024//len(big)   # about 60 MB: over the old 50 MB limit
+        task=self.s.save_task({'title':'Büyük ölçüm'},attachments=[{'name':'olcum.csv','data':big}])
+        row=self.s.attachments(task=task)[0]
+        self.assertEqual((row['size'],len(self.s.attachment_data(row['id']))),(len(big),len(big)))   # stored in the pack and read back
+        with self.assertRaises(ValueError) as caught: inspect_file('cok-buyuk.txt',b'a'*(MAX_ATTACHMENT_BYTES+1))
+        self.assertIn('100 MB',str(caught.exception))
+
+    def test_zip_7z_and_rar_archives_are_attachments(self):
+        import io, zipfile
+        from syncwork.attachments import type_label
+        buffer=io.BytesIO()
+        with zipfile.ZipFile(buffer,'w') as archive: archive.writestr('rapor.txt','içerik')
+        files={'paket.zip':buffer.getvalue(),'yedek.7z':bytes.fromhex('377abcaf271c0004')+bytes(24),
+               'cizimler.rar':bytes.fromhex('526172211a070100')+bytes(16),'eski.rar':bytes.fromhex('526172211a0700')+bytes(16)}
+        task=self.s.save_task({'title':'Arşivler'},attachments=[{'name':n,'data':d} for n,d in files.items()])
+        saved={a['name']:a for a in self.s.attachments(task=task)}
+        self.assertEqual(set(saved),set(files))
+        self.assertEqual({type_label(n) for n in files},{'Arşiv'})
+        for name,data in files.items():
+            self.assertEqual(self.s.attachment_data(saved[name]['id']),data)   # stored encrypted and read back unchanged
+        for name in ('sahte.zip','sahte.7z','sahte.rar'):
+            with self.assertRaises(ValueError): inspect_file(name,b'not an archive at all')
+
+    def test_project_folder_is_saved_kept_and_checked(self):
+        from syncwork.storage import has_column, migrate
+        b=chr(92)   # a backslash
+        folder='C:'+b+'Projeler'+b+'BRA-13000'
+        ident=self.s.save_project({'name':'BRA','folder':' "'+folder+'" '})   # as Explorer's "Copy as path" gives it
+        self.assertEqual(self.s.get('projects',ident)['folder'],folder)
+        self.s.save_project({'name':'BRA','active':False},ident)   # saved without a folder (e.g. made inactive): kept
+        self.assertEqual(self.s.get('projects',ident)['folder'],folder)
+        share=b+b+'sunucu'+b+'pay'+b+'BRA'
+        self.s.save_project({'name':'BRA','folder':share},ident)
+        self.assertEqual(self.s.get('projects',ident)['folder'],share)
+        with self.assertRaises(ValueError): self.s.save_project({'name':'BRA','folder':'Projeler'+b+'BRA'},ident)   # not a full path
+        conn=self.vault.conn
+        conn.execute('ALTER TABLE projects DROP COLUMN folder'); conn.execute("UPDATE metadata SET value='12' WHERE key='schema'")
+        migrate(conn)   # schema 12 -> 13 adds the column back, empty
+        self.assertTrue(has_column(conn,'projects','folder'))
+        self.assertEqual(self.s.get('projects',ident)['folder'],'')
 
 
 class StorageFixTests(unittest.TestCase):
@@ -755,9 +800,11 @@ class UIFixTests(unittest.TestCase):
         self.assertEqual(self.s.me(),'Ben')
 
     def test_meeting_dates_are_shown_like_other_dates(self):
-        self.s.save_meeting({'title':'M','meeting_date':'2026-12-03'})
+        from syncwork.service import now
+        today=now().date()   # Meeting Notes lists only the current week, so the meeting is dated today
+        self.s.save_meeting({'title':'M','meeting_date':today.isoformat()})
         self.window.show_page(4)
-        self.assertEqual(self.window.body.findChild(QTableWidget).item(0,2).text(),'03.12.2026')
+        self.assertEqual(self.window.body.findChild(QTableWidget).item(0,2).text(),today.strftime('%d.%m.%Y'))
 
     def test_syncwork_name_icon_and_logos(self):
         from syncwork.ui import Login
@@ -862,6 +909,180 @@ class UIFixTests(unittest.TestCase):
         self.assertEqual(seen,{'text':'primary','title':'','tab':2,'linked':1})
         self.assertEqual((task['title'],task['description'],task['meeting_id'],task['project_ids']),
                          ('Konnektör değişikliği','Konnektörü değiştir\nEski parça stokta yok',ident,[project]))
+
+    def test_completed_tasks_stay_at_the_bottom_of_a_project(self):
+        from PySide6.QtCore import Qt
+        project=self.s.save_project({'name':'Kart'})
+        for title,status in [('A işi','Tamamlandı'),('B işi','Yapılacak'),('C işi','Tamamlandı'),('D işi','Devam ediyor')]:
+            self.s.save_task({'title':title,'status':status,'project_ids':[project]})
+        self.window.show_page(3); self.app.processEvents()
+        grid=next(g for g in self.window.body.findChildren(QTableWidget) if g.columnCount()==9)
+        titles=lambda:[grid.item(r,3).text() for r in range(grid.rowCount())]
+        done=lambda:[grid.item(r,0).text()=='Tamamlandı' for r in range(grid.rowCount())]
+        self.assertEqual(done(),[False,False,True,True])
+        for column in (3,0):   # task title, then status, both directions
+            for order in (Qt.SortOrder.AscendingOrder,Qt.SortOrder.DescendingOrder):
+                grid.horizontalHeader().setSortIndicator(column,order)   # what a header click does
+                self.assertEqual(done(),[False,False,True,True],(column,order,titles()))
+        grid.horizontalHeader().setSortIndicator(3,Qt.SortOrder.DescendingOrder)
+        self.assertEqual(titles(),['D işi','B işi','C işi','A işi'])
+
+    def test_meeting_end_moves_with_its_start(self):
+        from PySide6.QtWidgets import QCheckBox, QDateEdit, QDateTimeEdit
+        from PySide6.QtCore import QDate
+        seen={}
+        def change(dialog):
+            day=dialog.findChild(QDateEdit); end=dialog.findChild(QDateTimeEdit,'meeting_end')
+            clock_field=next(e for e in dialog.findChildren(QLineEdit) if e.text()=='09:00')
+            dialog.findChild(QLineEdit,'meeting_title').setText('Planlama')
+            day.setDate(QDate(2027,1,4))
+            for text in ['1','14','14:','14:3','14:30']: clock_field.setText(text)   # typed one key at a time
+            seen['timed']=end.dateTime().toString('yyyy-MM-dd HH:mm')
+            end.setDateTime(end.dateTime().addSecs(3600))   # the user makes it two hours long
+            day.setDate(QDate(2027,1,5))
+            seen['longer']=end.dateTime().toString('yyyy-MM-dd HH:mm')
+            dialog.findChild(QCheckBox,'meeting_all_day').setChecked(True); day.setDate(QDate(2027,1,8))
+            seen['all_day']=end.date().toString('yyyy-MM-dd')
+            dialog.findChild(QCheckBox,'meeting_all_day').setChecked(False)
+            dialog.submit(); dialog.confirm_close=None; dialog.reject()
+        self.modal(change,self.window.edit_meeting)
+        self.assertEqual(seen,{'timed':'2027-01-04 15:30','longer':'2027-01-05 16:30','all_day':'2027-01-09'})
+        self.assertEqual(len(self.s.meetings()),1)
+
+    def test_this_week_panel_runs_from_tomorrow_to_sunday(self):
+        from datetime import datetime
+        from PySide6.QtWidgets import QLabel
+        for day in ['2027-01-07','2027-01-08','2027-01-10','2027-01-11']:   # Thursday, Friday, Sunday, next Monday
+            self.s.save_meeting({'title':'T '+day,'meeting_date':day,'meeting_time':'10:00'})
+        def week(today):
+            with patch('syncwork.ui.now',return_value=today):
+                self.window.show_page(0)
+            grids=[g for g in self.window.body.findChildren(QTableWidget) if g.columnCount()==4 and g.horizontalHeaderItem(0).text()=='Gün']
+            titles={g.item(r,3).text() for g in grids for r in range(g.rowCount())}
+            texts=[l.text() for l in self.window.body.findChildren(QLabel)]
+            return titles,[x for x in texts if x.startswith('Bu Hafta')],'Bu haftanın kalan günlerinde kayıt yok.' in texts
+        self.assertEqual(week(datetime(2027,1,7,8,0)),({'T 2027-01-08','T 2027-01-10'},['Bu Hafta'],False))   # Thursday; the title has no number
+        self.assertEqual(week(datetime(2027,1,10,8,0)),(set(),['Bu Hafta'],True))   # Sunday: nothing left this week
+
+    def test_archives_open_in_the_archive_program(self):
+        from syncwork.ui import open_attachment
+        task=self.s.save_task({'title':'Arşiv'},attachments=[{'name':'paket.7z','data':bytes.fromhex('377abcaf271c0004')+bytes(24)}])
+        with patch('syncwork.ui.open_external') as external:
+            open_attachment(self.window,self.s,self.s.attachments(task=task)[0])
+        self.assertEqual(external.call_args.args[2],'paket.7z')
+
+    def test_project_folder_field_and_open_from_the_projects_list(self):
+        from PySide6.QtWidgets import QPushButton
+        folder=self.temp.name   # a folder that exists
+        seen={}
+        def fill(dialog):
+            dialog.findChild(QLineEdit,'project_name').setText('BRA-13000')
+            field=dialog.findChild(QLineEdit,'project_folder'); opener=dialog.findChild(QPushButton,'project_folder_open')
+            seen['empty']=opener.isEnabled()
+            field.setText(folder); seen['filled']=opener.isEnabled()
+            dialog.submit()
+        self.modal(fill,self.window.edit_project)
+        ident=self.s.rows('SELECT id FROM projects')[0]['id']
+        self.assertEqual((self.s.get('projects',ident)['folder'],seen),(folder,{'empty':False,'filled':True}))
+        def open_from_menu():
+            self.window.show_page(3); self.app.processEvents()
+            grid=next(g for g in self.window.body.findChildren(QTableWidget) if g.horizontalHeaderItem(0) and g.horizontalHeaderItem(0).text()=='Proje')
+            menu=grid.build_menu(grid.visualItemRect(grid.item(0,0)).center())
+            next(a for a in menu.actions() if a.text()=='Proje Klasörünü Aç').trigger()
+            self.app.processEvents(); menu.deleteLater()
+        with patch('syncwork.ui.QDesktopServices.openUrl') as opened:
+            open_from_menu()
+        self.assertEqual(Path(opened.call_args.args[0].toLocalFile()),Path(folder))
+        self.s.save_project({'name':'BRA-13000','folder':str(Path(folder)/'tasindi')},ident)   # moved or deleted meanwhile
+        with patch('syncwork.ui.QDesktopServices.openUrl') as opened, patch('syncwork.ui.QMessageBox.warning') as warning:
+            open_from_menu()
+        self.assertFalse(opened.called); self.assertTrue(warning.called)
+
+
+class HangRecorderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app=QApplication.instance() or QApplication([])
+
+    def test_a_freeze_writes_every_threads_stack_and_a_quiet_session_leaves_nothing(self):
+        import time
+        from syncwork.watchdog import HangRecorder
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'hang-20260101-000000.txt').write_text('')   # left by a session that was killed without a freeze
+            recorder=HangRecorder(folder,seconds=1)
+            time.sleep(1.6)   # the main thread is stuck: no event loop re-arms the alarm
+            recorder.stop()
+            reports=list(Path(folder).glob('hang-*.txt'))
+            self.assertEqual(len(reports),1)
+            text=reports[0].read_text(encoding='utf-8')
+            self.assertIn('Timeout',text); self.assertIn('test_a_freeze_writes_every_threads_stack',text)
+            reports[0].unlink()
+            recorder=HangRecorder(folder,seconds=1)
+            for _ in range(15): self.app.processEvents(); time.sleep(0.1)   # responsive for longer than the limit
+            recorder.stop()
+            self.assertEqual(list(Path(folder).glob('hang-*.txt')),[])
+
+
+# Opens an A3 landscape PDF in the viewer, sizes the window around 1000×780 (where the freeze happened) and counts how
+# often the scroll bars show or hide by themselves once the window has settled. Runs in its own process, because a
+# window that freezes never gives control back.
+PDF_WINDOW_SIZES = r'''
+import json,os,sys
+sys.path.insert(0,sys.argv[1])
+from PySide6.QtCore import QBuffer, QElapsedTimer, QEvent, QIODevice, QObject, QTimer, Qt
+from PySide6.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
+from PySide6.QtPdfWidgets import QPdfView
+app=QApplication([])
+from syncwork.i18n import tr
+from syncwork.ui import configure_app, show_pdf
+configure_app(app)
+buffer=QBuffer(); buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+writer=QPdfWriter(buffer); writer.setPageSize(QPageSize(QPageSize.PageSizeId.A3)); writer.setPageOrientation(QPageLayout.Orientation.Landscape)
+painter=QPainter(writer); painter.drawText(200,200,'A3'); painter.end()
+class Count(QObject):
+    n=0
+    def eventFilter(self,watched,event):
+        if event.type() in (QEvent.Type.Show,QEvent.Type.Hide): Count.n+=1
+        return False
+counter=Count(); result={}
+def wait(ms):
+    timer=QElapsedTimer(); timer.start()
+    while timer.elapsed()<ms: app.processEvents()
+def drive():
+    dialog=app.activeModalWidget(); view=dialog.findChild(QPdfView)
+    for bar in (view.verticalScrollBar(),view.horizontalScrollBar()): bar.installEventFilter(counter)
+    buttons={b.text():b for b in dialog.findChildren(QPushButton)}
+    for mode in ('Genişliğe Sığdır','Sayfaya Sığdır'):
+        buttons[tr(mode)].click(); toggles=[]
+        for height in range(774,792):
+            dialog.resize(1000,height); wait(30)
+            Count.n=0; wait(100); toggles.append(Count.n)
+        result[mode]=max(toggles)
+    result['bars']=[view.verticalScrollBar().isVisible(),view.horizontalScrollBar().isVisible()]
+    buttons[tr('Yakınlaştır')].click()
+    result['zoomed']=view.horizontalScrollBarPolicy()==Qt.ScrollBarPolicy.ScrollBarAsNeeded
+    dialog.accept()
+QTimer.singleShot(100,drive)
+show_pdf(QWidget(),'a3.pdf',bytes(buffer.data()))
+print(json.dumps(result))
+'''
+
+
+class PdfViewerTests(unittest.TestCase):
+    def test_the_viewer_never_keeps_showing_and_hiding_its_scroll_bars(self):
+        import json, subprocess
+        root=Path(__file__).resolve().parent.parent
+        try:
+            done=subprocess.run([sys.executable,'-c',PDF_WINDOW_SIZES,str(root)],capture_output=True,text=True,encoding='utf-8',timeout=90,
+                                env={**os.environ,'QT_QPA_PLATFORM':'offscreen'},creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        except subprocess.TimeoutExpired:
+            self.fail('the PDF window froze')
+        self.assertEqual(done.returncode,0,done.stderr)
+        result=json.loads(done.stdout.strip().splitlines()[-1])
+        self.assertEqual((result['Genişliğe Sığdır'],result['Sayfaya Sığdır']),(0,0))   # settled: the bars no longer change
+        self.assertEqual(result['bars'],[True,False])   # vertical always there, horizontal off while the page is fitted
+        self.assertTrue(result['zoomed'])   # zoomed by hand, a wide page can be scrolled sideways
 
 
 if __name__=='__main__':

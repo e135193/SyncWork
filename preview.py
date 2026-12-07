@@ -180,9 +180,10 @@ def main():
         from step_sample import l_bracket
         from syncwork import cad_views
         from syncwork.ui import open_attachment
-        step=s.save_task({'title':d['step_task'],'project_id':project,'area':'Mekanik'},attachments=[{'name':d['step_file'],'data':l_bracket()}])
+        bracket=l_bracket(colors={'solid':(0.86,0.47,0.16),2:(0.62,0.64,0.66)})   # painted orange, the bottom face bare steel
+        step=s.save_task({'title':d['step_task'],'project_id':project,'area':'Mekanik'},attachments=[{'name':d['step_file'],'data':bracket}])
         model=s.attachments(task=step)[0]
-        s.save_cad_views(model['id'],cad_views.build_bundle(l_bracket()))   # drawn here, not in a separate process
+        s.save_cad_views(model['id'],cad_views.build_bundle(bracket))   # drawn here, not in a separate process
         def cad_viewer():
             viewer=app.activeModalWidget()
             if viewer is None or viewer.objectName()!='cad_viewer':
@@ -197,6 +198,8 @@ def main():
                 QTimer.singleShot(100,kicad_viewer); return
             shots.save(viewer,'15-kicad-board',(1100,700)); viewer.accept()
         QTimer.singleShot(300,kicad_viewer); open_attachment(window,s,s.attachments(task=board)[0])
+        s.save_task({'status':'Devam ediyor','priority':'Yüksek'},step); s.save_task({'status':'Tamamlandı'},board)   # so the log shows changes, not only additions
+        shots.modal('16-change-log',(1200,640),window.show_change_log)   # every change above is in the log
         window.timer.stop(); window.hide()
         login=Login(Path(folder)/'first-run.wcal'); login.show()
         shots.save(login,'08-login')

@@ -26,7 +26,8 @@ from .i18n import tr
 MAGIC_ATT = b"WCALATT\x01"
 HEADER_LEN = len(MAGIC_ATT) + 16
 OVERHEAD = HEADER_LEN + 12 + 16
-MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
+MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024   # per file; pack scans and backup checks use the same limit
+MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES // (1024 * 1024)   # for messages
 MAX_STAGED_BYTES = 200 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
 THUMBNAIL_SIZE = (240, 180)
@@ -48,10 +49,13 @@ FILE_TYPES = {
     'step': 'CAD', 'stp': 'CAD',   # STEP (ISO 10303-21) 3D models, opened with the CAD program on the computer
     # KiCad schematic, board, footprint, project and symbol library: shown in the app, opened externally in KiCad
     'kicad_sch': 'KiCad', 'kicad_pcb': 'KiCad', 'kicad_mod': 'KiCad', 'kicad_pro': 'KiCad', 'kicad_sym': 'KiCad',
+    'zip': 'Arşiv', '7z': 'Arşiv', 'rar': 'Arşiv',   # archives: stored as they are, opened with the archive program
 }
+ARCHIVE_HEADS = {'zip': (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08'),   # a ZIP, an empty ZIP, a split ZIP
+                 '7z': (b"7z\xbc\xaf'\x1c",), 'rar': (b'Rar!\x1a\x07\x00', b'Rar!\x1a\x07\x01\x00')}   # RAR 4 and RAR 5
 KICAD_HEADS = {'kicad_sch': (b'(kicad_sch',), 'kicad_pcb': (b'(kicad_pcb',), 'kicad_mod': (b'(footprint', b'(module'),
                'kicad_sym': (b'(kicad_symbol_lib',), 'kicad_pro': (b'{',)}   # how each file starts, after a BOM and white space
-ALLOWED_DESCRIPTION = 'resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV), metin (TXT), CAD (STEP, STP) ve KiCad (şema, kart, footprint, proje, sembol kütüphanesi)'
+ALLOWED_DESCRIPTION = 'resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV), metin (TXT), CAD (STEP, STP), KiCad (şema, kart, footprint, proje, sembol kütüphanesi) ve arşiv (ZIP, 7Z, RAR)'
 DAMAGED = 'Ek dosyası hasarlı veya değiştirilmiş.'
 MISSING = 'Ekin verisi ek dosyasında bulunamadı. Yedekten geri yükleyebilirsiniz.'
 OLE_SIGNATURE = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
@@ -68,7 +72,7 @@ def dialog_filter():
     return ';;'.join([tr('Desteklenen dosyalar')+' ('+' '.join('*.'+e for e in sorted(FILE_TYPES))+')',
                       tr('Resimler')+' (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.svg)', 'PDF (*.pdf)', 'Word (*.doc *.docx)',
                       'Excel (*.xls *.xlsx *.csv)', tr('Metin')+' (*.txt)', 'CAD - STEP (*.step *.stp)',
-                      'KiCad (*.kicad_sch *.kicad_pcb *.kicad_mod *.kicad_pro *.kicad_sym)'])
+                      'KiCad (*.kicad_sch *.kicad_pcb *.kicad_mod *.kicad_pro *.kicad_sym)', tr('Arşiv')+' (*.zip *.7z *.rar)'])
 
 
 def extension(name):
@@ -229,6 +233,8 @@ def _check_signature(ext, data):
         ok = data.lstrip(b'\xef\xbb\xbf \t\r\n').startswith(b'ISO-10303-21')   # the STEP exchange-file header
     elif ext in KICAD_HEADS:
         ok = data.lstrip(b'\xef\xbb\xbf \t\r\n').startswith(KICAD_HEADS[ext])
+    elif ext in ARCHIVE_HEADS:
+        ok = data.startswith(ARCHIVE_HEADS[ext])
     elif ext in ('doc', 'xls'):
         # binary Office (OLE), RTF, or the HTML/MHTML files that web apps save with these extensions
         text = data.lstrip(b'\xef\xbb\xbf \t\r\n')
@@ -245,7 +251,7 @@ def inspect_file(name, data):
         raise ValueError(tr('Boş dosya eklenemez.'))
     data = bytes(data)
     if len(data) > MAX_ATTACHMENT_BYTES:
-        raise ValueError(tr('Her dosya en fazla 50 MB olabilir.'))
+        raise ValueError(tr('Her dosya en fazla {limit} MB olabilir.', limit=MAX_ATTACHMENT_MB))
     name = clean_name(name)
     ext = extension(name)
     info = dict(name=name, size=len(data), sha256=hashlib.sha256(data).hexdigest(), width=None, height=None, thumbnail=None)

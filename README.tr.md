@@ -2,6 +2,45 @@
 
 # SyncWork
 
+## Google Takvim / Outlook eşitlemesi
+
+**Ayarlar → Mail / Takvim Senkronizasyonu** bölümündeki **Senkronizasyon aktif** kutusuyla açılır/kapatılır.
+Varsayılan olarak pasiftir. Outlook’a Google hesabınızla bağlıysanız SyncWork aynı Google takvimiyle konuşur;
+değişiklikler Outlook’ta da görünür. E-posta mesajları okunmaz.
+
+### İlk kurulum
+
+1. Güncellemeden sonra `Kurulum.bat` çalıştırın.
+2. [Google Cloud Console](https://console.cloud.google.com/) üzerinde proje oluşturun/seçin ve **Google Calendar API** hizmetini etkinleştirin.
+3. **Google Auth Platform → Branding / Audience / Data Access** bölümlerini doldurun. Kuruluşunuz destekliyorsa Internal;
+   aksi halde External seçin. Test aşamasında kendi e-posta adresinizi test kullanıcısı ekleyin.
+4. `https://www.googleapis.com/auth/calendar.events` ve
+   `https://www.googleapis.com/auth/calendar.calendarlist.readonly` izinlerini ekleyin.
+5. **Clients → Create client → Desktop app** ile istemci oluşturup JSON dosyasını indirin. Bu dosyayı kaynak koduna eklemeyin.
+6. SyncWork’te **Google Hesabını Bağla** düğmesine basıp JSON dosyasını seçin. Tarayıcıda giriş yapıp izin verin;
+   Outlook’ta kullandığınız takvimi seçin. Ardından **Senkronizasyon aktif** kutusunu işaretleyin.
+
+Kuruluş yöneticinizin uygulamaya izin vermesi gerekebilir. External/Testing yapılandırmasında yedi gün sonra yeniden
+bağlanmanız gerekebilir; sürekli kullanım için uygun Internal/Production yapılandırması gerekir.
+[Google masaüstü OAuth yönergeleri](https://developers.google.com/identity/protocols/oauth2/native-app).
+
+### Kapsam ve kullanım
+
+- Toplantı başlığı, konum, başlangıç ve bitiş eşitlenir. Gündem, özel notlar, projeler, ekler ve katılımcı listesi yerelde kalır.
+- İlk tarama geçmiş bir yıl ve gelecek iki yılı kapsar. Önceden bağlanan toplantılar bu aralığın dışında da takip edilir.
+- Davetler ve tekrarlayan toplantıların tekil oturumları içeri alınır; bunların değişikliklerini Outlook/Google üzerinden yapın.
+  Katılımcısız, tekil kişisel toplantılar iki taraftan düzenlenebilir. SyncWork davetiye göndermez.
+- Uygulama açık ve kilitsizken beş dakikada bir eşitler; **Şimdi Eşitle** hemen çalıştırır. Eşitleme sırasında düzenleme bekletilir.
+- **Çakışmaları İncele** ile iki tarafta değişen kayıtlar için seçim yapın. Yerel sürüm seçilirse sonraki eşitlemede gönderilir.
+- Google’daki iptaller yerelde işaretlenir; notlar ve ekler korunur. SyncWork’ten silmek Google’dan silmez ve yeniden içeri alınmasını engeller.
+- Toplantı penceresine bitiş ve **Tüm gün** alanları eklenmiştir. Tüm günlük toplantılarda bitiş tarihi etkinliğe dahil değildir.
+- Bu sürüm toplantıları eşitler; işlerin son tarihleri ve çalışma planları kapsam dışındadır.
+- **Bağlantıyı Kaldır** yerel erişim belirteçlerini siler. Google tarafındaki izni ayrıca hesabınızdan kaldırabilirsiniz.
+  Bağlantı eşleştirmeleri yinelenen kayıtları önlemek için saklanır; yeniden bağlanırken aynı hesap/takvim seçilir.
+- Erişim bilgileri şifreli veritabanında ve dolayısıyla şifreli yedeklerde saklanır. Yedekten dönüş eşitlemeyi pasife alır.
+
+OAuth istemcisi kurulmadan canlı hesap eşitlemesi yapılamaz. Kurulum yardımı uygulama içinde de bulunur.
+
 [English](README.md) · **Türkçe**
 
 Tek kullanıcılı, internetsiz çalışan Python masaüstü uygulaması. Proje bazlı işler, takvim,
@@ -34,7 +73,7 @@ kilitleyip bu ekrana döner.
 
 ### Genel Bakış
 
-Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listelenir), bugünün akışı ve önümüzdeki 7 gün, en fazla beş
+Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listelenir), bugünün akışı ve haftanın kalan günleri, en fazla beş
 **Bugün Odaklan** önerisi ve **Başkalarından Beklediklerim**: sorumlu kişiye göre açık takip işleri.
 
 ![Genel Bakış](syncwork/manual/images/tr/01-overview.png)
@@ -42,7 +81,7 @@ Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listel
 ### İşlerim
 
 Durum, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim, Satın Alma, Kalite), sorumlu, son tarih ve işin açıldığı ve
-kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, **Benim İşlerimi Göster**'i işaretleyin; bir işe sağ
+kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, sağ üstteki listeden **Benim İşlerimi Göster** veya **Takip Ettiğim İşler**'i seçin; bir işe sağ
 tıklayıp durumunu veya önceliğini değiştirin, sabitleyin, kopyalayın, yapıştırın ya da silin.
 
 ![İşlerim](syncwork/manual/images/tr/02-tasks.png)
@@ -58,7 +97,8 @@ boyutla listelenir; düğmeyle, sürükle-bırakla veya Ctrl+V ile ekran görün
 ### Ekleri uygulama içinde görmek
 
 Resim, PDF ve metin dosyaları yerleşik görüntüleyicilerde, yalnızca bellekte çözülerek açılır. **STEP** modeli CAD programı
-olmadan tüm eksenlerden (izometrik ile ön, arka, üst, alt, sol, sağ) gösterilir; **KiCad** şeması, kartı ve footprinti
+olmadan tüm eksenlerden (izometrik ile ön, arka, üst, alt, sol, sağ) ve dosyadaki kendi renkleriyle gösterilir, büyük görünüm
+yakınlaştırılıp kaydırılabilir; **KiCad** şeması, kartı ve footprinti
 uygulamanın kendi çiziminde, yakınlaştırma, kaydırma ve kart katmanlarıyla açılır, KiCad kurulu olması gerekmez. **Harici
 Programla Aç** bunları yine KiCad'de veya CAD programında açar; Word ve Excel geçici, salt okunur bir kopyadan kurulu programla
 açılır.
@@ -79,8 +119,11 @@ başında ve sonunda görünen önceki ve sonraki ayın günleri soluktur ve tı
 
 ### Projeler
 
-Her projenin işleri, toplantıları, bilgi notları ve ekleri tek yerde. **Ekler** sekmesi projenin kendi, işlerinin ve
+Her projenin işleri, toplantıları, bilgi notları ve ekleri tek yerde; proje penceresine projenin dosyalarının bulunduğu
+klasör de kaydedilir, projeye sağ tıklayıp **Proje Klasörünü Aç** ile Gezgin'de açılır. **Ekler** sekmesi projenin kendi, işlerinin ve
 toplantılarının dosyalarını açıklamalarıyla birlikte listeler; listelere daha fazla yer vermek için ayırıcıyı sürükleyin.
+**Aktif Projeleri Göster** (girişte işaretli) pasif projeleri listeden gizler; işaretini kaldırınca hepsi görünür.
+Yanındaki liste İşler sekmesini **Benim İşlerimi Göster** veya **Takip Ettiğim İşler** ile süzer.
 
 ![Projeler](syncwork/manual/images/tr/04-projects.png)
 
@@ -120,7 +163,8 @@ adları ile açıklamalarında arar; Türkçe karakter farklarını önemsemez. 
 
 Personel listesinden kendinizi seçin (adınız kendi işlerinizde sorumlu olarak görünür), dili değiştirin, parolayı değiştirin,
 bildirimleri ayarlayın, ekleri doğrulayıp ek dosyasını sıkıştırın, şifreli yedek alıp geri yükleyin. **Kullanım Kılavuzu**
-sekmesi (veya **F1**) iki dilde resimli kılavuzu açar.
+sekmesi (veya **F1**) iki dilde resimli kılavuzu açar. **LOG Kayıtları** değişiklik geçmişini açar: her ekleme, değişiklik ve
+silme zamanıyla ve neyin değiştiğiyle listelenir; tarihe, personele, projeye ve kayıt türüne göre süzülür.
 
 ![Ayarlar](syncwork/manual/images/tr/07-settings.png)
 
@@ -173,16 +217,17 @@ ekrandan **F1** ile açılır. Kılavuz seçili dilde gösterilir.
 İş, toplantı ve proje ekranlarındaki **Ekler → + Dosya / Resim Ekle** ile şu türleri
 ekleyebilirsiniz: resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX),
 Excel (XLS, XLSX, CSV), metin (TXT), CAD (STEP, STP) ve KiCad (şema `.kicad_sch`, kart
-`.kicad_pcb`, footprint `.kicad_mod`, proje `.kicad_pro`, sembol kütüphanesi `.kicad_sym`).
+`.kicad_pcb`, footprint `.kicad_mod`, proje `.kicad_pro`, sembol kütüphanesi `.kicad_sym`) ve arşiv
+(ZIP, 7Z, RAR; Word/Excel gibi geçici salt okunur bir kopyadan bilgisayardaki arşiv programıyla açılır).
 SVG uygulama içinde açılır.
 STEP modeline çift tıklayınca uygulama içinde tüm eksenlerden görünümler (solda izometrik,
-sağda ön/arka/üst/alt/sol/sağ) gösterilir; görünümler bir kez arka planda çizilip şifreli saklanır.
+sağda ön/arka/üst/alt/sol/sağ) modelin kendi renkleriyle gösterilir; görünümler bir kez arka planda çizilip şifreli saklanır.
 KiCad şeması, kartı ve footprinti uygulamanın kendi çiziminde açılır (KiCad kurulu olması
 gerekmez): fare tekerleğiyle yakınlaştırma, sürükleyerek kaydırma ve kartta katmanları
 gizleyip gösterme vardır; çizim bellekte yapılır, şifresiz kopya yazılmaz. Proje ve sembol
 kütüphanesi metin olarak açılır. Dosyaları Gezgin'den panele sürükleyip
 bırakabilir veya panel seçiliyken Ctrl+V ile yapıştırabilirsiniz (ekran görüntüsü
-PNG olarak eklenir). Her dosya en fazla 50 MB, resimler en fazla 40 megapiksel
+PNG olarak eklenir). Her dosya en fazla 100 MB, resimler en fazla 40 megapiksel
 olabilir. Uzantısı içeriğiyle uyuşmayan dosyalar (ör. `.pdf` adlı program) reddedilir.
 
 Eke çift tıklayınca (veya **Aç**) dosya açılır:

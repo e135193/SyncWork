@@ -90,6 +90,54 @@ def clock(value):
 XML_INVALID = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]')
 
 
+def project_folder(text):
+    """A project folder as stored: '' or an absolute path (C:\\… or \\\\server\\share\\…), without the quotes that
+    Explorer's “Copy as path” adds. The folder need not exist now: a network drive may be offline."""
+    path = str(text or '').strip().strip('"').strip()
+    if path and not os.path.isabs(path):
+        raise ValueError(tr('Proje klasörü tam bir yol olmalıdır (ör. C:\\Projeler\\BRA-13000).'))
+    return path
+
+
+# --- Change log (LOG) ---------------------------------------------------------------------------------------------------
+# Every change made through the Service is written to change_log in the same transaction, so a change and its entry are
+# saved together or not at all. Record types, actions, sources and the values in `changes` are stored in Turkish (like
+# statuses) and translated when shown; names of people, projects and meetings are stored as they were at the time.
+LOG_KINDS = {'tasks': 'İş', 'meetings': 'Toplantı', 'notes': 'Bilgi notu', 'projects': 'Proje', 'people': 'Personel'}
+LOG_KIND_ORDER = ['İş', 'Toplantı', 'Bilgi notu', 'Proje', 'Personel', 'Ayar', 'Yedek']
+LOG_FIELDS = {   # (field, type) compared per record type, in the order they are listed
+    'tasks': [('title', 'text'), ('status', 'choice'), ('priority', 'choice'), ('kind', 'choice'), ('area', 'choice'),
+              ('person_id', 'text'), ('due_at', 'date'), ('planned_at', 'date'), ('followup_at', 'date'), ('pinned', 'flag'),
+              ('meeting_id', 'text'), ('project_ids', 'list'), ('description', 'long'), ('resolution', 'long'), ('attachments', 'files')],
+    'meetings': [('title', 'text'), ('meeting_date', 'date'), ('meeting_time', 'text'), ('end_at', 'date'), ('all_day', 'flag'),
+                 ('location', 'text'), ('calendar_cancelled', 'flag'), ('project_ids', 'list'), ('participants', 'list'),
+                 ('agenda', 'long'), ('meeting_notes', 'long'), ('todos', 'long'), ('attachments', 'files')],
+    'notes': [('meeting_id', 'text'), ('project_ids', 'list'), ('body', 'long')],
+    'projects': [('name', 'text'), ('active', 'flag'), ('folder', 'text'), ('description', 'long'), ('attachments', 'files')],
+    'people': [('name', 'text'), ('email', 'text'), ('company', 'text'), ('role', 'text'), ('active', 'flag')],
+}
+LOGGED_SETTINGS = {   # settings whose changes are logged: (type, default, section shown as the entry's title)
+    'startup_alert': ('flag', '1', 'Bildirimler'), 'deadline_alert': ('flag', '1', 'Bildirimler'),
+    'user_person': ('text', '', 'Kullanıcı'), 'google_sync_enabled': ('flag', '0', 'Google Takvim'),
+}
+LOG_TYPES = {field: kind for fields in LOG_FIELDS.values() for field, kind in fields} | \
+            {key: kind for key, (kind, _, _) in LOGGED_SETTINGS.items()} | {'google_calendar': 'text', 'password': 'choice'}
+LOG_LIMIT = 1000        # entries the LOG window shows at most (newest first)
+LOG_SNIPPET = 160       # characters kept of a long text (notes, descriptions) in an entry
+
+
+def log_snippet(text):
+    """A long text as an entry keeps it: one line of at most LOG_SNIPPET characters."""
+    text = ' '.join(str(text or '').split())
+    return text if len(text) <= LOG_SNIPPET else text[:LOG_SNIPPET - 1] + '…'
+
+
+def log_ids(values):
+    """Ids as stored in change_log.projects/people: ',1,4,' (so LIKE '%,4,%' finds one), '' for none."""
+    values = sorted({int(v) for v in values if v is not None})
+    return ',' + ','.join(map(str, values)) + ',' if values else ''
+
+
 ATTACHMENT_NOTE_MAX = 500   # characters in an attachment's description
 
 
@@ -153,6 +201,17 @@ class Service:
             row['project_name'] = '\n'.join(p['name'] for p in linked) or None
         return [r for r in rows if (not project or project in r['project_ids']) and folded(search) in folded(' '.join(str(r.get(k) or '') for k in ['title','agenda','meeting_notes','todos']))]
 
+    def recorded_meetings(self):
+        """Ids of the meetings with something recorded in SyncWork: made here (not imported from Google Calendar),
+        or given notes, an agenda, participants, attachments, info notes or linked tasks."""
+        return {r[0] for r in self.db.execute('''SELECT m.id FROM meetings m WHERE
+            NOT EXISTS (SELECT 1 FROM google_links g WHERE g.meeting_id=m.id AND g.origin='remote')
+            OR trim(m.meeting_notes)<>'' OR trim(m.agenda)<>'' OR trim(m.todos)<>''
+            OR EXISTS (SELECT 1 FROM meeting_people p WHERE p.meeting_id=m.id)
+            OR EXISTS (SELECT 1 FROM attachments a WHERE a.meeting_id=m.id AND a.views_of IS NULL)
+            OR EXISTS (SELECT 1 FROM notes n WHERE n.meeting_id=m.id)
+            OR EXISTS (SELECT 1 FROM tasks t WHERE t.meeting_id=m.id)''')}
+
     def notes(self, project=None, meeting=None):
         """Info notes with all their projects (project_ids, project_name one per line) and their meeting's title."""
         rows = self.rows('SELECT n.*,m.title meeting_title FROM notes n LEFT JOIN meetings m ON m.id=n.meeting_id ORDER BY n.id')
@@ -175,20 +234,29 @@ class Service:
         return self.db.execute(f"INSERT INTO {table} ({','.join(keys)}) VALUES ({','.join('?' for _ in keys)})", tuple(data.values())).lastrowid
 
     def save_project(self, data, ident=None, attachments=None):
+        """`folder` is where the project's files live (an absolute path, kept when the key is left out)."""
         name = data.get('name','').strip()
         if not name:
             raise ValueError(tr('Proje adı gerekli.'))
+        values = dict(name=name, description=data.get('description',''), active=int(data.get('active',1)))
+        if 'folder' in data or not ident:
+            values['folder'] = project_folder(data.get('folder'))
         plan = self._attachment_plan('project_id', ident, attachments)
+        before = self._snapshot('projects', ident)
         with self._attachment_transaction(plan) as stage:
-            ident = self._save('projects', dict(name=name, description=data.get('description',''), active=int(data.get('active',1))), ident)
+            ident = self._save('projects', values, ident)
             self._write_attachments('project_id', ident, plan, stage)
+            self._log_change('projects', ident, before)
             return ident
 
     def save_person(self, data, ident=None):
         if not data.get('name','').strip():
             raise ValueError(tr('Ad soyad gerekli.'))
+        before = self._snapshot('people', ident)
         with self.vault.transaction():
-            return self._save('people', {k: data.get(k, 1 if k=='active' else '') for k in ['name','email','company','role','active']}, ident)
+            ident = self._save('people', {k: data.get(k, 1 if k=='active' else '') for k in ['name','email','company','role','active']}, ident)
+            self._log_change('people', ident, before)
+            return ident
 
     # --- Ek dosyaları -------------------------------------------------------------
     def attachments(self, task=None, meeting=None, project=None):
@@ -300,6 +368,11 @@ class Service:
                 self.db.execute('UPDATE attachments SET views_of=? WHERE id=?', (ident, new))
         return new
 
+    def cad_attachments(self):
+        """Every STEP attachment, with or without view pictures: [{'id', 'name'}]."""
+        rows = self.rows('SELECT id,name FROM attachments WHERE views_of IS NULL ORDER BY id')
+        return [r for r in rows if FILE_TYPES.get(extension(r['name'])) == 'CAD']
+
     def missing_cad_views(self):
         """STEP attachments whose view pictures have not been made yet: [{'id', 'name'}]."""
         rows = self.rows('SELECT a.id,a.name FROM attachments a WHERE a.views_of IS NULL AND NOT EXISTS (SELECT 1 FROM attachments v WHERE v.views_of=a.id) ORDER BY a.id')
@@ -311,17 +384,27 @@ class Service:
         if not row:
             raise ValueError(tr('Ek bulunamadı.'))
         new = renamed(row[0], name)
+        owner, before = self._attachment_owner(ident)
         with self.vault.transaction():
             self.db.execute('UPDATE attachments SET name=? WHERE id=?', (new, ident))
+            if owner: self._log_change(*owner, before)
         return new
+
+    def _attachment_owner(self, ident):
+        """((table, id), snapshot) of the record an attachment belongs to, for logging a change to it."""
+        row = self.db.execute('SELECT task_id,meeting_id,project_id FROM attachments WHERE id=?', (ident,)).fetchone()
+        owner = next(((table, value) for table, value in zip(('tasks', 'meetings', 'projects'), row or ()) if value is not None), None)
+        return owner, (self._snapshot(*owner) if owner else None)
 
     def describe_attachment(self, ident, text):
         """Change a saved attachment's description right away (lists outside an edit dialog)."""
         note = attachment_note(text)
         if not self.db.execute('SELECT 1 FROM attachments WHERE id=? AND views_of IS NULL', (ident,)).fetchone():
             raise ValueError(tr('Ek bulunamadı.'))
+        owner, before = self._attachment_owner(ident)
         with self.vault.transaction():
             self.db.execute('UPDATE attachments SET description=? WHERE id=?', (note, ident))
+            if owner: self._log_change(*owner, before)
         return note
 
     def _positions(self):
@@ -543,6 +626,8 @@ class Service:
             if bundle is not None:
                 bundle.close()
         self.collect_garbage()
+        with self.vault.transaction():   # the log now is the backup's; this entry says where it came from
+            self._log('Geri yüklendi', 'Yedek', None, source.name)
         return dict(attachments=len(refs), missing=missing)
 
     def save_task(self, data, ident=None, attachments=None):
@@ -572,11 +657,13 @@ class Service:
         else:
             task['person_id'] = None
         values = dict(title=task['title'].strip(), project_id=task.get('project_id'), kind=task.get('kind',KINDS[0]), person_id=task.get('person_id'), status=task.get('status',STATUSES[0]), priority=task.get('priority','Normal'), due_at=normalize_date(task.get('due_at'),True), planned_at=normalize_date(task.get('planned_at')), followup_at=normalize_date(task.get('followup_at')), description=task.get('description',''), resolution=(task.get('resolution') or '').strip(), area=task.get('area') or '', meeting_id=task.get('meeting_id'), note_id=task.get('note_id'), pinned=int(bool(task.get('pinned'))), created_at=task.get('created_at',stamp()), updated_at=stamp(), completed_at=(task.get('completed_at') or stamp()) if task.get('status')=='Tamamlandı' else None)
+        before = self._snapshot('tasks', ident)
         with self._attachment_transaction(plan) as stage:
             ident = self._save('tasks',values,ident)
             self.db.execute('DELETE FROM task_projects WHERE task_id=?',(ident,))
             self.db.executemany('INSERT INTO task_projects(task_id,project_id) VALUES (?,?)',[(ident,pid) for pid in project_ids])
             self._write_attachments('task_id', ident, plan, stage)
+            self._log_change('tasks', ident, before)
             return ident
 
     def copy_task(self, ident):
@@ -596,9 +683,10 @@ class Service:
         data.update(title=tr('{title} (kopya)', title=task['title']), status=STATUSES[0], pinned=False, resolution='')
         return self.save_task(data, attachments=files)
 
-    def tasks(self, search='', project=None, person=None, mode='Tümü', area=None, mine=False):
+    def tasks(self, search='', project=None, person=None, mode='Tümü', area=None, mine=False, others=False):
         """mode: 'Tümü', 'Açık', 'Bugün Son Gün', 'Geciken', 'Tamamlanan' or a task kind; area: one of AREAS, or None for all;
-        mine: only the user's tasks (no responsible person, or the person picked as the user in Settings)."""
+        mine: only the user's tasks (no responsible person, or the person picked as the user in Settings);
+        others: only the tasks the user follows up on, i.e. someone else is responsible (exactly the ones `mine` leaves out)."""
         moment = stamp()
         rows = self.rows('''SELECT t.*, p.name project_name, pe.name person_name, m.title meeting_title FROM tasks t LEFT JOIN projects p ON p.id=t.project_id LEFT JOIN people pe ON pe.id=t.person_id LEFT JOIN meetings m ON m.id=t.meeting_id ORDER BY t.id DESC''')
         links={}
@@ -608,7 +696,7 @@ class Service:
             linked=links.get(row['id'],[])
             row['project_ids']=[p['project_id'] for p in linked]
             row['project_name']='\n'.join(p['name'] for p in linked) or None
-        me = self.user_person() if mine or person else None
+        me = self.user_person() if mine or others or person else None
         # the user's own tasks have no responsible person; they belong to the person picked as the user in Settings
         people = {person, None} if person and person == me else {person}
         def in_mode(r):
@@ -616,7 +704,7 @@ class Service:
             return {'Tümü':True,'Açık':not done,'Tamamlanan':done,
                     'Bugün Son Gün':not done and (r['due_at'] or '')[:10]==moment[:10],
                     'Geciken':not done and bool(r['due_at']) and r['due_at']<=moment}.get(mode,r['kind']==mode)
-        return [r for r in rows if (not project or project in r['project_ids']) and (not person or r['person_id'] in people) and in_mode(r) and (not area or r['area']==area) and (not mine or r['person_id'] in (None,me)) and folded(search) in folded(' '.join(str(r.get(k) or '') for k in ['title','description','project_name','person_name']))]
+        return [r for r in rows if (not project or project in r['project_ids']) and (not person or r['person_id'] in people) and in_mode(r) and (not area or r['area']==area) and (not mine or r['person_id'] in (None,me)) and (not others or r['person_id'] not in (None,me)) and folded(search) in folded(' '.join(str(r.get(k) or '') for k in ['title','description','project_name','person_name']))]
 
     def overdue(self, at=None):
         moment = (at or now()).isoformat(timespec='minutes')
@@ -677,10 +765,23 @@ class Service:
             raise ValueError(tr('Toplantı tarihi geçersiz.')) from exc
         time_text = clock(data.get('meeting_time'))
         old = self.get('meetings',ident) if ident else None
+        all_day = int(bool(data.get('all_day', (old or {}).get('all_day', False))))
+        start = datetime.fromisoformat(day + 'T' + (time_text or '09:00'))
+        end_at = data.get('end_at', (old or {}).get('end_at', '')) or ''
+        if not end_at:
+            end_at = (start + timedelta(days=1)).date().isoformat() if all_day else (start + timedelta(hours=1)).isoformat(timespec='minutes')
+        try:
+            end_at = datetime.fromisoformat(end_at).date().isoformat() if all_day else normalize_date(end_at)
+            if end_at <= (day if all_day else start.isoformat(timespec='minutes')):
+                raise ValueError()
+        except (ValueError, TypeError):
+            raise ValueError(tr('Toplantının bitişi başlangıcından sonra olmalıdır.')) from None
         project_ids = self._project_ids(data, old)
         values = {k:data.get(k,'') for k in ['title','location','agenda','meeting_notes','todos']}
         values.update(title=values['title'].strip(),meeting_date=day,meeting_time=time_text,project_id=project_ids[0] if project_ids else None,created_at=old['created_at'] if old else stamp(),updated_at=stamp())
+        values.update(end_at=end_at, all_day=all_day)
         plan = self._attachment_plan('meeting_id', ident, attachments)
+        before = self._snapshot('meetings', ident)
         with self._attachment_transaction(plan) as stage:
             ident = self._save('meetings',values,ident)
             self.db.execute('DELETE FROM meeting_projects WHERE meeting_id=?',(ident,))
@@ -691,11 +792,14 @@ class Service:
             if not self.get('meetings',ident):
                 raise RuntimeError(tr('Toplantı kaydı doğrulanamadı.'))
             self._write_attachments('meeting_id', ident, plan, stage)
+            self._log_change('meetings', ident, before)
             return ident
 
     def _delete(self, table, ident):
+        before = self._snapshot(table, ident)
         if self.db.execute(f'DELETE FROM {table} WHERE id=?', (ident,)).rowcount != 1:
             raise ValueError(tr('Kayıt bulunamadı.'))
+        self._log_change(table, ident, before, deleted=True)
 
     def delete_task(self, ident):
         """Delete a task with its project links and attachments (their keys go with the rows)."""
@@ -721,10 +825,12 @@ class Service:
         if not body.strip():
             raise ValueError(tr('Not boş olamaz.'))
         project_ids = self._project_ids({'project_ids':project_ids} if project_ids is not None else {'project_id':project}, None)
+        before = self._snapshot('notes', ident)
         with self.vault.transaction():
             ident = self._save('notes',dict(body=body.strip(), project_id=project_ids[0] if project_ids else None, meeting_id=meeting),ident)
             self.db.execute('DELETE FROM note_projects WHERE note_id=?',(ident,))
             self.db.executemany('INSERT INTO note_projects(note_id,project_id) VALUES (?,?)',[(ident,pid) for pid in project_ids])
+            self._log_change('notes', ident, before)
             return ident
 
     def convert_note(self, note_id, kind, person=None, due=None):
@@ -736,6 +842,136 @@ class Service:
             return existing[0]
         title = next((line.strip() for line in note['body'].splitlines() if line.strip()), '')[:150]   # the note's first line
         return self.save_task(dict(title=title,description=note['body'],project_ids=note['project_ids'],meeting_id=note['meeting_id'],note_id=note_id,kind=kind,person_id=person,due_at=due))
+
+    # --- Change log (LOG) -----------------------------------------------------------------------------------------------
+    def _label(self, table, ident):
+        """A person's or project's name, or a meeting's title, as an entry stores it ('' for none)."""
+        if not ident:
+            return ''
+        row = self.db.execute(f"SELECT {'title' if table == 'meetings' else 'name'} FROM {table} WHERE id=?", (ident,)).fetchone()
+        return row[0] if row else ''
+
+    def _snapshot(self, table, ident):
+        """What the change log compares of a record (LOG_FIELDS) plus its title and the ids of its projects and people
+        (`_title`, `_projects`, `_people`, used by the filters); None when there is no such record."""
+        row = self.get(table, ident) if ident else None
+        if row is None:
+            return None
+        owner = {'tasks': 'task_id', 'meetings': 'meeting_id', 'projects': 'project_id'}.get(table)
+        people = set()
+        snap = {}
+        for field, kind in LOG_FIELDS[table]:
+            if field == 'project_ids':
+                snap[field] = sorted(self._label('projects', pid) for pid in row['project_ids'])
+            elif field == 'participants':
+                linked = [r[0] for r in self.db.execute('SELECT person_id FROM meeting_people WHERE meeting_id=?', (ident,))]
+                people.update(linked)
+                snap[field] = sorted(self._label('people', pid) for pid in linked)
+            elif field == 'attachments':
+                snap[field] = {str(r[0]): r[1] + (' — ' + r[2] if r[2] else '') for r in self.db.execute(
+                    f'SELECT id,name,description FROM attachments WHERE {owner}=? AND views_of IS NULL ORDER BY id', (ident,))}
+            elif field == 'person_id':
+                snap[field] = self._label('people', row['person_id'])
+                if row['person_id']:
+                    people.add(row['person_id'])
+            elif field == 'meeting_id':
+                snap[field] = self._label('meetings', row['meeting_id'])
+            else:
+                snap[field] = row.get(field) if row.get(field) is not None else ''
+        title = {'tasks': 'title', 'meetings': 'title', 'notes': 'body', 'projects': 'name', 'people': 'name'}[table]
+        snap['_title'] = log_snippet(next((line for line in str(row[title]).splitlines() if line.strip()), ''))[:120]
+        snap['_projects'] = set(row.get('project_ids', [])) | ({ident} if table == 'projects' else set())
+        snap['_people'] = people | ({ident} if table == 'people' else set())
+        return snap
+
+    @staticmethod
+    def _changes(table, before, after):
+        """The differences between two snapshots: [{'f': field, 'o': old, 'n': new}] for values (only 'n' for a new
+        record), {'f', 'add', 'del'} for projects and participants, and {'f', 'add', 'del', 'chg': [[old, new]]} for
+        attachments. Long texts keep a short snippet."""
+        changes = []
+        for field, kind in LOG_FIELDS[table]:
+            old, new = (before or {}).get(field), after.get(field)
+            if kind == 'list':
+                old = old or []
+                entry = {key: items for key, items in (('add', [x for x in new if x not in old]), ('del', [x for x in old if x not in new])) if items}
+            elif kind == 'files':
+                old = old or {}
+                entry = {key: items for key, items in (('add', [new[i] for i in new if i not in old]), ('del', [old[i] for i in old if i not in new]),
+                                                       ('chg', [[old[i], new[i]] for i in new if i in old and old[i] != new[i]])) if items}
+            elif before is None:   # a new record: the values it starts with, defaults left out
+                default = 1 if field == 'active' else 0 if kind == 'flag' else ''
+                entry = {'n': log_snippet(new) if kind == 'long' else new} if new not in (default, None, '') else {}
+            elif old != new:
+                entry = {'o': log_snippet(old), 'n': log_snippet(new)} if kind == 'long' else {'o': old, 'n': new}
+            else:
+                entry = {}
+            if entry:
+                changes.append({'f': field, **entry})
+        return changes
+
+    def _log(self, action, kind, ident, title, changes=(), projects=(), people=(), source=''):
+        """Add one change log entry (inside the caller's transaction)."""
+        self.db.execute('INSERT INTO change_log(at,action,kind,record_id,title,changes,projects,people,source) VALUES (?,?,?,?,?,?,?,?,?)',
+                        (now().isoformat(timespec='seconds'), action, kind, ident, title, json.dumps(list(changes), ensure_ascii=False),
+                         log_ids(projects), log_ids(people), source))
+
+    def _log_change(self, table, ident, before, source='', deleted=False):
+        """Log what happened to a record since `before` (its _snapshot; None for a new record). An update that changed
+        nothing the log compares writes no entry."""
+        if deleted:
+            action, current, changes = 'Silindi', before, []
+        else:
+            current = self._snapshot(table, ident)
+            changes = self._changes(table, before, current)
+            if before is not None and not changes:
+                return
+            action = 'Güncellendi' if before is not None else 'Eklendi'
+        projects = current['_projects'] | (before or {}).get('_projects', set())
+        people = current['_people'] | (before or {}).get('_people', set())
+        self._log(action, LOG_KINDS[table], ident, current['_title'], changes, projects, people, source)
+
+    def change_log(self, start=None, end=None, person=None, project=None, kind=None, search='', limit=LOG_LIMIT):
+        """Change log entries, newest first: (rows, more). `start`/`end` are days ('YYYY-MM-DD', both included); `person`
+        and `project` are ids. Each row has `changes` decoded and the current names of its projects and people
+        (`project_names`, `person_names`). `more` tells that older matching entries were left out after `limit`."""
+        where, args = [], []
+        if start:
+            where.append('at>=?'); args.append(start)
+        if end:
+            where.append('at<?'); args.append((datetime.fromisoformat(end) + timedelta(days=1)).date().isoformat())
+        if person:
+            where.append('people LIKE ?'); args.append(f'%,{int(person)},%')
+        if project:
+            where.append('projects LIKE ?'); args.append(f'%,{int(project)},%')
+        if kind:
+            where.append('kind=?'); args.append(kind)
+        projects = dict(self.db.execute('SELECT id,name FROM projects').fetchall())
+        people = dict(self.db.execute('SELECT id,name FROM people').fetchall())
+        ids = lambda text: [int(v) for v in text.strip(',').split(',') if v]
+        found = []
+        for row in self.db.execute('SELECT * FROM change_log' + (' WHERE ' + ' AND '.join(where) if where else '') + ' ORDER BY at DESC,id DESC', args):
+            row = dict(row)
+            row['changes'] = json.loads(row['changes'] or '[]')
+            if search and folded(search) not in folded(row['title'] + ' ' + json.dumps(row['changes'], ensure_ascii=False)):
+                continue
+            row['project_names'] = [projects[i] for i in ids(row['projects']) if i in projects]
+            row['person_names'] = [people[i] for i in ids(row['people']) if i in people]
+            found.append(row)
+            if len(found) > limit:
+                break
+        return found[:limit], len(found) > limit
+
+    def change_log_start(self):
+        """The day of the oldest change log entry ('YYYY-MM-DD'), or None while the log is empty."""
+        row = self.db.execute('SELECT MIN(at) FROM change_log').fetchone()
+        return row[0][:10] if row and row[0] else None
+
+    def change_password(self, old, new):
+        """Change the vault password and note it in the change log."""
+        self.vault.change_password(old, new)
+        with self.vault.transaction():
+            self._log('Güncellendi', 'Ayar', None, 'Güvenlik', [{'f': 'password', 'n': 'Değiştirildi'}])
 
     def user_person(self):
         """The person the user picked as themselves in Settings (from the People list), or None."""
@@ -763,7 +999,17 @@ class Service:
 
     def set_setting(self,key,value):
         with self.vault.transaction():
+            if key in LOGGED_SETTINGS:
+                self._log_setting(key,self.setting(key,LOGGED_SETTINGS[key][1]),str(value))
             self.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)',(key,str(value)))
+
+    def _log_setting(self,key,old,new):
+        """Log a change of one of LOGGED_SETTINGS (old and new as stored); nothing when it did not change."""
+        if old==new: return
+        kind,_,section=LOGGED_SETTINGS[key]
+        shown=lambda value:int(value=='1') if kind=='flag' else self._label('people',int(value)) if key=='user_person' and value.isdigit() else value
+        people=[int(v) for v in (old,new) if key=='user_person' and v.isdigit()]
+        self._log('Güncellendi','Ayar',None,section,[{'f':key,'o':shown(old),'n':shown(new)}],people=people)
 
     def import_legacy(self,path):
         path=Path(path).resolve()
@@ -799,6 +1045,7 @@ class Service:
                             except ValueError: pass   # kept as it was; the meeting window asks for a valid time on save
                             values.update(created_at=r.get('created_at') or stamp(),updated_at=r.get('updated_at') or stamp())
                         new_id=self._save(entity,values)
+                        self._log_change(entity,new_id,None,source='İçe aktarma')
                         mappings[entity][r['id']]=new_id
                         self.db.execute('INSERT INTO imports VALUES (?,?,?,?)',(source,entity,r['id'],new_id))
                         counts[entity]+=1
@@ -835,7 +1082,8 @@ class Service:
                         or next((p for p in people if folded(p['name'])==folded(values['name'])),None)
                     if match:
                         values={k:v for k,v in values.items() if v}   # an empty cell does not erase a known value
-                    self._save('people',values,match['id'] if match else None)
+                    before=self._snapshot('people',match['id']) if match else None
+                    self._log_change('people',self._save('people',values,match['id'] if match else None),before,source='İçe aktarma')
                     counts['updated' if match else 'inserted']+=1
             return counts
         finally:
@@ -914,6 +1162,6 @@ class Service:
             for field,label in [('due_at','Son tarih'),('planned_at','Çalışma'),('followup_at','Takip')]:
                 if (task[field] or '').startswith(day):
                     items.append((task[field][11:],label,task['title'],'task',task['id']))
-        for meeting in self.rows('SELECT * FROM meetings WHERE meeting_date=?',(day,)):
+        for meeting in self.rows('SELECT * FROM meetings WHERE meeting_date=? AND calendar_cancelled=0',(day,)):
             items.append((meeting['meeting_time'],'Toplantı',meeting['title'],'meeting',meeting['id']))
         return sorted(items)

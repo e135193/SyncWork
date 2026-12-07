@@ -82,13 +82,16 @@ class ContextMenuTests(unittest.TestCase):
     def test_projects_page_lists(self):
         self.window.show_page(3)
         grids=self.grids()
-        self.assertEqual(self.entries(grids['Proje']),['Projeyi Düzenle','+ Projeye İş','+ Bilgi Notu','Pasife Al'])
+        self.assertEqual(self.entries(grids['Proje']),['Projeyi Düzenle','Proje Klasörünü Aç','+ Projeye İş','+ Bilgi Notu','Pasife Al'])
         self.assertEqual(self.entries(grids['Proje'],None),['+ Proje'])
         self.assertEqual(self.entries(grids['Toplantı']),['Aç / Düzenle','Word Çıktısı','Sil…'])
         self.assertEqual(self.entries(grids['Bilgi notu']),['Aç / Düzenle','Bana İş Oluştur','Takip İşi Oluştur','Sil…'])
         self.choose(grids['Proje'],'Pasife Al')
         self.assertFalse(self.s.get('projects',self.project)['active'])
-        self.assertEqual(self.entries(self.grids()['Proje']),['Projeyi Düzenle','+ Projeye İş','+ Bilgi Notu','Aktif Yap'])
+        self.assertEqual(self.grids()['Proje'].rowCount(),0)   # hidden while Show Active Projects is ticked
+        from PySide6.QtWidgets import QCheckBox
+        self.window.body.findChild(QCheckBox,'show_active').setChecked(False)
+        self.assertEqual(self.entries(self.grids()['Proje']),['Projeyi Düzenle','Proje Klasörünü Aç','+ Projeye İş','+ Bilgi Notu','Aktif Yap'])
         with patch('syncwork.ui.QMessageBox.question',return_value=QMessageBox.StandardButton.Yes):
             self.choose(self.grids()['Bilgi notu'],'Sil…')
         self.assertIsNone(self.s.get('notes',self.note))
@@ -130,24 +133,71 @@ class ContextMenuTests(unittest.TestCase):
         self.window.global_search_popup()
         self.assertEqual(seen['search'],['Aç'])
 
-    def test_show_my_tasks_check_box(self):
-        from PySide6.QtWidgets import QCheckBox
+    def test_task_scope_combo(self):
+        from PySide6.QtWidgets import QComboBox
         me=self.s.save_person({'name':'Deniz Kaya'})
         self.s.save_task({'title':'Deniz işi','kind':KINDS[1],'person_id':me})
         self.window.show_page(1)
         titles=lambda:sorted(self.window.body.findChild(QTableWidget).item(r,3).text() for r in range(self.window.body.findChild(QTableWidget).rowCount()))
+        scope=lambda:self.window.body.findChild(QComboBox,'task_scope')
+        pick=lambda value:scope().setCurrentIndex(scope().findData(value))
+        self.assertEqual([scope().itemText(i) for i in range(scope().count())],['Tüm İşler','Benim İşlerimi Göster','Takip Ettiğim İşler'])
+        self.assertIsNone(scope().currentData())   # all tasks by default
         self.assertEqual(titles(),['Ali işi','Bugünkü iş','Deniz işi'])
-        box=self.window.body.findChild(QCheckBox,'show_mine')
-        self.assertEqual(box.text(),'Benim İşlerimi Göster')
-        box.setChecked(True)
+        pick('mine')
         self.assertEqual(titles(),['Bugünkü iş'])   # no user picked yet: only tasks without a responsible person
+        pick('others')
+        self.assertEqual(titles(),['Ali işi','Deniz işi'])
         self.s.set_user_person(me)
         self.window.show_page(1)   # kept after a refresh
-        self.assertTrue(self.window.body.findChild(QCheckBox,'show_mine').isChecked())
+        self.assertEqual((scope().currentData(),titles()),('others',['Ali işi']))
+        pick('mine')
         self.assertEqual(titles(),['Bugünkü iş','Deniz işi'])
         self.assertEqual([t['title'] for t in self.s.tasks(mine=True)],['Deniz işi','Bugünkü iş'])
-        self.window.body.findChild(QCheckBox,'show_mine').setChecked(False)
+        self.assertEqual([t['title'] for t in self.s.tasks(others=True)],['Ali işi'])
+        pick(None)
         self.assertEqual(titles(),['Ali işi','Bugünkü iş','Deniz işi'])
+
+    def test_show_active_projects_check_box(self):
+        from PySide6.QtWidgets import QCheckBox
+        old=self.s.save_project({'name':'Beta','active':False})
+        self.window.show_page(3)
+        names=lambda:[self.window.body.findChild(QTableWidget).item(r,0).text() for r in range(self.window.body.findChild(QTableWidget).rowCount())]
+        box=lambda:self.window.body.findChild(QCheckBox,'show_active')
+        self.assertEqual((box().text(),box().isChecked()),('Aktif Projeleri Göster',True))   # ticked by default
+        self.assertEqual(names(),['Alfa'])
+        box().setChecked(False)
+        self.assertEqual(names(),['Alfa','Beta'])   # unticked: all projects
+        self.window.show_page(1); self.window.show_page(3)   # kept when another page was shown meanwhile
+        self.assertEqual((box().isChecked(),names()),(False,['Alfa','Beta']))
+        box().setChecked(True)
+        self.s.save_project({'name':'Beta','active':True},old); self.s.save_project({'name':'Alfa','active':False},self.project)
+        self.window.show_page(3)
+        self.assertEqual((box().isChecked(),names()),(True,['Beta']))
+        self.assertTrue(MainWindow(self.s,notifications=False).show_active_projects)   # ticked again after a sign-in
+
+    def test_projects_page_task_scope(self):
+        from PySide6.QtWidgets import QComboBox
+        me=self.s.save_person({'name':'Deniz Kaya'})
+        self.s.save_task({'title':'Deniz işi','kind':KINDS[1],'person_id':me,'project_ids':[self.project]})
+        self.s.save_task({'title':'Ali proje işi','kind':KINDS[1],'person_id':self.person,'project_ids':[self.project]})
+        self.s.set_user_person(me)
+        self.window.show_page(3)
+        grid=lambda:self.grids()['Durum']
+        titles=lambda:sorted(grid().item(r,3).text() for r in range(grid().rowCount()))
+        scope=lambda:self.window.body.findChild(QComboBox,'task_scope')
+        pick=lambda value:scope().setCurrentIndex(scope().findData(value))
+        self.assertEqual([scope().itemText(i) for i in range(scope().count())],['Tüm İşler','Benim İşlerimi Göster','Takip Ettiğim İşler'])
+        self.assertIsNone(scope().currentData())   # all tasks by default
+        self.assertEqual(titles(),['Ali proje işi','Bugünkü iş','Deniz işi'])
+        pick('mine')
+        self.assertEqual(titles(),['Bugünkü iş','Deniz işi'])   # no responsible person, or the user's person
+        pick('others')
+        self.assertEqual(titles(),['Ali proje işi'])
+        self.window.show_page(3)   # kept after a refresh
+        self.assertEqual((scope().currentData(),titles()),('others',['Ali proje işi']))
+        pick(None)
+        self.assertEqual(titles(),['Ali proje işi','Bugünkü iş','Deniz işi'])
 
     def test_show_tasks_of_the_user_includes_their_own_tasks(self):
         me=self.s.save_person({'name':'Engin Kavak'})
