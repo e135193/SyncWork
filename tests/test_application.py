@@ -922,14 +922,18 @@ class UITests(unittest.TestCase):
         for n,title in enumerate(['Google boş','Google notlu','Google bu hafta']):   # imported from Google Calendar
             self.s.db.execute("INSERT INTO google_links(account,calendar_id,event_id,meeting_id,origin) VALUES ('a','c',?,?,'remote')",(f'e{n}',ids[title]))
         self.assertEqual(self.s.recorded_meetings(),{ids['Yerel geçmiş'],ids['Google notlu'],ids['Bugünkü'],ids['Yerel bu hafta'],ids['Yerel gelecek']})
-        with patch('syncwork.ui.now',return_value=datetime(2026,12,31,9,0)):   # a Thursday; the week runs from 28 December to 3 January
+        with patch('syncwork.ui.now',return_value=datetime(2026,12,31,7,0)):   # a Thursday morning; the week runs from 28 December to 3 January
             self.window.show_page(4)
             grid=self.window.findChild(QTableWidget)
             self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount())},{'Yerel geçmiş','Google notlu','Google bu hafta','Bugünkü','Yerel bu hafta'})
             bold={grid.item(r,0).text() for r in range(grid.rowCount()) if all(grid.item(r,c).font().bold() for c in range(grid.columnCount()))}
-            self.assertEqual(bold,{'Yerel bu hafta'})   # only meetings whose day has not come yet; today's is not
+            self.assertEqual(bold,{'Bugünkü'})   # only today's meeting, also before it starts (09:00 as no time was given)
             grid.horizontalHeader().setSortIndicator(0,Qt.SortOrder.AscendingOrder)   # bold survives sorting
-            self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount()) if grid.item(r,0).font().bold()},{'Yerel bu hafta'})
+            self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount()) if grid.item(r,0).font().bold()},{'Bugünkü'})
+        with patch('syncwork.ui.now',return_value=datetime(2027,1,1,0,0)):   # the next day: the open page notices by itself
+            grid.findChild(QTimer,'meeting_day').timeout.emit()
+            self.assertFalse(any(grid.item(r,c).font().bold() for r in range(grid.rowCount()) for c in range(grid.columnCount())))
+        with patch('syncwork.ui.now',return_value=datetime(2026,12,31,9,0)):
             search=next(w for w in self.window.findChildren(QLineEdit) if w.placeholderText()=='Toplantı başlığı, gündem veya not ara')
             search.setText('yerel')
             self.assertEqual({grid.item(r,0).text() for r in range(grid.rowCount())},{'Yerel geçmiş','Yerel bu hafta'})
@@ -1346,14 +1350,14 @@ class UITests(unittest.TestCase):
             self.s.save_task({'title':title,'due_at':due})
         self.window.show(); self.window.show_page(1); self.app.processEvents()
         grid=self.window.body.findChild(QTableWidget)
-        titles=lambda grid:[grid.item(r,3).text() for r in range(3)]   # status, priority, project, then the task
+        titles=lambda grid:[grid.item(r,4).text() for r in range(3)]   # status, progress, priority, project, then the task
         default=titles(grid)
         self.assertEqual(default,['C işi','A işi','B işi'])
-        click_header(self.app,grid,6)   # due date
+        click_header(self.app,grid,7)   # due date
         self.assertEqual(titles(grid),['A işi','B işi','C işi'])
         self.window.show_page(1); self.app.processEvents()
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual(grid.horizontalHeader().sortIndicatorSection(),6)
+        self.assertEqual(grid.horizontalHeader().sortIndicatorSection(),7)
         self.assertEqual(titles(grid),['A işi','B işi','C işi'])
         grid.horizontalHeader().setSortIndicator(-1,grid.horizontalHeader().sortIndicatorOrder())
         for _ in range(3): self.app.processEvents()
@@ -1458,8 +1462,8 @@ class UITests(unittest.TestCase):
         self.assertEqual(self.window.nav[-1].text(),'Settings')
         self.assertEqual(load_language(Path(self.temp.name)),'en')
         self.window.show_page(1)
-        self.assertEqual([self.window.body.findChild(QTableWidget).horizontalHeaderItem(c).text() for c in range(9)],
-                         ['Status','Priority','Project','Task','Discipline','Responsible','Due Date','Opened','Closed'])
+        self.assertEqual([self.window.body.findChild(QTableWidget).horizontalHeaderItem(c).text() for c in range(10)],
+                         ['Status','% Progress','Priority','Project','Task','Discipline','Responsible','Due Date','Opened','Closed'])
         self.window.show_page(6)
         choice=self.window.body.findChild(QComboBox,'language_choice')
         choice.setCurrentIndex(choice.findData('tr')); self.app.processEvents()

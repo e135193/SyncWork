@@ -7,8 +7,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from textwrap import fill
 
-from PySide6.QtCore import (QBuffer, QByteArray, QCollator, QDate, QDateTime, QEvent, QIODevice, QLibraryInfo, QLocale, QPointF, QRect, QRectF, Qt,
-                            QObject, QTimer, QSize, QTranslator, QUrl)
+from PySide6.QtCore import (QBuffer, QByteArray, QCollator, QDate, QDateTime, QEvent, QIODevice, QItemSelectionModel, QLibraryInfo, QLocale, QPointF,
+                            QRect, QRectF, Qt, QObject, QTimer, QSize, QTranslator, QUrl)
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QImage, QImageReader, QKeySequence,
                            QPainter, QPainterPath, QPalette, QPen, QPixmap, QShortcut, QStandardItem, QStandardItemModel, QTextCharFormat)
 from PySide6.QtSvg import QSvgRenderer
@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
     QDateEdit, QDateTimeEdit, QDialog, QDialogButtonBox, QFileDialog,
     QFormLayout, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
     QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QMenu,
-    QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSplitter, QTabWidget, QTableView, QTableWidget, QToolButton,
+    QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget, QTableView, QTableWidget, QToolButton,
     QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget, QInputDialog,
 )
 
@@ -26,8 +26,8 @@ from .attachments import (MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_MB, MAX_STAGED_BY
 from .cad_views import CAPTIONS as CAD_CAPTIONS, make_views, needs_drawing, outdated, read_bundle
 from .i18n import LANGUAGES, language, save_language, set_language, tr
 from .kicad_view import VIAS, build as kicad_build, kicad_program
-from .service import (ATTACHMENT_NOTE_MAX, AREAS, KINDS, LOG_KIND_ORDER, LOG_TYPES, PRIORITIES, STATUSES, Service, clock, folded, now,
-                      shown_date, stamp)
+from .service import (ATTACHMENT_NOTE_MAX, AREAS, KINDS, LOG_KIND_ORDER, LOG_TYPES, PRIORITIES, STATUSES, Service, clock, folded,
+                      held_on, now, shown_date, stamp)
 from .storage import Vault
 
 MANUAL_DIR = Path(__file__).resolve().parent / 'manual'
@@ -49,6 +49,12 @@ QPushButton#primary { background: #008b80; color: white; border: none; font-weig
 QPushButton#nav { text-align: left; padding: 13px 15px; background: transparent; color: #dce7f4; border: none; font-size: 15px; }
 QPushButton#nav:checked { background: #008b80; color: white; }
 QPushButton#nav:hover { background: #234059; }
+QFrame#sync_status { border-top: 1px solid #234059; }
+QFrame#sync_status:hover { background: #234059; }
+QLabel#sync_title { color: #dce7f4; font-weight: 600; }
+QLabel#sync_detail { color: #9fb2c8; font-size: 12px; }
+QProgressBar#sync_bar { background: #234059; border: none; }
+QProgressBar#sync_bar::chunk { background: #2bc0b1; }
 QLineEdit, QComboBox, QDateEdit, QDateTimeEdit, QTextEdit { background: white; border: 1px solid #cdd9e5; border-radius: 5px; padding: 7px; selection-background-color: #008b80; }
 QLineEdit:disabled, QComboBox:disabled, QDateEdit:disabled, QDateTimeEdit:disabled, QTextEdit:disabled { background: #edf1f5; color: #8a97a6; }
 QTableWidget, QListWidget { background: white; border: 1px solid #dce4ee; border-radius: 6px; gridline-color: #edf1f5; alternate-background-color: #f8fafc; }
@@ -201,6 +207,16 @@ class ContentTable(QTableWidget):
         self.setWordWrap(True)
         self.setTextElideMode(Qt.TextElideMode.ElideNone)
 
+    def keyPressEvent(self,event):
+        rows=selected_rows(self)
+        if event.matches(QKeySequence.StandardKey.Copy) and len(rows)>1:
+            # several rows: one line each, cells separated by tabs, ready to paste into Excel (one row: Qt copies the cell)
+            cell=lambda row,column:' / '.join((self.item(row,column).text() if self.item(row,column) else '').splitlines())
+            columns=[c for c in range(self.columnCount()) if not self.isColumnHidden(c)]
+            QApplication.clipboard().setText('\n'.join('\t'.join(cell(row,c) for c in columns) for row in rows))
+            event.accept(); return
+        super().keyPressEvent(event)
+
     def remember_sort(self,sort_id):
         """Share the chosen sort with every later table that has the same columns (pages are rebuilt on refresh)."""
         self.sort_id=sort_id
@@ -289,7 +305,7 @@ def table(headers):
     item.remember_sort(tuple(headers))
     item.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
     item.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-    item.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+    item.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)   # Ctrl+click adds or removes a row, Shift+click a range
     item.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
     item.setAlternatingRowColors(True)
     item.verticalHeader().hide()
@@ -325,11 +341,45 @@ def fill_table(widget, rows, last=(), bold=()):
     widget.fit_contents()
 
 
+def mark_bold(widget, bold):
+    """Write the rows whose ident is in `bold` in bold and the others normally, keeping the rows, selection and sort."""
+    bold=set(bold); changed=False
+    if isinstance(widget,ContentTable): widget.bold=bold
+    for row in range(widget.rowCount()):
+        for col in range(widget.columnCount()):
+            item=widget.item(row,col)
+            if item is not None and item.font().bold()!=(item.data(Qt.ItemDataRole.UserRole) in bold):
+                font=item.font(); font.setBold(not font.bold()); item.setFont(font); changed=True
+    if changed: widget.fit_contents()
+
+
+def selected_rows(widget):
+    """The selected rows, top to bottom as shown."""
+    return sorted({index.row() for index in widget.selectionModel().selectedIndexes()})
+
+
 def selected(widget):
-    row=widget.currentRow()
+    """The ident of the row clicked last; when Ctrl+click has just unselected it, the first selected row."""
+    rows=selected_rows(widget)
+    row=widget.currentRow() if widget.currentRow() in rows else (rows[0] if rows else -1)
     if row<0 or widget.item(row,0) is None:
         return None
     return widget.item(row,0).data(Qt.ItemDataRole.UserRole)
+
+
+def selected_all(widget):
+    """The idents of every selected row (Ctrl or Shift + click), top to bottom, each once."""
+    return list(dict.fromkeys(widget.item(row,0).data(Qt.ItemDataRole.UserRole) for row in selected_rows(widget) if widget.item(row,0) is not None))
+
+
+def pick_row(widget,row,alone=False):
+    """Before a right-click menu: a row outside the selection (or any row, `alone`) becomes the only selected one; on a
+    selected row the whole selection stays, so the menu acts on all of it."""
+    rows=QItemSelectionModel.SelectionFlag.Rows
+    if alone or row not in selected_rows(widget):
+        widget.setCurrentCell(row,0,QItemSelectionModel.SelectionFlag.ClearAndSelect|rows)
+    else:
+        widget.setCurrentCell(row,0,QItemSelectionModel.SelectionFlag.NoUpdate)
 
 
 def first_line(text):
@@ -526,7 +576,7 @@ def load_pixmap(data):
 
 
 LOG_LABELS = {   # change log fields as shown (translated when shown); a (record type, field) key wins over the field
-    'title': 'Başlık', 'status': 'Durum', 'priority': 'Öncelik', 'kind': 'İş türü', 'area': 'Disiplin', 'person_id': 'Sorumlu personel',
+    'title': 'Başlık', 'status': 'Durum', 'progress': '% İlerleme', 'priority': 'Öncelik', 'kind': 'İş türü', 'area': 'Disiplin', 'person_id': 'Sorumlu personel',
     'due_at': 'Son tamamlanma', 'planned_at': 'Çalışma planı', 'followup_at': 'Takip zamanı', 'pinned': 'Sabitlendi',
     'meeting_id': 'Kaynak toplantı', 'project_ids': 'Projeler', 'description': 'Açıklama', 'resolution': 'Çözüm', 'attachments': 'Ekler',
     'meeting_date': 'Tarih', 'meeting_time': 'Saat', 'end_at': 'Bitiş', 'all_day': 'Tüm gün', 'location': 'Konum',
@@ -538,9 +588,15 @@ LOG_LABELS = {   # change log fields as shown (translated when shown); a (record
 }
 
 
+def percent(value):
+    """A percentage as written in the interface language: %40 in Turkish, 40% in English."""
+    return ('%{}' if language()=='tr' else '{}%').format(int(value or 0))
+
+
 def log_value(value,kind):
     """One value of a change log entry as shown."""
     if kind=='flag': return tr('Evet') if int(value or 0) else tr('Hayır')
+    if kind=='percent': return percent(value)
     if value in ('',None): return '—'
     if kind=='choice': return tr(str(value))
     if kind=='date': return shown_date(value)
@@ -578,6 +634,7 @@ def allow_maximize(dialog):
 
 def viewer_dialog(parent,title):
     dialog=allow_maximize(QDialog(parent)); dialog.setWindowTitle(title)
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)   # exec() then frees it: the decrypted picture or PDF does not stay in memory
     available=parent.screen().availableGeometry()
     dialog.resize(min(1000,available.width()-60),min(780,available.height()-80))
     return dialog,QVBoxLayout(dialog)
@@ -1084,6 +1141,18 @@ def save_attachment_copy(parent,service,name,data):
         QMessageBox.information(parent,tr('Kaydedildi'),tr('Dosya kaydedildi. Bu kopya şifreli değildir.'))
 
 
+def save_attachment_copies(parent,service,items):
+    """Farklı Kaydet for several attachments: plaintext copies in a chosen folder; a name already there gets (2), (3)…"""
+    folder=QFileDialog.getExistingDirectory(parent,tr('Eklerin kaydedileceği klasörü seçin (şifresiz kopyalar)'))
+    if not folder: return
+    for item in items:
+        name=Path(safe_filename(item['name'])); target=Path(folder)/name; number=2
+        while target.exists():
+            target=Path(folder)/f'{name.stem} ({number}){name.suffix}'; number+=1
+        service.save_copy(busy(lambda:attachment_bytes(service,item)),target)
+    QMessageBox.information(parent,tr('Kaydedildi'),tr('{count} dosya kaydedildi. Bu kopyalar şifreli değildir.',count=len(items)))
+
+
 class AttachmentPanel(QWidget):
     """Staged attachments of one record, listed with a small thumbnail, name, description and size; changes (adding,
     removing, renaming, describing) are applied only when the record is saved."""
@@ -1111,7 +1180,7 @@ class AttachmentPanel(QWidget):
         self.gallery.setShowGrid(False)
         self.gallery.setWordWrap(False)
         self.gallery.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.gallery.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.gallery.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)   # Ctrl/Shift + click: several files to save or remove
         self.gallery.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)   # only the description cells are editable
         self.gallery.setDragDropMode(QAbstractItemView.DragDropMode.NoDragDrop)
         self.gallery.setAcceptDrops(False); self.gallery.viewport().setAcceptDrops(False)
@@ -1245,20 +1314,31 @@ class AttachmentPanel(QWidget):
         event.acceptProposedAction()
 
     def selected_item(self):
-        row=self.gallery.currentRow()
+        """The item clicked last (Open, Rename and Describe act on one file)."""
+        rows=self.selected_rows()
+        row=self.gallery.currentRow() if self.gallery.currentRow() in rows else (rows[0] if rows else -1)
         return self.items[row] if 0<=row<len(self.items) else None
 
+    def selected_rows(self):
+        return [row for row in selected_rows(self.gallery) if row<len(self.items)]
+
     def remove_selected(self):
-        row=self.gallery.currentRow()
-        if 0<=row<len(self.items):
-            self.items.pop(row)
-            self.refresh(row)
+        """Remove every selected file (applied when the record is saved)."""
+        rows=self.selected_rows()
+        if rows:
+            for row in reversed(rows): self.items.pop(row)
+            self.refresh(rows[0])
 
     def open_selected(self):
         item=self.selected_item()
         if item: guarded(self,tr('Ek açılamadı'),lambda:open_attachment(self,self.s,item))
 
     def save_selected(self):
+        """One selected file: saved under a chosen name; several: into a chosen folder."""
+        rows=self.selected_rows()
+        if len(rows)>1:
+            guarded(self,tr('Kaydedilemedi'),lambda:save_attachment_copies(self,self.s,[self.items[row] for row in rows]))
+            return
         item=self.selected_item()
         if item: guarded(self,tr('Kaydedilemedi'),lambda:save_attachment_copy(self,self.s,item['name'],busy(lambda:attachment_bytes(self.s,item))))
 
@@ -1277,7 +1357,14 @@ class AttachmentPanel(QWidget):
         menu=QMenu(self)
         under=self.gallery.itemAt(point)
         if under:
-            self.gallery.setCurrentItem(under)   # the menu acts on the item that was right-clicked
+            pick_row(self.gallery,under.row())   # on a selected row the menu acts on every selected file
+        if under and len(self.selected_rows())>1:
+            menu.addAction(tr('{count} dosya seçili',count=len(self.selected_rows()))).setEnabled(False)
+            menu.addSeparator()
+            menu.addAction(tr('Farklı Kaydet'),self.save_selected)
+            menu.addAction(tr('Kaldır'),self.remove_selected)
+            menu.addSeparator()
+        elif under:
             menu.addAction(tr('Aç'),self.open_selected)
             menu.addAction(tr('Yeniden Adlandır… (F2)'),self.rename_selected)
             menu.addAction(tr('Açıklama Yaz…'),self.describe_selected)
@@ -1314,6 +1401,7 @@ class Form(QDialog):
     def __init__(self,title,parent=None,width=640,scroll=True):
         super().__init__(parent)
         allow_maximize(self)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)   # exec() then frees it with its staged attachments; nothing reads it afterwards
         self.setWindowTitle(title)
         self.resize(width,650)
         self.layout=QVBoxLayout(self)
@@ -1343,6 +1431,9 @@ class Form(QDialog):
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setToolTip(tr('Vazgeç (Esc)'))
 
     def submit(self):
+        for view in self.findChildren(QAbstractItemView):   # a cell still being edited (an attachment's description, saved
+            if view.state()==QAbstractItemView.State.EditingState:   # with Ctrl+S) reaches its item only when the editor closes
+                for editor in view.viewport().findChildren(QWidget): view.itemDelegate().commitData.emit(editor)   # others are ignored
         try:
             self.on_save()
         except Exception as exc:
@@ -1410,7 +1501,7 @@ class MainWindow(QMainWindow):
         self.page_index=0
         self.page_state={}       # (page, name) -> value of a filter, kept while the same page is rebuilt
         self.open_records=set()  # ('tasks'|'meetings', id) of records whose edit dialogs are open
-        self.copied_task=None    # id of the task Kopyala / Ctrl+C put on the in-app clipboard
+        self.copied_tasks=[]    # ids of the tasks Kopyala / Ctrl+C put on the in-app clipboard
         self.show_active_projects=True   # the Projects page's "Show Active Projects" box: ticked at sign-in, kept across pages
         self.view_maker=CadViewMaker(self)
         self.background_views=notifications   # make STEP view pictures in the background (not in tests)
@@ -1441,6 +1532,9 @@ class MainWindow(QMainWindow):
             nav.addWidget(b)
             self.nav.append(b)
         nav.addStretch()
+        from .calendar_ui import SyncStatus
+        self.sync_status=SyncStatus(self.calendar_sync)   # calendar sync runs in the background and shows here
+        nav.addWidget(self.sync_status)
         row.addWidget(sidebar)
         self.content=QVBoxLayout()
         self.content.setContentsMargins(28,24,28,20)
@@ -1493,14 +1587,14 @@ class MainWindow(QMainWindow):
             self.global_search_text=search.text()
             self.global_search.setText(search.text())
             results=self.s.search_all(search.text())
-            fill_table(grid,[((r['kind'],r['id'],r.get('task_id'),r.get('meeting_id'),r.get('project_id')),[tr(r['kind']),r['title'],r['project'],tr(r['field']),r['snippet']]) for r in results])
+            fill_table(grid,[((r['kind'],r['id'],r.get('task_id'),r.get('meeting_id'),r.get('project_id'),r.get('note_id')),[tr(r['kind']),r['title'],r['project'],tr(r['field']),r['snippet']]) for r in results])
             summary.setText(tr('{count} kayıt bulundu. Açmak için satıra tıklayın veya yön tuşlarıyla seçip Enter’a basın.',count=len(results)) if results else tr('Eşleşen kayıt bulunamadı.'))
         def open_selected():
             target=selected(grid)
             if not target: return
-            kind,ident,task_id,meeting_id,project_id=target
+            kind,ident,task_id,meeting_id,project_id,note_id=target
             if kind=='Ek dosya':
-                action,ident=next((pair for pair in [(self.edit_task,task_id),(self.edit_meeting,meeting_id),(self.edit_project,project_id)] if pair[1]),(None,None))
+                action,ident=next((pair for pair in [(self.edit_task,task_id),(self.edit_meeting,meeting_id),(self.edit_project,project_id),(self.edit_note,note_id)] if pair[1]),(None,None))
                 if action: self.run(lambda:action(ident))
             else:
                 actions={'İş':self.edit_task,'Proje':self.edit_project,'Personel':self.edit_person,'Toplantı':self.edit_meeting,'Bilgi notu':self.edit_note}
@@ -1508,7 +1602,9 @@ class MainWindow(QMainWindow):
             refresh()
         controls.addWidget(button(tr('Ara'),refresh,True))
         search.returnPressed.connect(refresh)
-        grid.cellClicked.connect(lambda *_:open_selected())
+        def clicked(*_):
+            if not QApplication.keyboardModifiers()&(Qt.KeyboardModifier.ControlModifier|Qt.KeyboardModifier.ShiftModifier): open_selected()   # Ctrl/Shift + click only selects
+        grid.cellClicked.connect(clicked)
         self.list_menu(grid,lambda target:[(tr('Aç'),open_selected)])
         enter=QShortcut(QKeySequence('Return'),grid)
         enter.setContext(Qt.ShortcutContext.WidgetShortcut)
@@ -1575,6 +1671,7 @@ class MainWindow(QMainWindow):
         self.clear()
         for i,b in enumerate(self.nav):
             b.setChecked(i==index)
+        self.sync_status.refresh()   # e.g. after the switch, a restore or a language change
         header=QWidget()
         line=QHBoxLayout(header)
         line.setContentsMargins(0,0,0,0)
@@ -1706,11 +1803,17 @@ class MainWindow(QMainWindow):
 
     def task_headers(self):
         """Columns of the task lists (the Tasks page, a project's tasks); task_rows() fills them in this order."""
-        return [tr('Durum'),tr('Öncelik'),tr('Proje'),tr('İş'),tr('Disiplin'),tr('Sorumlu'),tr('Son Tarih'),tr('Açılış'),tr('Kapanış')]
+        return [tr('Durum'),tr('% İlerleme'),tr('Öncelik'),tr('Proje'),tr('İş'),tr('Disiplin'),tr('Sorumlu'),tr('Son Tarih'),tr('Açılış'),tr('Kapanış')]
+
+    @staticmethod
+    def progress_cell(task):
+        """How far a task is done, as listed: a done task is at 100 %, the others show the value typed (— when none)."""
+        value=100 if task['status']=='Tamamlandı' else int(task.get('progress') or 0)
+        return Cell(percent(value),value) if value else '—'
 
     def task_rows(self,items):
         moment=stamp(); me=self.s.me()   # the user's name (Settings) on their own tasks
-        return [(t['id'],[tr('Gecikti') if t['status']!='Tamamlandı' and t['due_at'] and t['due_at']<=moment else tr(t['status']),tr(t['priority']),
+        return [(t['id'],[tr('Gecikti') if t['status']!='Tamamlandı' and t['due_at'] and t['due_at']<=moment else tr(t['status']),self.progress_cell(t),tr(t['priority']),
                           t['project_name'] or tr('Genel'),t['title'],tr(t['area']) if t['area'] else '—',t['person_name'] or me,
                           date_text(t['due_at']),date_text(t['created_at']),date_text(t['completed_at'])]) for t in items]
 
@@ -1752,7 +1855,7 @@ class MainWindow(QMainWindow):
             if rows:
                 fill_table(grid,rows)
                 grid.cellDoubleClicked.connect(lambda *_:opener(selected(grid)))
-                self.list_menu(grid,self.event_menu,new_records)
+                self.list_menu(grid,self.event_menu,new_records,self.events_menu)
                 layout.addWidget(grid,1)
             else:
                 grid.deleteLater()
@@ -1834,7 +1937,8 @@ class MainWindow(QMainWindow):
         refresh()
 
     def task_menu(self,grid):
-        """Right-click menu on a task list (open, status, priority, pin, copy, paste, delete), plus Ctrl+C / Ctrl+V."""
+        """Right-click menu on a task list (open, status, priority, pin, copy, paste, delete), plus Ctrl+C / Ctrl+V; with
+        several rows selected (Ctrl or Shift + click) it acts on all of them."""
         def show(point):
             menu=self.build_task_menu(grid,point)
             if menu is not None:
@@ -1842,36 +1946,42 @@ class MainWindow(QMainWindow):
                 menu.deleteLater()
         grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         grid.customContextMenuRequested.connect(show)
-        for keys,action in [(QKeySequence.StandardKey.Copy,lambda:selected(grid) and self.copy_task(selected(grid))),(QKeySequence.StandardKey.Paste,self.paste_task)]:
+        for keys,action in [(QKeySequence.StandardKey.Copy,lambda:self.copy_tasks(selected_all(grid))),(QKeySequence.StandardKey.Paste,self.paste_tasks)]:
             key=QShortcut(QKeySequence(keys),grid); key.setContext(Qt.ShortcutContext.WidgetShortcut); key.activated.connect(action)
 
     def build_task_menu(self,grid,point):
-        """The menu for the task row at `point` (viewport coordinates); outside the rows only Paste, if a task was copied."""
+        """The menu for the task row at `point` (viewport coordinates), or for every selected row when it is one of
+        them; outside the rows only Paste, if a task was copied."""
         cell=grid.itemAt(point)
-        if cell is not None: grid.selectRow(cell.row())
-        ident=selected(grid) if cell is not None else None
-        task=self.s.get('tasks',ident) if ident else None
-        if not task and self.copied_task is None: return None
+        if cell is not None: pick_row(grid,cell.row())
+        tasks=[t for t in (self.s.get('tasks',ident) for ident in (selected_all(grid) if cell is not None else [])) if t]
+        if not tasks and not self.copied_tasks: return None
+        idents=[t['id'] for t in tasks]
         menu=QMenu(self)   # not the table: the chosen action rebuilds the page, table included
         later=lambda action:(lambda:QTimer.singleShot(0,self,action))   # run once the menu has closed
-        if task:
-            menu.addAction(tr('Aç / Düzenle'),later(lambda:self.edit_task(ident)))
+        if len(tasks)>1:
+            menu.addAction(tr('{count} iş seçili',count=len(tasks))).setEnabled(False)
+            menu.addSeparator()
+        elif tasks:
+            menu.addAction(tr('Aç / Düzenle'),later(lambda:self.edit_task(idents[0])))
+        if tasks:
             for caption,field,values in [(tr('Durum'),'status',STATUSES),(tr('Öncelik'),'priority',list(reversed(PRIORITIES))),(tr('Disiplin'),'area',AREAS)]:
                 submenu=menu.addMenu(caption)
                 for value in values:
-                    action=submenu.addAction(tr(value),later(lambda field=field,value=value:self.update_task(ident,**{field:value})))
-                    action.setCheckable(True); action.setChecked(task[field]==value)
-            pin=menu.addAction(tr('Bugün Odaklan bölümüne sabitle'),later(lambda:self.update_task(ident,pinned=not task['pinned'])))
-            pin.setCheckable(True); pin.setChecked(bool(task['pinned']))
+                    action=submenu.addAction(tr(value),later(lambda field=field,value=value:self.update_tasks(idents,**{field:value})))
+                    action.setCheckable(True); action.setChecked(all(t[field]==value for t in tasks))
+            pinned=all(t['pinned'] for t in tasks)
+            pin=menu.addAction(tr('Bugün Odaklan bölümüne sabitle'),later(lambda:self.update_tasks(idents,pinned=not pinned)))
+            pin.setCheckable(True); pin.setChecked(pinned)
             menu.addSeparator()
-            copy=menu.addAction(tr('Kopyala'),later(lambda:self.copy_task(ident)))
+            copy=menu.addAction(tr('Kopyala'),later(lambda:self.copy_tasks(idents)))
             copy.setShortcut(QKeySequence(QKeySequence.StandardKey.Copy))   # shown in the menu; the list's own shortcut does the work
-        paste=menu.addAction(tr('Yapıştır'),later(self.paste_task))
+        paste=menu.addAction(tr('Yapıştır'),later(self.paste_tasks))
         paste.setShortcut(QKeySequence(QKeySequence.StandardKey.Paste))
-        paste.setEnabled(self.copied_task is not None)
-        if task:
+        paste.setEnabled(bool(self.copied_tasks))
+        if tasks:
             menu.addSeparator()
-            menu.addAction(tr('Sil…'),later(lambda:self.delete_task(ident,task['title'])))
+            menu.addAction(tr('Sil…'),later(lambda:self.delete_tasks(idents)))
         return menu
 
     def notify(self,text):
@@ -1879,30 +1989,46 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(text,6000)
         QTimer.singleShot(6100,self,lambda:self.statusBar().currentMessage() or self.statusBar().showMessage(tr('Yerel şifreli kayıt  •  Saat dilimi: İstanbul')))
 
-    def copy_task(self,ident):
-        task=self.s.get('tasks',ident)
-        if task:
-            self.copied_task=ident
-            self.notify(tr('“{title}” kopyalandı. Yapıştırmak için listede sağ tıklayıp Yapıştır’ı seçin veya Ctrl+V’ye basın.',title=task['title']))
+    def copy_tasks(self,idents):
+        tasks=[t for t in (self.s.get('tasks',ident) for ident in idents) if t]
+        if not tasks: return
+        self.copied_tasks=[t['id'] for t in tasks]
+        self.notify(tr('“{title}” kopyalandı. Yapıştırmak için listede sağ tıklayıp Yapıştır’ı seçin veya Ctrl+V’ye basın.',title=tasks[0]['title']) if len(tasks)==1 else
+                    tr('{count} iş kopyalandı. Yapıştırmak için listede sağ tıklayıp Yapıştır’ı seçin veya Ctrl+V’ye basın.',count=len(tasks)))
 
-    def paste_task(self):
-        if self.copied_task is None: return
-        ident=self.run(lambda:busy(lambda:self.s.copy_task(self.copied_task)))
-        if ident is not None:
+    def paste_tasks(self):
+        """A fresh copy of every copied task that still exists, all in one save."""
+        idents=[ident for ident in self.copied_tasks if self.s.get('tasks',ident)]
+        if not idents: return
+        made=self.run(lambda:busy(lambda:self.s.each(self.s.copy_task,idents)))
+        if made:
             self.show_page(self.page_index)
-            self.notify(tr('Kopya oluşturuldu: “{title}”',title=self.s.get('tasks',ident)['title']))
+            self.notify(tr('Kopya oluşturuldu: “{title}”',title=self.s.get('tasks',made[0])['title']) if len(made)==1 else tr('{count} işin kopyası oluşturuldu.',count=len(made)))
 
-    def list_menu(self,grid,entries,blank=()):
+    def list_menu(self,grid,entries,blank=(),many=None):
         """Right-click menu for a list: `entries(ident)` gives [(text, action) or None for a line] for the row under the
-        mouse; `blank` (a list or a function giving one) is for the empty space below the rows. Actions run once the
-        menu has closed, because most of them rebuild the page and the list with it."""
+        mouse; `blank` (a list or a function giving one) is for the empty space below the rows. With several rows
+        selected (Ctrl or Shift + click) and the mouse on one of them, `many(idents)` gives the entries for all of them;
+        without `many`, or when it gives none, the row under the mouse is selected alone and gets its own menu. Actions
+        run once the menu has closed, because most of them rebuild the page and the list with it."""
         def build(point):
-            cell=grid.itemAt(point)
-            if cell is not None: grid.selectRow(cell.row())
-            ident=selected(grid) if cell is not None else None
-            items=entries(ident) if ident is not None else (blank() if callable(blank) else list(blank))
+            cell=grid.itemAt(point); items=None; count=0
+            if cell is not None:
+                pick_row(grid,cell.row())
+                idents=selected_all(grid)
+                if len(idents)>1 and many:
+                    items=many(idents); count=len(idents)
+                if not items:
+                    pick_row(grid,cell.row(),alone=True); count=0
+                    ident=selected(grid)
+                    items=entries(ident) if ident is not None else []
+            else:
+                items=blank() if callable(blank) else list(blank)
             if not items: return None
             menu=QMenu(grid.window())
+            if count:
+                menu.addAction(tr('{count} kayıt seçili',count=count)).setEnabled(False)
+                menu.addSeparator()
             for item in items:
                 if item is None: menu.addSeparator()
                 else: menu.addAction(item[0],lambda action=item[1]:QTimer.singleShot(0,self,action))
@@ -1923,6 +2049,19 @@ class MainWindow(QMainWindow):
             return [(tr('Aç / Düzenle'),lambda:self.edit_task(ident)),(tr('Tamamlandı olarak işaretle'),lambda:self.update_task(ident,status='Tamamlandı'))]
         return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('Word Çıktısı'),lambda:self.export_meeting(ident))]
 
+    def events_menu(self,items,after=None):
+        """Several selected calendar or agenda rows (or tasks, as ('task', id)): the tasks among them can be marked done together."""
+        tasks=list(dict.fromkeys(ident for kind,ident in items if kind=='task'))
+        return [(tr('Seçilen işleri tamamlandı olarak işaretle'),lambda:(self.update_tasks(tasks,status='Tamamlandı'),after and after()))] if tasks else []
+
+    def delete_entries(self,table,idents,after=None):
+        """Several selected meetings or info notes: delete them all, after asking once."""
+        return [(tr('Seçilenleri Sil…'),lambda:(self.ask_delete(table,idents),after and after()))]
+
+    def active_entries(self,table,idents):
+        """Several selected projects or people: make them all inactive, or active again."""
+        return [(tr('Seçilenleri Pasife Al'),lambda:self.set_active(table,idents,False)),(tr('Seçilenleri Aktif Yap'),lambda:self.set_active(table,idents,True))]
+
     def meeting_menu(self,ident):
         return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('Word Çıktısı'),lambda:self.export_meeting(ident)),
                 None,(tr('Sil…'),lambda:self.ask_delete('meetings',ident))]
@@ -1935,14 +2074,18 @@ class MainWindow(QMainWindow):
                 (tr('Takip İşi Oluştur'),done(lambda:self.note_to_task(ident,KINDS[1]))),
                 None,(tr('Sil…'),done(lambda:self.ask_delete('notes',ident)))]
 
-    def ask_delete(self,table,ident):
-        """Delete a meeting or an info note from a list, after asking."""
-        data=self.s.get(table,ident)
-        if not data: return
-        question=tr('“{title}” toplantısı ve ekleri silinsin mi? Bilgi notları ve bağlantılı işler silinmez; yalnızca toplantıyla bağlantıları kaldırılır.',title=data['title']) \
-            if table=='meetings' else tr('Bu bilgi notu silinsin mi? Nottan oluşturulan iş silinmez.')
+    def ask_delete(self,table,idents):
+        """Delete one meeting or info note (an id) or several (a list) from a list, after asking once."""
+        rows=[r for r in (self.s.get(table,ident) for ident in (idents if isinstance(idents,(list,tuple)) else [idents])) if r]
+        if not rows: return
+        if len(rows)>1:
+            question=tr('Seçilen {count} toplantı ve ekleri silinsin mi? Bilgi notları ve bağlantılı işler silinmez; yalnızca toplantılarla bağlantıları kaldırılır.',count=len(rows)) \
+                if table=='meetings' else tr('Seçilen {count} bilgi notu ve ekleri silinsin mi? Notlardan oluşturulan işler silinmez.',count=len(rows))
+        else:
+            question=tr('“{title}” toplantısı ve ekleri silinsin mi? Bilgi notları ve bağlantılı işler silinmez; yalnızca toplantıyla bağlantıları kaldırılır.',title=rows[0]['title']) \
+                if table=='meetings' else tr('Bu bilgi notu ve ekleri silinsin mi? Nottan oluşturulan iş silinmez.')
         action=self.s.delete_meeting if table=='meetings' else self.s.delete_note
-        if self.confirm_delete(QApplication.activeModalWidget() or self,question) and self.run(lambda:action(ident) or True):
+        if self.confirm_delete(QApplication.activeModalWidget() or self,question) and self.run(lambda:self.s.each(action,[r['id'] for r in rows])) is not None:
             self.show_page(self.page_index)
 
     def toggle_active(self,table,ident):
@@ -1954,32 +2097,48 @@ class MainWindow(QMainWindow):
         if self.run(lambda:save(data,ident) or True):
             self.show_page(self.page_index)
 
+    def set_active(self,table,idents,active):
+        """Make several projects or people inactive (or active again) at once."""
+        save=self.s.save_project if table=='projects' else self.s.save_person
+        def change(ident):
+            data=self.s.get(table,ident)
+            if data and bool(data['active'])!=active:
+                data['active']=active; save(data,ident)
+        if self.run(lambda:self.s.each(change,idents)) is not None:
+            self.show_page(self.page_index)
+
     def active_label(self,table,ident):
         data=self.s.get(table,ident)
         return tr('Pasife Al') if data and data['active'] else tr('Aktif Yap')
 
     def update_task(self,ident,**changes):
-        if self.run(lambda:self.s.save_task(changes,ident)) is not None:
+        self.update_tasks([ident],**changes)
+
+    def update_tasks(self,idents,**changes):
+        """The same change on one or more tasks, all in one save."""
+        if any(self.already_open(('tasks',ident)) for ident in idents): return   # its open window would save its older copy over this
+        if self.run(lambda:self.s.each(lambda ident:self.s.save_task(dict(changes),ident),idents)) is not None:
             self.show_page(self.page_index)
 
-    def delete_task(self,ident,title):
-        if self.confirm_delete(self,tr('“{title}” işi ve ekleri silinsin mi?',title=title)) and self.run(lambda:self.s.delete_task(ident) or True):
+    def delete_tasks(self,idents):
+        tasks=[t for t in (self.s.get('tasks',ident) for ident in idents) if t]
+        if not tasks: return
+        question=tr('“{title}” işi ve ekleri silinsin mi?',title=tasks[0]['title']) if len(tasks)==1 else tr('Seçilen {count} iş ve ekleri silinsin mi?',count=len(tasks))
+        if self.confirm_delete(self,question) and self.run(lambda:self.s.each(self.s.delete_task,[t['id'] for t in tasks])) is not None:
             self.show_page(self.page_index)
 
     def edit_selected_task(self,grid):
         if selected(grid): self.edit_task(selected(grid))
 
     def complete_task(self,grid):
-        ident=selected(grid)
-        if ident:
-            self.run(lambda:self.s.save_task({'status':'Tamamlandı'},ident))
-            self.show_page(self.page_index)
+        """The Tamamlandı button: every selected task is done."""
+        idents=selected_all(grid)
+        if idents: self.update_tasks(idents,status='Tamamlandı')
 
     def pin_task(self,grid):
-        ident=selected(grid)
-        if ident:
-            self.run(lambda:self.s.save_task({'pinned':not self.s.get('tasks',ident)['pinned']},ident))
-            self.show_page(self.page_index)
+        """The Sabitle / Kaldır button: the selected tasks are unpinned when all of them are pinned, else all pinned."""
+        tasks=[t for t in (self.s.get('tasks',ident) for ident in selected_all(grid)) if t]
+        if tasks: self.update_tasks([t['id'] for t in tasks],pinned=not all(t['pinned'] for t in tasks))
 
     def edit_task(self,ident=None,defaults=None):
         if self.already_open(('tasks',ident)): return
@@ -2001,6 +2160,17 @@ class MainWindow(QMainWindow):
         person.setEnabled(kind.currentData()==KINDS[1])
         kind.currentIndexChanged.connect(lambda:person.setEnabled(kind.currentData()==KINDS[1]))
         status=choice(STATUSES,task.get('status',STATUSES[0]))
+        # how far the task is done; typed while it is In progress, kept (greyed out) for the other statuses
+        progress=QSpinBox(); progress.setObjectName('task_progress'); progress.setRange(0,100); progress.setSingleStep(5)
+        progress.setPrefix('%') if language()=='tr' else progress.setSuffix('%')
+        progress.setValue(int(task.get('progress') or 0))
+        progress.setMinimumHeight(status.sizeHint().height())   # as tall as the other fields; the style sheet would break its arrows
+        def progress_state():
+            active=status.currentData()=='Devam ediyor'
+            progress.setEnabled(active)
+            progress.setToolTip(tr('İşin yüzde kaçının tamamlandığı (0–100).') if active else tr('Durum “Devam ediyor” olduğunda girilebilir.'))
+        status.currentIndexChanged.connect(progress_state)
+        progress_state()
         priority=choice(PRIORITIES,task.get('priority','Normal'))
         due=OptionalDate(task.get('due_at'))
         planned=OptionalDate(task.get('planned_at'))
@@ -2019,7 +2189,7 @@ class MainWindow(QMainWindow):
         left_layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
         left_layout.setContentsMargins(0,0,0,0)
         left_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        for name,widget in [(tr('Projeler'),project),(tr('Disiplin'),area),(tr('İş türü'),kind),(tr('Sorumlu personel'),person),(tr('Durum'),status),(tr('Öncelik'),priority),(tr('Son tamamlanma'),due),(tr('Çalışma planı'),planned),(tr('Takip zamanı'),follow),('',pinned)]:
+        for name,widget in [(tr('Projeler'),project),(tr('Disiplin'),area),(tr('İş türü'),kind),(tr('Sorumlu personel'),person),(tr('Durum'),status),(tr('% İlerleme'),progress),(tr('Öncelik'),priority),(tr('Son tamamlanma'),due),(tr('Çalışma planı'),planned),(tr('Takip zamanı'),follow),('',pinned)]:
             left_layout.addRow(name,widget)
         right=QWidget(); right_layout=QVBoxLayout(right)
         right_layout.setContentsMargins(0,0,0,0)
@@ -2051,7 +2221,7 @@ class MainWindow(QMainWindow):
                 source.setToolTip(meeting['title'])
                 left_layout.addRow(tr('Kaynak toplantı'),source)
         def save():
-            data=dict(title=title.text(),project_ids=project.value(),kind=kind.currentData(),area=area.currentData(),person_id=person.currentData(),status=status.currentData(),priority=priority.currentData(),due_at=due.value(),planned_at=planned.value(),followup_at=follow.value(),description=description.toPlainText(),resolution=resolution.toPlainText(),pinned=pinned.isChecked())
+            data=dict(title=title.text(),project_ids=project.value(),kind=kind.currentData(),area=area.currentData(),person_id=person.currentData(),status=status.currentData(),progress=progress.value(),priority=priority.currentData(),due_at=due.value(),planned_at=planned.value(),followup_at=follow.value(),description=description.toPlainText(),resolution=resolution.toPlainText(),pinned=pinned.isChecked())
             if not ident:   # a saved task keeps its current links (the meeting may have been deleted meanwhile)
                 for field in ['meeting_id','note_id']:
                     if field in task: data[field]=task[field]
@@ -2099,7 +2269,7 @@ class MainWindow(QMainWindow):
         events.cellDoubleClicked.connect(open_event)
         on_day=lambda:cal.selectedDate().toString('yyyy-MM-dd')
         self.list_menu(events,self.event_menu,lambda:[(tr('+ Yeni İş'),lambda:self.edit_task(defaults={'planned_at':on_day()+'T09:00'})),
-                                                      (tr('+ Toplantı'),lambda:self.edit_meeting(date=on_day()))])
+                                                      (tr('+ Toplantı'),lambda:self.edit_meeting(date=on_day()))],self.events_menu)
         cal.selectionChanged.connect(refresh)
         split.addWidget(cal); split.addWidget(right); split.setSizes([650,450])
         self.body_layout.addWidget(split,1)
@@ -2149,6 +2319,7 @@ class MainWindow(QMainWindow):
             def source(a):
                 if a['task_id']: return tr('İş: ')+(a['task_title'] or '')
                 if a['meeting_id']: return tr('Toplantı: ')+(a['meeting_title'] or '')
+                if a['note_id']: return tr('Bilgi notu: ')+first_line(a['note_body'] or '')
                 return tr('Proje')
             fill_table(files,[(a['id'],[a['name']+(' — '+tr('dosya bulunamadı') if a['missing'] else ''),a['description'],tr(type_label(a['name'])),Cell(format_size(a['size']),a['size']),source(a),date_text(a['created_at'])]) for a in attached])
             tabs.setTabText(3,tr('Ekler')+f' ({len(attached)})')
@@ -2179,14 +2350,15 @@ class MainWindow(QMainWindow):
                                             (tr('Proje Klasörünü Aç'),lambda:self.open_folder((self.s.get('projects',pid) or {}).get('folder',''))),
                                             (tr('+ Projeye İş'),lambda:self.edit_task(defaults={'project_id':pid})),
                                             (tr('+ Bilgi Notu'),lambda:self.edit_note(projects=[pid])),None,(self.active_label('projects',pid),lambda:self.toggle_active('projects',pid))],
-                       [(tr('+ Proje'),lambda:self.edit_project())])
-        self.list_menu(meetings,self.meeting_menu)
-        self.list_menu(notes,self.note_menu,lambda:[(tr('+ Bilgi Notu'),lambda:self.edit_note(projects=[selected(projects)] if selected(projects) else []))])
+                       [(tr('+ Proje'),lambda:self.edit_project())],lambda ids:self.active_entries('projects',ids))
+        self.list_menu(meetings,self.meeting_menu,many=lambda ids:self.delete_entries('meetings',ids))
+        self.list_menu(notes,self.note_menu,lambda:[(tr('+ Bilgi Notu'),lambda:self.edit_note(projects=[selected(projects)] if selected(projects) else []))],
+                       lambda ids:self.delete_entries('notes',ids))
         files.cellDoubleClicked.connect(lambda *_:guarded(self,tr('Ek açılamadı'),lambda:open_attachment(self,self.s,file_rows[selected(files)])) if selected(files) in file_rows else None)
         def file_menu(point):
             cell=files.itemAt(point)
             if cell is None: return
-            files.selectRow(cell.row())
+            pick_row(files,cell.row(),alone=True)   # its entries act on one file
             ident=selected(files)
             if ident not in file_rows: return
             menu=QMenu(files)
@@ -2258,7 +2430,7 @@ class MainWindow(QMainWindow):
         grid.cellDoubleClicked.connect(lambda *_:self.edit_person(selected(grid)))
         self.list_menu(grid,lambda pid:[(tr('Düzenle'),lambda:self.edit_person(pid)),(tr('İşlerini Göster'),lambda:self.open_tasks(person=pid,mode='Açık')),
                                         None,(self.active_label('people',pid),lambda:self.toggle_active('people',pid))],
-                       [(tr('+ Personel'),lambda:self.edit_person()),(tr('Excel’den Aktar'),self.import_excel)])
+                       [(tr('+ Personel'),lambda:self.edit_person()),(tr('Excel’den Aktar'),self.import_excel)],lambda ids:self.active_entries('people',ids))
         refresh()
 
     def edit_person(self,ident=None):
@@ -2287,21 +2459,25 @@ class MainWindow(QMainWindow):
         row.addWidget(search,1); row.addWidget(project)
         self.body_layout.addLayout(row)
         grid=table([tr('Toplantı'),tr('Proje'),tr('Tarih'),tr('Saat'),tr('Konum')])
+        listed=[[]]   # the meetings the table shows
+        todays=lambda:{m['id'] for m in listed[0] if held_on(m,now().date().isoformat())}   # today's meetings are bold
         def refresh():
             # this week's meetings (Monday to Sunday), and earlier ones with something recorded in SyncWork; later
             # weeks and empty past Google Calendar events stay in the Calendar page
             today=now().date(); start=(today-timedelta(days=today.weekday())).isoformat(); end=(today+timedelta(days=7-today.weekday())).isoformat()
             recorded=self.s.recorded_meetings()
             shown=lambda m:start<=m['meeting_date']<end or (m['meeting_date']<start and m['id'] in recorded)
-            meetings=[m for m in self.s.meetings(search.text(),project.currentData()) if shown(m)]
+            meetings=listed[0]=[m for m in self.s.meetings(search.text(),project.currentData()) if shown(m)]
             fill_table(grid,[(m['id'],[m['title']+(' — '+tr('İptal edildi') if m['calendar_cancelled'] else ''),m['project_name'] or tr('Genel'),Cell(shown_date(m['meeting_date']),m['meeting_date']),m['meeting_time'],m['location']]) for m in meetings],
-                       bold={m['id'] for m in meetings if m['meeting_date']>today.isoformat()})   # whose day has not come yet
+                       bold=todays())
+        ticker=QTimer(grid,objectName='meeting_day'); ticker.timeout.connect(lambda:mark_bold(grid,todays())); ticker.start(60000)   # the day changes while the page is open
         self.tools(self.body_layout,[(tr('+ Toplantı'),lambda:self.edit_meeting()),(tr('Aç / Düzenle'),lambda:self.edit_meeting(selected(grid)) if selected(grid) else None),(tr('Word Çıktısı'),lambda:self.export_meeting(selected(grid))),(tr('Eski Verileri Aktar'),self.import_legacy)])
         self.body_layout.addWidget(grid,1)
         self.body_layout.addWidget(label(tr('Toplantıyı açıp notları bilgi notuna veya bağlantılı işe dönüştürebilirsiniz.'),'muted'))
         search.textChanged.connect(refresh); project.currentIndexChanged.connect(refresh)
         grid.cellDoubleClicked.connect(lambda *_:self.edit_meeting(selected(grid)))
-        self.list_menu(grid,self.meeting_menu,[(tr('+ Toplantı'),lambda:self.edit_meeting()),(tr('Eski Verileri Aktar'),self.import_legacy)])
+        self.list_menu(grid,self.meeting_menu,[(tr('+ Toplantı'),lambda:self.edit_meeting()),(tr('Eski Verileri Aktar'),self.import_legacy)],
+                       lambda ids:self.delete_entries('meetings',ids))
         refresh()
 
     def edit_meeting(self,ident=None,date=None):
@@ -2328,7 +2504,9 @@ class MainWindow(QMainWindow):
         for col in [1,3,5]: meta.setColumnStretch(col,1)
         dialog.form.addRow(metadata)
         end=QDateTimeEdit(); end.setObjectName('meeting_end'); end.setCalendarPopup(True); end.setDisplayFormat('dd.MM.yyyy HH:mm')
-        initial_start=datetime.fromisoformat(day.date().toString('yyyy-MM-dd')+'T'+(data.get('meeting_time') or '09:00'))
+        try: initial_time=clock(data.get('meeting_time')) or '09:00'
+        except ValueError: initial_time='09:00'   # an imported time such as '14:00 - 15:00'; the dialog asks for a valid one on save
+        initial_start=datetime.fromisoformat(day.date().toString('yyyy-MM-dd')+'T'+initial_time)
         initial_end=data.get('end_at') or (initial_start+timedelta(hours=1)).isoformat(timespec='minutes')
         end.setDateTime(QDateTime.fromString(initial_end+'T00:00' if len(initial_end)==10 else initial_end,'yyyy-MM-ddTHH:mm'))
         all_day=QCheckBox(tr('Tüm gün')); all_day.setObjectName('meeting_all_day'); all_day.setChecked(bool(data.get('all_day')))
@@ -2344,7 +2522,8 @@ class MainWindow(QMainWindow):
             return datetime.fromisoformat(day.date().toString('yyyy-MM-dd')+'T'+hours)
         def end_value():
             return datetime.fromisoformat(end.dateTime().toString('yyyy-MM-ddTHH:mm'))
-        length=[max(end_value()-(start_value() or end_value()),timedelta(hours=1))]   # the meeting's length
+        length=[end_value()-(start_value() or end_value())]   # the meeting's length; an hour when the end is not after the start
+        if length[0]<=timedelta(0): length[0]=timedelta(hours=1)
         def start_moved(*_):
             """A new date or time moves the end with it, so the meeting keeps its length."""
             start=start_value()
@@ -2507,10 +2686,11 @@ class MainWindow(QMainWindow):
         dialog.layout.insertWidget(dialog.layout.indexOf(dialog.buttons),tabs,1)
         linked.cellDoubleClicked.connect(lambda *_:(self.edit_task(selected(linked)),refresh_related()))
         note_list.cellDoubleClicked.connect(lambda *_:(self.edit_note(selected(note_list)),refresh_related()))
-        self.list_menu(note_list,lambda nid:self.note_menu(nid,after=refresh_related),[(tr('+ Bilgi Notu'),add_note)])
+        self.list_menu(note_list,lambda nid:self.note_menu(nid,after=refresh_related),[(tr('+ Bilgi Notu'),add_note)],
+                       lambda ids:self.delete_entries('notes',ids,after=refresh_related))
         self.list_menu(linked,lambda tid:[(tr('Aç / Düzenle'),lambda:(self.edit_task(tid),refresh_related())),
                                           (tr('Tamamlandı olarak işaretle'),lambda:(self.update_task(tid,status='Tamamlandı'),refresh_related()))],
-                       [(tr('İş Oluştur'),add_task)])
+                       [(tr('İş Oluştur'),add_task)],lambda ids:self.events_menu([('task',i) for i in ids],after=refresh_related))
         def export():
             try: save(); self.export_meeting(meeting_id[0])
             except Exception as exc: QMessageBox.warning(dialog,tr('Çıktı alınamadı'),str(exc))
@@ -2533,14 +2713,17 @@ class MainWindow(QMainWindow):
     def edit_note(self,ident=None,projects=(),meeting=None,initial=''):
         data=self.s.get('notes',ident) if ident else {}
         if self.missing(data): return
-        dialog=Form(tr('Bilgi Notu'),self)
-        body=textedit(data.get('body',initial),200)
+        dialog=Form(tr('Bilgi Notu'),self,760)
+        dialog.resize(760,720)
+        body=textedit(data.get('body',initial),160)
         proj=self.project_checks(data['project_ids'] if ident else projects)
         proj.setObjectName('note_projects')
-        dialog.form.addRow(tr('Projeler'),proj); dialog.form.addRow(tr('Not'),body)
-        dialog.on_save=lambda:self.s.save_note(body.toPlainText(),meeting=data.get('meeting_id',meeting),ident=ident,project_ids=proj.value())
+        files=AttachmentPanel(self.s,self.s.attachments(note=ident) if ident else [])
+        files.setObjectName('note_attachments')
+        dialog.form.addRow(tr('Projeler'),proj); dialog.form.addRow(tr('Not'),body); dialog.form.addRow(tr('Ekler'),files)
+        dialog.on_save=lambda:self.s.save_note(body.toPlainText(),meeting=data.get('meeting_id',meeting),ident=ident,project_ids=proj.value(),attachments=files.value())
         if ident:
-            self.add_delete(dialog,tr('Bu bilgi notu silinsin mi? Nottan oluşturulan iş silinmez.'),lambda:self.s.delete_note(ident))
+            self.add_delete(dialog,tr('Bu bilgi notu ve ekleri silinsin mi? Nottan oluşturulan iş silinmez.'),lambda:self.s.delete_note(ident))
         if dialog.exec(): self.show_page(self.page_index)
 
     def note_to_task(self,note_id,kind):

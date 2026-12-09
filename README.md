@@ -33,7 +33,7 @@ up to five **Focus Today** suggestions, and **Waiting on Others**: the open foll
 
 ### Tasks
 
-Status, priority, projects, discipline (Electronics, Mechanical, Software, Project, Production, Purchasing, Quality), responsible person, due date,
+Status, % progress, priority, projects, discipline (Electronics, Mechanical, Software, Project, Production, Purchasing, Quality), responsible person, due date,
 and when each task was opened and closed. Filter by project, person, discipline and status, search, pick **Show My Tasks** or **Follow-up Tasks** at the top right, and
 right-click a task to change its status or priority, pin, copy, paste or delete it.
 
@@ -41,8 +41,8 @@ right-click a task to change its status or priority, pin, copy, paste or delete 
 
 ### Task window and attachments
 
-Due date, planned work time and follow-up time are independent of each other. A task can belong to several projects and gets a
-**resolution** note while it is in progress or once it is done. Attachments are listed with a small thumbnail, name,
+Due date, planned work time and follow-up time are independent of each other. A task can belong to several projects, records its **% progress**
+while it is in progress, and gets a **resolution** note while it is in progress or once it is done. Attachments are listed with a small thumbnail, name,
 **description** (double-click the cell to write one) and size; add them with the button, by drag and drop, or by pasting a
 screenshot with Ctrl+V.
 
@@ -94,7 +94,8 @@ Text** opens a new task linked to the meeting, with the selected text of the not
 ### Info notes
 
 Short notes on one or more projects (picked from a dropdown with check boxes), on their own or taken from the selected text of a
-meeting. Turn a note into your own task or a follow-up task; the task keeps the note's projects and stays linked to the meeting.
+meeting, with their own attachments (files and pictures with a description each, as on tasks). Turn a note into your own task or
+a follow-up task; the task keeps the note's projects and stays linked to the meeting.
 
 <p align="center"><img src="syncwork/manual/images/en/13-info-note.png" alt="Info note with the project dropdown open" width="560"></p>
 
@@ -127,6 +128,9 @@ addition, change and deletion with its time and what changed, filtered by date, 
   of them.
 - **Right-click menus** on every list with the actions that fit the screen (open, status, done, Word export, copy, paste,
   rename, write description, delete, make inactive, …).
+- **Selecting several rows:** Ctrl+click and Shift+click select several rows in every list; the right-click menu and the Done and
+  Pin buttons then act on all of them (status, priority, pin, copy, delete, make inactive, save attachments into a folder…), saved
+  together or not at all. Ctrl+C copies the selected rows as tab-separated text for Excel.
 - **Deleting:** tasks, meetings and info notes created by mistake can be deleted after a confirmation. A deleted meeting keeps its
   info notes and linked tasks; projects and people are made inactive instead.
 - **Sortable lists:** click any column header to sort (ascending, descending, default). Dates, numbers, statuses and priorities
@@ -204,7 +208,9 @@ Created only when needed:
 **Settings → Create Encrypted Backup** and **Restore from Backup**.
 
 Upgrades are automatic: data from older versions (images inside the database, one file per attachment) is converted on the first
-sign-in after an update, after the backup described above. Upgrades that only add data, such as linking meetings and info notes
+sign-in after an update, after the backup described above. Giving info notes their own attachments rebuilds the attachment table
+with the same rows, after a `work_calendar.before-note-attachments.wcal` backup (the attachment file itself is not changed).
+Upgrades that only add data, such as linking meetings and info notes
 to several projects, keep every existing link and take no backup, so the folder stays limited to the current files.
 
 ## Development
@@ -236,7 +242,8 @@ non-recurring events without attendees support updates in both directions. SyncW
 Meetings have an end field and an all-day option; the all-day end date is exclusive.
 
 Sync runs every five minutes while unlocked, or through **Sync Now**. Disable the checkbox to stop all automatic
-Google access. A progress window protects meeting edits while syncing. Conflicting edits wait in **Review Conflicts**;
+Google access. Sync runs in the background and shows its state under **Calendar Sync** at the bottom of the left menu
+(click it to sync now); a meeting edited meanwhile keeps the edit, which the next sync sends. Conflicting edits wait in **Review Conflicts**;
 you can keep Google or queue the local version for the next sync where permitted. Google cancellations preserve
 local meeting notes and remove the event from the calendar. Local deletion does not delete Google's event and
 suppresses re-import. Task due dates/work plans are not included in this meeting-only integration.

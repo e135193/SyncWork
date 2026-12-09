@@ -71,7 +71,7 @@ class ContextMenuTests(unittest.TestCase):
         self.choose(self.grids()['Sorumlu'],'İşlerini Göster')
         self.assertEqual(self.window.page_index,1)
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual([grid.item(r,3).text() for r in range(grid.rowCount())],['Ali işi'])
+        self.assertEqual([grid.item(r,4).text() for r in range(grid.rowCount())],['Ali işi'])
 
     def test_calendar_list(self):
         self.window.show_page(2)
@@ -138,7 +138,7 @@ class ContextMenuTests(unittest.TestCase):
         me=self.s.save_person({'name':'Deniz Kaya'})
         self.s.save_task({'title':'Deniz işi','kind':KINDS[1],'person_id':me})
         self.window.show_page(1)
-        titles=lambda:sorted(self.window.body.findChild(QTableWidget).item(r,3).text() for r in range(self.window.body.findChild(QTableWidget).rowCount()))
+        titles=lambda:sorted(self.window.body.findChild(QTableWidget).item(r,4).text() for r in range(self.window.body.findChild(QTableWidget).rowCount()))
         scope=lambda:self.window.body.findChild(QComboBox,'task_scope')
         pick=lambda value:scope().setCurrentIndex(scope().findData(value))
         self.assertEqual([scope().itemText(i) for i in range(scope().count())],['Tüm İşler','Benim İşlerimi Göster','Takip Ettiğim İşler'])
@@ -184,7 +184,7 @@ class ContextMenuTests(unittest.TestCase):
         self.s.set_user_person(me)
         self.window.show_page(3)
         grid=lambda:self.grids()['Durum']
-        titles=lambda:sorted(grid().item(r,3).text() for r in range(grid().rowCount()))
+        titles=lambda:sorted(grid().item(r,4).text() for r in range(grid().rowCount()))
         scope=lambda:self.window.body.findChild(QComboBox,'task_scope')
         pick=lambda value:scope().setCurrentIndex(scope().findData(value))
         self.assertEqual([scope().itemText(i) for i in range(scope().count())],['Tüm İşler','Benim İşlerimi Göster','Takip Ettiğim İşler'])
@@ -209,8 +209,133 @@ class ContextMenuTests(unittest.TestCase):
         self.assertEqual((people.item(rows['Engin Kavak'],4).text(),people.item(rows['Ali'],4).text()),('2','1'))   # open tasks
         self.choose(people,'İşlerini Göster',rows['Engin Kavak'])
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual(sorted(grid.item(r,3).text() for r in range(grid.rowCount())),['Bugünkü iş','Engin takip'])
+        self.assertEqual(sorted(grid.item(r,4).text() for r in range(grid.rowCount())),['Bugünkü iş','Engin takip'])
         self.assertEqual(sorted(t['title'] for t in self.s.tasks(person=self.person)),['Ali işi'])   # others unchanged
+
+    # several rows chosen with Ctrl or Shift + click
+    def click(self,grid,row,modifier=None):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        QTest.mouseClick(grid.viewport(),Qt.MouseButton.LeftButton,modifier or Qt.KeyboardModifier.NoModifier,grid.visualItemRect(grid.item(row,0)).center())
+
+    def task_rows(self):
+        grid=self.window.body.findChild(QTableWidget)
+        return grid,{grid.item(r,4).text():r for r in range(grid.rowCount())}
+
+    def task_menu(self,grid,row,*path):
+        """The task menu's texts at `row`; with `path` (e.g. 'Durum', 'Devam ediyor') that entry is chosen."""
+        menu=self.window.build_task_menu(grid,grid.visualItemRect(grid.item(row,0)).center())
+        texts=[a.text() for a in menu.actions() if a.text()]
+        if path:
+            actions=menu.actions()
+            for name in path[:-1]: actions=next(a for a in actions if a.text()==name).menu().actions()
+            next(a for a in actions if a.text()==path[-1]).trigger(); self.app.processEvents()
+        menu.deleteLater()
+        return texts
+
+    def test_ctrl_click_selects_several_tasks_and_the_menu_acts_on_all_of_them(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QShortcut
+        from PySide6.QtWidgets import QPushButton
+        from syncwork.ui import selected, selected_all
+        third=self.s.save_task({'title':'Üçüncü iş'})
+        self.window.show_page(1); self.window.open_tasks(mode='Tümü')
+        grid,rows=self.task_rows()
+        self.click(grid,rows['Bugünkü iş']); self.click(grid,rows['Üçüncü iş'],Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(set(selected_all(grid)),{self.task,third})
+        self.assertEqual(selected(grid),third)   # the row clicked last
+        entries=self.task_menu(grid,rows['Bugünkü iş'])   # on a selected row: the menu is for both
+        self.assertEqual(entries,['2 iş seçili','Durum','Öncelik','Disiplin','Bugün Odaklan bölümüne sabitle','Kopyala','Yapıştır','Sil…'])
+        self.task_menu(grid,rows['Bugünkü iş'],'Durum','Devam ediyor')
+        self.assertEqual([self.s.get('tasks',i)['status'] for i in (self.task,third,self.follow)],['Devam ediyor','Devam ediyor','Yapılacak'])
+        # a right-click outside the selection selects that row alone
+        grid,rows=self.task_rows()
+        self.click(grid,rows['Bugünkü iş']); self.click(grid,rows['Üçüncü iş'],Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(self.task_menu(grid,rows['Ali işi'])[0],'Aç / Düzenle')
+        self.assertEqual(selected_all(grid),[self.follow])
+        # Shift + click selects a range; the toolbar buttons act on all of it
+        grid,rows=self.task_rows()
+        self.click(grid,0); self.click(grid,grid.rowCount()-1,Qt.KeyboardModifier.ShiftModifier)
+        self.assertEqual(len(selected_all(grid)),3)
+        next(b for b in self.window.body.findChildren(QPushButton) if b.text()=='Sabitle / Kaldır').click()
+        self.assertEqual([self.s.get('tasks',i)['pinned'] for i in (self.task,third,self.follow)],[1,1,1])
+        grid,rows=self.task_rows(); self.click(grid,0); self.click(grid,grid.rowCount()-1,Qt.KeyboardModifier.ShiftModifier)
+        next(b for b in self.window.body.findChildren(QPushButton) if b.text()=='Tamamlandı').click()
+        self.assertEqual({self.s.get('tasks',i)['status'] for i in (self.task,third,self.follow)},{'Tamamlandı'})
+        # Ctrl+C / Ctrl+V copy several tasks at once
+        grid,rows=self.task_rows()
+        self.click(grid,rows['Bugünkü iş']); self.click(grid,rows['Ali işi'],Qt.KeyboardModifier.ControlModifier)
+        keys={k.key().toString():k for k in grid.findChildren(QShortcut)}
+        keys['Ctrl+C'].activated.emit()
+        self.assertIn('2 iş kopyalandı',self.window.statusBar().currentMessage())
+        keys['Ctrl+V'].activated.emit()
+        self.assertEqual(sorted(t['title'] for t in self.s.tasks()),['Ali işi','Ali işi (kopya)','Bugünkü iş','Bugünkü iş (kopya)','Üçüncü iş'])
+        # deleting several asks once
+        grid,rows=self.task_rows()
+        self.click(grid,rows['Ali işi (kopya)']); self.click(grid,rows['Bugünkü iş (kopya)'],Qt.KeyboardModifier.ControlModifier)
+        with patch('syncwork.ui.QMessageBox.question',return_value=QMessageBox.StandardButton.Yes) as asked:
+            self.task_menu(grid,rows['Ali işi (kopya)'],'Sil…')
+        self.assertEqual(asked.call_count,1); self.assertIn('Seçilen 2 iş',asked.call_args.args[2])
+        self.assertEqual(sorted(t['title'] for t in self.s.tasks()),['Ali işi','Bugünkü iş','Üçüncü iş'])
+
+    def test_ctrl_click_on_other_lists(self):
+        from PySide6.QtCore import Qt
+        other=self.s.save_meeting({'title':'Aylık','meeting_date':now().date().isoformat(),'meeting_time':'16:00'})
+        self.window.show_page(4)
+        grid=self.window.body.findChild(QTableWidget)
+        self.click(grid,0); self.click(grid,1,Qt.KeyboardModifier.ControlModifier)
+        self.assertEqual(self.entries(grid),['2 kayıt seçili','Seçilenleri Sil…'])
+        with patch('syncwork.ui.QMessageBox.question',return_value=QMessageBox.StandardButton.Yes) as asked:
+            self.choose(grid,'Seçilenleri Sil…')
+        self.assertEqual(asked.call_count,1)
+        self.assertEqual((self.s.get('meetings',self.meeting),self.s.get('meetings',other)),(None,None))
+        # People: several made inactive at once; Ctrl+C copies the selected rows for Excel
+        self.s.save_person({'name':'Ayşe','email':'ayse@example.com'})
+        self.window.show_page(5)
+        people=self.window.body.findChild(QTableWidget)
+        self.click(people,0); self.click(people,1,Qt.KeyboardModifier.ControlModifier)
+        from PySide6.QtTest import QTest
+        QTest.keyClick(people,Qt.Key.Key_C,Qt.KeyboardModifier.ControlModifier)
+        lines=QApplication.clipboard().text().splitlines()
+        self.assertEqual([line.split('\t')[:2] for line in lines],[['Ali',''],['Ayşe','ayse@example.com']])
+        self.assertEqual(self.entries(people),['2 kayıt seçili','Seçilenleri Pasife Al','Seçilenleri Aktif Yap'])
+        self.choose(people,'Seçilenleri Pasife Al')
+        self.assertEqual({p['active'] for p in self.s.rows('SELECT active FROM people')},{0})
+        # Overview: the tasks among several agenda rows are marked done together
+        self.s.save_task({'title':'İkinci iş','planned_at':now().date().isoformat()+'T11:00'})
+        self.window.show_page(0)
+        today=self.grids()['Saat']
+        rows={today.item(r,2).text():r for r in range(today.rowCount())}
+        self.click(today,rows['Bugünkü iş']); self.click(today,rows['İkinci iş'],Qt.KeyboardModifier.ControlModifier)
+        self.choose(today,'Seçilen işleri tamamlandı olarak işaretle',rows['Bugünkü iş'])
+        self.assertEqual({t['status'] for t in self.s.tasks() if t['title'] in ('Bugünkü iş','İkinci iş')},{'Tamamlandı'})
+
+    def test_several_changes_are_saved_together_or_not_at_all(self):
+        from syncwork.storage import Vault
+        second=self.s.save_task({'title':'İkinci'})
+        with self.assertRaises(ValueError):
+            self.s.each(lambda ident:self.s.save_task({'status':'Devam ediyor' if ident==self.task else 'Yok böyle'},ident),[self.task,second])
+        self.assertEqual(self.s.get('tasks',self.task)['status'],'Yapılacak')   # the first change was undone too
+        self.s.each(lambda ident:self.s.save_task({'priority':'Yüksek'},ident),[self.task,second])
+        path=self.vault.path; self.window.timer.stop(); self.vault.close()
+        self.vault=Vault(path,PASSWORD); self.s=Service(self.vault)   # saved to disk
+        self.assertEqual([self.s.get('tasks',i)['priority'] for i in (self.task,second)],['Yüksek','Yüksek'])
+
+    def test_attachment_list_saves_and_removes_several_files(self):
+        from PySide6.QtCore import Qt
+        from syncwork.ui import AttachmentPanel
+        task=self.s.save_task({'title':'Ekli'},attachments=[{'name':'a.txt','data':b'bir'},{'name':'b.txt','data':b'iki'},{'name':'c.txt','data':b'uc'}])
+        panel=AttachmentPanel(self.s,self.s.attachments(task=task))
+        grid=panel.gallery
+        self.click(grid,0); self.click(grid,2,Qt.KeyboardModifier.ControlModifier)
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder)/'a.txt').write_bytes(b'eski')   # a file of that name is kept
+            with patch('syncwork.ui.QFileDialog.getExistingDirectory',return_value=folder), patch('syncwork.ui.QMessageBox.information'):
+                panel.save_selected()
+            self.assertEqual({p.name:p.read_bytes() for p in Path(folder).iterdir()},{'a.txt':b'eski','a (2).txt':b'bir','c.txt':b'uc'})
+        panel.remove_selected()
+        self.assertEqual([i['name'] for i in panel.value()],['b.txt'])
+        panel.deleteLater()
 
 
 if __name__=='__main__':

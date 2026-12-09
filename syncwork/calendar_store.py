@@ -90,6 +90,7 @@ class CalendarStore:
         config = self.config()
         if (config.get('account'), config.get('calendar_id')) != (snapshot['account'], snapshot['calendar_id']):
             raise ValueError(tr('Eşitleme sırasında hesap değişti. Tekrar deneyin.'))
+        taken = {link['event_id']: link for link in snapshot['links']}
         with self.s.vault.transaction():
             for change in result['changes']:
                 args = (snapshot['account'], snapshot['calendar_id'], change['event_id'])
@@ -97,10 +98,18 @@ class CalendarStore:
                 if link:
                     if link['meeting_id'] is None:
                         continue  # locally deleted; never resurrect or target a reused row id
-                    ident = link['meeting_id']
-                    current = self.s.get('meetings', ident)
-                    if local_fields(current) != local_fields(snapshot['meetings'][ident]):
-                        raise ValueError(tr('Eşitleme sırasında toplantı değişti. Tekrar deneyin.'))
+                    ident, old = link['meeting_id'], taken.get(change['event_id'])
+                    if old is None or (link['baseline'], link['conflict']) != (old['baseline'], old['conflict']):
+                        continue  # a conflict was resolved while the sync ran: the next sync compares again
+                    before = local_fields(snapshot['meetings'][ident])
+                    if local_fields(self.s.get('meetings', ident)) != before:
+                        # Edited in SyncWork while the sync ran in the background: the edit stays. Only what both sides agreed
+                        # on is recorded (Google holds the version the sync started from); the next sync sends the edit or,
+                        # when Google changed too, shows a conflict.
+                        if not change['conflict'] and change['baseline'] == canonical(before):
+                            self.s.db.execute("UPDATE google_links SET baseline=?,conflict='' WHERE account=? AND calendar_id=? AND event_id=?",
+                                              (change['baseline'], *args))
+                        continue
                     if change['fields']:
                         self._apply_fields(ident, change['fields'])
                     self.s.db.execute('UPDATE google_links SET baseline=?,conflict=? WHERE account=? AND calendar_id=? AND event_id=?',
@@ -113,6 +122,8 @@ class CalendarStore:
             if result.get('credentials'):
                 config['credentials'] = result['credentials']
             self.s.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', ('google_calendar', canonical(config)))
+            if not result['error']:   # the sidebar shows when the last complete sync ran
+                self.s.db.execute("INSERT OR REPLACE INTO settings VALUES ('google_sync_time',?)", (stamp(),))
             self.s.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)', ('google_sync_status', result['error'] or
                 tr('Son eşitleme: {time} • Alınan: {received} • Gönderilen: {sent} • Çakışma: {conflicts}',
                    time=stamp(), received=result['imported'], sent=result['uploaded'], conflicts=result['conflicts'])))

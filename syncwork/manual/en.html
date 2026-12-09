@@ -66,7 +66,7 @@ see the tasks, or double-click it to list them on the Tasks screen.</li>
 
 <a name="tasks"></a><h2>3. Tasks</h2>
 <p><img src="images/en/02-tasks.png" width="760"></p>
-<p>Each row shows the task's status first, then its priority, its projects, the task itself, its <b>discipline</b>, the responsible
+<p>Each row shows the task's status first, then its <b>% progress</b> (100% for done tasks, — when none was entered), its priority, its projects, the task itself, its <b>discipline</b>, the responsible
 person (your name from Settings → User on your own tasks), its due date, when it was <b>opened</b> and when it was <b>closed</b> (completed). The discipline filter above the list shows the tasks of one
 discipline only.</p>
 <p><b>Right-click</b> a task in the list for a menu: <i>Open / Edit</i>, change its <i>Status</i>, <i>Priority</i> or <i>Discipline</i>, pin it to Focus Today,
@@ -92,6 +92,12 @@ is kept for the rest of the session, even when the screen is refreshed.</p>
 <p><b>Column widths:</b> columns fill the full width of the list; spare room goes to the columns with longer content. To widen
 a column, drag its edge in the header; the other columns narrow, and if it no longer fits you can scroll with the horizontal
 scroll bar at the bottom. Right-click the header and choose <i>Fit all columns to their contents</i> to return to the initial widths.</p>
+<p><b>Selecting several rows:</b> in every list, hold <b>Ctrl</b> and click to add a row to the selection or take it out;
+<b>Shift</b>+click selects every row between two rows, and <b>Ctrl+A</b> the whole list. Right-click one of the selected rows and
+the menu acts on all of them (its first line says how many are selected); right-clicking a row outside the selection selects
+that row alone. The <i>Done</i> and <i>Pin / Unpin</i> buttons on the Tasks screen also act on every selected task. Changes to
+several records are saved together: if one cannot be saved, none of them changes. With several rows selected, Ctrl+C copies them
+to the clipboard with tab-separated cells, ready to paste into Excel (in task lists Ctrl+C copies the tasks).</p>
 <h3>Adding and editing tasks</h3>
 <p><img src="images/en/09-task-attachments.png" width="760"></p>
 <ul>
@@ -111,6 +117,8 @@ it requires a <b>responsible person</b>.</li>
   <li><b>Follow-up time:</b> for follow-up tasks, when to check with the responsible person.</li>
   </ul></li>
 <li><b>Pin to the Focus Today section</b> moves the task to the top of the suggestions.</li>
+<li><b>% Progress</b>, right below the status, records how much of the task is done (0–100). It can be entered only while
+the status is <i>In progress</i>; for the other statuses the value is kept, greyed out. Its changes appear in the LOG.</li>
 <li><b>Resolution</b>, under the description, records how the task is progressing or how it was completed or resolved. It can be
 filled in when the status is <i>In progress</i> or <i>Done</i>; for the other statuses the text is kept, greyed out. Global search
 also finds it.</li>
@@ -198,7 +206,7 @@ next to the attachment names.</p>
 <li><b>Double-click</b> an attachment (anywhere but its description cell) or press <b>Open</b>. Images, PDF, text, STEP and KiCad files open inside the application;
 the PDF viewer can zoom and fit the page.</li>
 <li>Word and Excel files open in the program on your computer. For this a temporary, <b>read-only</b> copy is created and
-deleted when the application is locked or closed. Changes made in that copy are not saved to the attachment. To change
+deleted when the application is locked or closed (after a crash or power cut, at its next start). Changes made in that copy are not saved to the attachment. To change
 the file, keep it with <b>Save As</b>, edit it and attach it again.</li>
 <li><b>Save As</b> saves an unencrypted copy of the attachment wherever you choose.</li>
 <li><b>Remove Selected</b> (or the Delete key) takes the attachment off the list; <b>Save</b> makes it permanent.</li>
@@ -246,7 +254,8 @@ list still count all of the project's tasks.</li>
 <p>This list shows all meetings of the current week (Monday–Sunday) and past meetings with records: those you created in
 SyncWork, and those that came from Google Calendar and to which you added notes, an agenda, participants, attachments, info
 notes or linked tasks. Meetings of later weeks and empty past Google Calendar events are not listed; open them from Calendar.
-Meetings whose day has not come yet (after today) are shown in <b>bold</b>. The search box and the project filter narrow the list down.</p>
+Only today's meetings (including a multi-day meeting that runs today) are shown in <b>bold</b>; when the day changes,
+the list updates by itself within a minute. The search box and the project filter narrow the list down.</p>
 <p><img src="images/en/05-meetings.png" width="760"></p>
 <p>The list shows every project of a meeting, one per line, and the <b>All projects</b> filter finds a meeting under each of its
 projects. Open a meeting with <b>+ Meeting</b>, with <b>Open / Edit</b> or by double-clicking it.</p>
@@ -294,10 +303,13 @@ selected text; <b>+ Info Note</b> on the Info Notes tab starts empty) or on the 
 is “General / No project”. The note appears in the Info Notes tab of every selected project.</li>
 <li>A note added from a meeting starts with all of the meeting's projects, and one added on the Projects page with the selected
 project; you can change the selection before saving.</li>
+<li><b>Attachments</b> below the note work as in the task window: <b>+ Add File / Image</b> (or drag and drop, or paste with
+Ctrl+V), open, save as or remove files, and double-click the Description cell to write a note about a file. Changes are applied
+when you save. The files also appear on the project's <b>Attachments</b> tab (source <i>Info note</i>) and in global search.</li>
 <li><b>Create My Task</b> and <b>Create Follow-up Task</b> turn the selected note into a task that gets all of the note's projects and
 stays linked to the meeting. Each note becomes one task; using the button again opens that task.</li>
 <li>Double-click a note in a list to edit it. Global search also finds info notes. <b>Delete</b> in the info note window removes the
-note; a task created from it is kept.</li>
+note with its attachments; a task created from it is kept.</li>
 </ul>
 
 <a name="people"></a><h2>8. People</h2>
@@ -343,7 +355,11 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 <tr><td>A project's Attachments; attachment lists</td><td>Open, Rename…, Write Description…</td></tr>
 <tr><td>Global search results</td><td>Open</td></tr>
 </table>
-<p>Deleting always asks first. Projects and people are never deleted; make them inactive instead.</p>
+<p><b>With several rows selected</b> (Ctrl or Shift + click) the menu acts on all of them: Status, Priority, Discipline, Pin,
+Copy and Delete… for tasks; Delete selected… for meetings and info notes; Make selected inactive / Make selected active for
+projects and people; Mark selected tasks as done in the Overview, Calendar and Linked Tasks lists; Save As (into a folder you
+choose) and Remove in attachment lists. Select a single row for one-record actions such as Open / Edit.</p>
+<p>Deleting always asks first (once for several records). Projects and people are never deleted; make them inactive instead.</p>
 
 <a name="settings"></a><h2>10. Settings</h2>
 <p><img src="images/en/07-settings.png" width="760"></p>
@@ -367,7 +383,9 @@ Copy it to an external disk or cloud storage.</li>
 <li><b>Restore from Backup:</b> choose a <i>.wcalbak</i> (or older <i>.wcal</i>) backup and enter its password. The whole backup is checked
 first; then the current state is backed up to the <i>data/backups</i> folder and the restore runs. Your sign-in password does not change.
 If some attachments are missing or damaged in the backup (and no intact copy is on this computer), you are told how many and can
-restore everything else; those attachments then show as “File not found”. Backups only include attachments that pass the check.</li>
+restore everything else; those attachments then show as “File not found”. Backups only include attachments that pass the check: if some are missing or
+damaged, <b>Create Encrypted Backup</b> says how many were left out. That backup cannot bring them back, so check them with
+<b>Verify Attachments</b> and keep an older backup that still has them.</li>
 <li><b>LOGs (Change History):</b> every addition, change and deletion in tasks, meetings, info notes, projects, people,
 attachments and settings is saved to the encrypted database the moment it is made. The button opens a window listing them from
 newest to oldest: each row shows the time, record type, action (Added, Changed, Deleted), the record's name, what changed and how
@@ -392,7 +410,9 @@ If Outlook uses your Google account, select that same calendar. Mail messages ar
 <li>Create/select a project in <a href="https://console.cloud.google.com/">Google Cloud Console</a> and enable <b>Google Calendar API</b>.</li>
 <li>Complete Branding, Audience and Data Access in <b>Google Auth Platform</b>. Use Internal where supported by your organization; otherwise External. Add your email as a test user when using Testing.</li>
 <li>Add scopes <code>https://www.googleapis.com/auth/calendar.events</code> and <code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>.</li>
-<li>Create an OAuth client under <b>Clients → Create client → Desktop app</b> and download its JSON file.</li>
+<li>Create an OAuth client under <b>Clients → Create client → Desktop app</b> and download its JSON file. It identifies
+your OAuth client, so do not share it. SyncWork keeps its contents in the encrypted vault, so you can delete the downloaded
+file once you are connected.</li>
 <li>Choose <b>Connect Google Account</b> in SyncWork, select the JSON file, sign in and grant permissions in your browser. Select the calendar you use in Outlook.</li>
 <li>Enable synchronization. <b>Sync Now</b> also runs it immediately.</li>
 </ol>
@@ -401,16 +421,22 @@ If Outlook uses your Google account, select that same calendar. Mail messages ar
 <h3>Scope</h3>
 <p>Titles, locations and start/end times sync. Agenda, private meeting notes, projects, attachments and participants are not sent.
 Initial discovery covers the past year and next two years; linked records remain tracked outside this window.
-Sync runs every five minutes while the app is open and unlocked; it never interrupts while you type, click or have a window
+Sync runs every five minutes while the app is open and unlocked; it never starts while you type, click or have a window
 open, but runs once the keyboard and mouse have been idle for a minute. When disabled, no Google connection is made.</p>
+<p>Sync runs in the background, without a window, and you can keep working. While it is on, <b>Calendar Sync</b> at the
+bottom of the left menu shows its state: <i>Synchronizing…</i> with a moving bar, the time of the last sync, <i>Sync failed</i>
+(hover over it for the reason) or the number of conflicts waiting in <b>Review Conflicts</b>. Click it to synchronize right away.
+If you change a meeting while a sync is running, your change is kept: the next sync sends it, or shows a conflict when the
+meeting also changed in Google. When a meeting window is open, the sync's result is saved once it closes.</p>
 <p>Personal, non-recurring meetings without attendees can be edited both ways. Invitations and recurring occurrences are
 imported; edit them in Outlook/Google. No invitations are sent. Task due dates and work plans are not synchronized.</p>
 <p>For all-day meetings the end date is exclusive, as in Google (see <a href="#meetings">the meeting window</a>). Google events
 without a title arrive as <i>Başlıksız toplantı</i>. Past events that came from Google and to which you added nothing are shown
 in Calendar, not in the Meeting Notes list.</p>
 <h3>Conflicts, deletions and disconnecting</h3>
-<p>Meetings changed on both sides wait in <b>Review Conflicts</b>. Accept Google or queue the local version for the next sync
-where edits are allowed. Google cancellations are marked and removed from the calendar; local notes and attachments remain.
+<p>Meetings changed on both sides wait in <b>Review Conflicts</b>. <b>Use Google Version</b> takes the version in Google;
+<b>Send Local Version</b> keeps yours and sends it to Google at the next sync. Invitations, recurring meetings and cancellations
+can only be changed in Google, so use the Google version for them. Google cancellations are marked and removed from the calendar; local notes and attachments remain.
 Deleting in SyncWork does not delete the Google event and prevents it being imported again.</p>
 <p><b>Disconnect</b> removes local credentials; revoke the Google permission separately in your Google account if needed.
 Mappings remain, so reconnecting the same account/calendar never sends a meeting twice. If you choose another account or
@@ -427,7 +453,8 @@ their names and types are only in the encrypted database. A removed attachment's
 its space is reclaimed by compaction.</li>
 <li>Unencrypted files are created only by the <b>Word export</b>, by <b>Save As</b> for attachments, and as the temporary,
 read-only copy made when an attachment opens in another program (Word, Excel, ZIP/7Z/RAR archives, and CAD and KiCad files
-with <b>Open in External Program</b>); it is deleted on lock or exit. Images, PDFs, text, STEP views and KiCad drawings open in
+with <b>Open in External Program</b>); it is deleted on lock or exit, or at the next start if the application did not close
+normally (a crash or power cut). Images, PDFs, text, STEP views and KiCad drawings open in
 memory only.</li>
 <li>When calendar synchronization is on, only the title, location, start and end of meetings are sent to Google. The Google
 credentials stay in the encrypted vault and its backups.</li>
@@ -437,7 +464,8 @@ credentials stay in the encrypted vault and its backups.</li>
 
 <a name="faq"></a><h2>13. Frequently asked questions</h2>
 <h3>I forgot my password. What can I do?</h3>
-<p>The password cannot be reset. If you have a backup made with a password you remember, restore it in a new installation.</p>
+<p>The password cannot be reset. A backup opens with the password that was in use when it was made: if you remember the
+password of a backup, create a new vault in a new installation and restore that backup. Changes made after the backup are lost.</p>
 <h3>Why was my change in the Word file not saved to the attachment?</h3>
 <p>The copy opened in an external program is read-only and is not written back. Keep the file with <b>Save As</b>, edit it and attach it again.</p>
 <h3>I created a new password and my attachments are gone.</h3>

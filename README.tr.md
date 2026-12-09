@@ -30,7 +30,8 @@ bağlanmanız gerekebilir; sürekli kullanım için uygun Internal/Production ya
 - İlk tarama geçmiş bir yıl ve gelecek iki yılı kapsar. Önceden bağlanan toplantılar bu aralığın dışında da takip edilir.
 - Davetler ve tekrarlayan toplantıların tekil oturumları içeri alınır; bunların değişikliklerini Outlook/Google üzerinden yapın.
   Katılımcısız, tekil kişisel toplantılar iki taraftan düzenlenebilir. SyncWork davetiye göndermez.
-- Uygulama açık ve kilitsizken beş dakikada bir eşitler; **Şimdi Eşitle** hemen çalıştırır. Eşitleme sırasında düzenleme bekletilir.
+- Uygulama açık ve kilitsizken beş dakikada bir eşitler; **Şimdi Eşitle** hemen çalıştırır. Eşitleme arka planda çalışır; durumu sol menünün altındaki
+  **Takvim Eşitleme** satırında görünür (tıklayınca hemen eşitler). Bu sırada değiştirilen toplantıda değişiklik korunur ve sonraki eşitlemede gönderilir.
 - **Çakışmaları İncele** ile iki tarafta değişen kayıtlar için seçim yapın. Yerel sürüm seçilirse sonraki eşitlemede gönderilir.
 - Google’daki iptaller yerelde işaretlenir; notlar ve ekler korunur. SyncWork’ten silmek Google’dan silmez ve yeniden içeri alınmasını engeller.
 - Toplantı penceresine bitiş ve **Tüm gün** alanları eklenmiştir. Tüm günlük toplantılarda bitiş tarihi etkinliğe dahil değildir.
@@ -80,7 +81,7 @@ Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listel
 
 ### İşlerim
 
-Durum, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim, Satın Alma, Kalite), sorumlu, son tarih ve işin açıldığı ve
+Durum, % ilerleme, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim, Satın Alma, Kalite), sorumlu, son tarih ve işin açıldığı ve
 kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, sağ üstteki listeden **Benim İşlerimi Göster** veya **Takip Ettiğim İşler**'i seçin; bir işe sağ
 tıklayıp durumunu veya önceliğini değiştirin, sabitleyin, kopyalayın, yapıştırın ya da silin.
 
@@ -88,8 +89,8 @@ tıklayıp durumunu veya önceliğini değiştirin, sabitleyin, kopyalayın, yap
 
 ### İş penceresi ve ekler
 
-Son tarih, çalışma planı ve takip zamanı birbirinden bağımsızdır. Bir iş birden fazla projeye bağlanabilir; devam ederken veya
-tamamlanınca **Çözüm** notu yazılabilir. Ekler küçük önizleme, dosya adı, **açıklama** (hücreye çift tıklayıp yazın) ve
+Son tarih, çalışma planı ve takip zamanı birbirinden bağımsızdır. Bir iş birden fazla projeye bağlanabilir; devam ederken
+**% İlerleme** (tamamlanma yüzdesi) girilir, devam ederken veya tamamlanınca **Çözüm** notu yazılabilir. Ekler küçük önizleme, dosya adı, **açıklama** (hücreye çift tıklayıp yazın) ve
 boyutla listelenir; düğmeyle, sürükle-bırakla veya Ctrl+V ile ekran görüntüsü yapıştırarak eklenir.
 
 ![İş penceresi ve ekleri](syncwork/manual/images/tr/09-task-attachments.png)
@@ -141,7 +142,8 @@ açar; notlarda seçili metin işin açıklaması olur.
 ### Bilgi notları
 
 Bir veya birden fazla projeye (onay kutulu listeden seçilir) bağlı kısa notlar; bağımsız olarak ya da toplantıda seçilen
-metinden oluşturulur. Nottan kendi işinizi veya takip işi oluşturun; iş notun projelerini alır ve toplantıya bağlı kalır.
+metinden oluşturulur. İşlerdeki gibi kendi ekleri (her biri açıklamalı dosya ve resimler) olabilir. Nottan kendi işinizi veya takip
+işi oluşturun; iş notun projelerini alır ve toplantıya bağlı kalır.
 
 <p align="center"><img src="syncwork/manual/images/tr/13-info-note.png" alt="Proje listesi açık bilgi notu" width="560"></p>
 
@@ -172,6 +174,11 @@ silme zamanıyla ve neyin değiştiğiyle listelenir; tarihe, personele, projeye
 
 - Sağ tık menüleri: her listede o ekrana uygun işlemler (aç, durum, tamamlandı, Word çıktısı, kopyala,
   yapıştır, yeniden adlandır, açıklama yaz, sil, pasife al…).
+- Çoklu seçim: tüm listelerde Ctrl+tık ve Shift+tık ile birden fazla satır seçilir; sağ tık menüsü
+  ve Tamamlandı / Sabitle düğmeleri seçilen tüm kayıtlara uygulanır (durum, öncelik, sabitleme,
+  kopyalama, silme, pasife alma, ekleri bir klasöre kaydetme…). Toplu değişiklikler tek seferde
+  kaydedilir; biri kaydedilemezse hiçbiri değişmez. Ctrl+C seçili satırları Excel'e yapıştırılacak
+  şekilde (sekmeyle ayrılmış) kopyalar.
 - Silme: yanlışlıkla açılan iş, toplantı ve bilgi notu kendi penceresindeki **Sil** ile,
   onay alındıktan sonra silinir. Silinen toplantının bilgi notları ve bağlantılı işleri korunur.
 
@@ -274,7 +281,9 @@ toplam boyutudur.
 veritabanı içindeki iş resimleri (öncesinde `work_calendar.before-attachments.wcal`)
 ve her eki ayrı dosyada tutan `data/attachments/` klasörü (öncesinde veritabanı ve o
 dosyaları içeren `work_calendar.before-pack.wcalbak` yedeği alınır; taşınan dosyalar
-ve boşalan klasör silinir).
+ve boşalan klasör silinir). Bilgi notlarına ek eklenebilen sürüme geçerken ek kayıtları
+tablosu aynı satırlarla yeniden kurulur; öncesinde `work_calendar.before-note-attachments.wcal`
+yedeği alınır (ek dosyasının kendisi değişmez).
 
 ## Genel arama ve klavye
 

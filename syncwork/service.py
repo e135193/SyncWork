@@ -87,6 +87,22 @@ def clock(value):
         raise ValueError(tr('Saat SS:DD biçiminde olmalı (ör. 09:30).')) from exc
 
 
+def held_on(meeting, day):
+    """True when the meeting takes place on `day` ('YYYY-MM-DD'): from its date through the last day its end reaches
+    (an all-day end date, like any end at midnight, is exclusive). Cancelled meetings never."""
+    if meeting.get('calendar_cancelled'):
+        return False
+    first = last = meeting['meeting_date']
+    try:
+        end = datetime.fromisoformat(meeting.get('end_at') or first)
+        if end.hour == end.minute == 0:   # all-day ends and midnight ends belong to the day before
+            end -= timedelta(days=1)
+        last = max(first, end.date().isoformat())
+    except (ValueError, TypeError):
+        pass   # an end that cannot be read: the meeting's own day
+    return first <= day <= last
+
+
 XML_INVALID = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]')
 
 
@@ -106,13 +122,13 @@ def project_folder(text):
 LOG_KINDS = {'tasks': 'İş', 'meetings': 'Toplantı', 'notes': 'Bilgi notu', 'projects': 'Proje', 'people': 'Personel'}
 LOG_KIND_ORDER = ['İş', 'Toplantı', 'Bilgi notu', 'Proje', 'Personel', 'Ayar', 'Yedek']
 LOG_FIELDS = {   # (field, type) compared per record type, in the order they are listed
-    'tasks': [('title', 'text'), ('status', 'choice'), ('priority', 'choice'), ('kind', 'choice'), ('area', 'choice'),
+    'tasks': [('title', 'text'), ('status', 'choice'), ('progress', 'percent'), ('priority', 'choice'), ('kind', 'choice'), ('area', 'choice'),
               ('person_id', 'text'), ('due_at', 'date'), ('planned_at', 'date'), ('followup_at', 'date'), ('pinned', 'flag'),
               ('meeting_id', 'text'), ('project_ids', 'list'), ('description', 'long'), ('resolution', 'long'), ('attachments', 'files')],
     'meetings': [('title', 'text'), ('meeting_date', 'date'), ('meeting_time', 'text'), ('end_at', 'date'), ('all_day', 'flag'),
                  ('location', 'text'), ('calendar_cancelled', 'flag'), ('project_ids', 'list'), ('participants', 'list'),
                  ('agenda', 'long'), ('meeting_notes', 'long'), ('todos', 'long'), ('attachments', 'files')],
-    'notes': [('meeting_id', 'text'), ('project_ids', 'list'), ('body', 'long')],
+    'notes': [('meeting_id', 'text'), ('project_ids', 'list'), ('body', 'long'), ('attachments', 'files')],
     'projects': [('name', 'text'), ('active', 'flag'), ('folder', 'text'), ('description', 'long'), ('attachments', 'files')],
     'people': [('name', 'text'), ('email', 'text'), ('company', 'text'), ('role', 'text'), ('active', 'flag')],
 }
@@ -259,21 +275,21 @@ class Service:
             return ident
 
     # --- Ek dosyaları -------------------------------------------------------------
-    def attachments(self, task=None, meeting=None, project=None):
-        owners = [(col, value) for col, value in (('task_id',task),('meeting_id',meeting),('project_id',project)) if value is not None]
+    def attachments(self, task=None, meeting=None, project=None, note=None):
+        owners = [(col, value) for col, value in (('task_id',task),('meeting_id',meeting),('project_id',project),('note_id',note)) if value is not None]
         if len(owners) != 1:
             raise ValueError(tr('Ekin ait olduğu kayıt belirtilmeli.'))
         column, value = owners[0]
         rows = self.rows(f'SELECT id,file_id,pack_offset,pack_length,kind,name,description,format,size,width,height,thumbnail,created_at FROM attachments WHERE {column}=? AND views_of IS NULL ORDER BY id', (value,))
         return self._mark_missing(rows)
-        return rows
 
     def project_attachments(self, project):
-        """Attachments of the project itself, of its tasks and of its meetings."""
-        rows = self.rows('''SELECT a.id,a.file_id,a.pack_offset,a.pack_length,a.kind,a.name,a.description,a.format,a.size,a.created_at,a.task_id,a.meeting_id,a.project_id,t.title task_title,m.title meeting_title
-            FROM attachments a LEFT JOIN tasks t ON t.id=a.task_id LEFT JOIN meetings m ON m.id=a.meeting_id
-            WHERE a.views_of IS NULL AND (a.project_id=? OR a.task_id IN (SELECT task_id FROM task_projects WHERE project_id=?) OR a.meeting_id IN (SELECT meeting_id FROM meeting_projects WHERE project_id=?))
-            ORDER BY a.created_at DESC,a.id DESC''', (project, project, project))
+        """Attachments of the project itself, of its tasks, of its meetings and of its info notes."""
+        rows = self.rows('''SELECT a.id,a.file_id,a.pack_offset,a.pack_length,a.kind,a.name,a.description,a.format,a.size,a.created_at,a.task_id,a.meeting_id,a.project_id,a.note_id,t.title task_title,m.title meeting_title,n.body note_body
+            FROM attachments a LEFT JOIN tasks t ON t.id=a.task_id LEFT JOIN meetings m ON m.id=a.meeting_id LEFT JOIN notes n ON n.id=a.note_id
+            WHERE a.views_of IS NULL AND (a.project_id=? OR a.task_id IN (SELECT task_id FROM task_projects WHERE project_id=?) OR a.meeting_id IN (SELECT meeting_id FROM meeting_projects WHERE project_id=?)
+                OR a.note_id IN (SELECT note_id FROM note_projects WHERE project_id=?))
+            ORDER BY a.created_at DESC,a.id DESC''', (project, project, project, project))
         return self._mark_missing(rows)
 
     def _mark_missing(self, rows):
@@ -392,8 +408,8 @@ class Service:
 
     def _attachment_owner(self, ident):
         """((table, id), snapshot) of the record an attachment belongs to, for logging a change to it."""
-        row = self.db.execute('SELECT task_id,meeting_id,project_id FROM attachments WHERE id=?', (ident,)).fetchone()
-        owner = next(((table, value) for table, value in zip(('tasks', 'meetings', 'projects'), row or ()) if value is not None), None)
+        row = self.db.execute('SELECT task_id,meeting_id,project_id,note_id FROM attachments WHERE id=?', (ident,)).fetchone()
+        owner = next(((table, value) for table, value in zip(('tasks', 'meetings', 'projects', 'notes'), row or ()) if value is not None), None)
         return owner, (self._snapshot(*owner) if owner else None)
 
     def describe_attachment(self, ident, text):
@@ -648,6 +664,9 @@ class Service:
             raise ValueError(tr('İş başlığı gerekli.'))
         if task.get('kind', KINDS[0]) not in KINDS or task.get('status', STATUSES[0]) not in STATUSES or task.get('priority','Normal') not in PRIORITIES or (task.get('area') or '') not in ('',*AREAS):
             raise ValueError(tr('İş türü, durum veya öncelik geçersiz.'))
+        progress = task.get('progress') or 0
+        if isinstance(progress, bool) or not isinstance(progress, int) or not 0 <= progress <= 100:
+            raise ValueError(tr('İlerleme 0 ile 100 arasında bir tam sayı olmalı.'))
         if task.get('kind') == KINDS[1]:
             person = self.get('people', task.get('person_id'))
             if not person:
@@ -656,7 +675,7 @@ class Service:
                 raise ValueError(tr('Yeni sorumlu aktif bir personel olmalı.'))
         else:
             task['person_id'] = None
-        values = dict(title=task['title'].strip(), project_id=task.get('project_id'), kind=task.get('kind',KINDS[0]), person_id=task.get('person_id'), status=task.get('status',STATUSES[0]), priority=task.get('priority','Normal'), due_at=normalize_date(task.get('due_at'),True), planned_at=normalize_date(task.get('planned_at')), followup_at=normalize_date(task.get('followup_at')), description=task.get('description',''), resolution=(task.get('resolution') or '').strip(), area=task.get('area') or '', meeting_id=task.get('meeting_id'), note_id=task.get('note_id'), pinned=int(bool(task.get('pinned'))), created_at=task.get('created_at',stamp()), updated_at=stamp(), completed_at=(task.get('completed_at') or stamp()) if task.get('status')=='Tamamlandı' else None)
+        values = dict(title=task['title'].strip(), project_id=task.get('project_id'), kind=task.get('kind',KINDS[0]), person_id=task.get('person_id'), status=task.get('status',STATUSES[0]), priority=task.get('priority','Normal'), due_at=normalize_date(task.get('due_at'),True), planned_at=normalize_date(task.get('planned_at')), followup_at=normalize_date(task.get('followup_at')), description=task.get('description',''), resolution=(task.get('resolution') or '').strip(), progress=progress, area=task.get('area') or '', meeting_id=task.get('meeting_id'), note_id=task.get('note_id'), pinned=int(bool(task.get('pinned'))), created_at=task.get('created_at',stamp()), updated_at=stamp(), completed_at=(task.get('completed_at') or stamp()) if task.get('status')=='Tamamlandı' else None)
         before = self._snapshot('tasks', ident)
         with self._attachment_transaction(plan) as stage:
             ident = self._save('tasks',values,ident)
@@ -668,7 +687,7 @@ class Service:
 
     def copy_task(self, ident):
         """Paste a copy of a task as a new one: title marked as a copy, the same projects, type, person, priority,
-        dates, description, meeting and attachments; it starts again as To do, unpinned and without a resolution.
+        dates, description, meeting and attachments; it starts again as To do, unpinned, at 0 % and without a resolution.
         Attachments whose data is missing or damaged are left out. Returns the new task's id."""
         task = self.get('tasks', ident)
         if not task:
@@ -725,7 +744,7 @@ class Service:
                     start=max(0,position-45)
                     end=min(len(original),position+len(needle)+100)
                     snippet=('…' if start else '')+original[start:end]+('…' if end<len(original) else '')
-                    results.append(dict(kind=kind,id=row['id'],title=row[title_key],project=row.get('project_name') or '',field=caption,snippet=snippet,task_id=row.get('task_id'),meeting_id=row.get('meeting_id'),project_id=row.get('project_id')))
+                    results.append(dict(kind=kind,id=row['id'],title=row[title_key],project=row.get('project_name') or '',field=caption,snippet=snippet,task_id=row.get('task_id'),meeting_id=row.get('meeting_id'),project_id=row.get('project_id'),note_id=row.get('note_id')))
                     break
         tasks=self.tasks()
         for task in tasks:
@@ -746,7 +765,7 @@ class Service:
             meeting['date_shown']=shown_date(meeting['meeting_date'])
         collect('Toplantı',meetings,'title',[('Başlık','title'),('Gündem','agenda'),('Notlar','meeting_notes'),('Yapılacaklar','todos'),('Konum','location'),('Proje','project_name'),('Katılımcılar','participants'),('Tarih','date_shown'),('Tarih','meeting_date'),('Saat','meeting_time')])
         collect('Bilgi notu',self.notes(),'body',[('Not','body'),('Proje','project_name'),('Toplantı','meeting_title')])
-        collect('Ek dosya',self.rows('SELECT id,task_id,meeting_id,project_id,name,description FROM attachments WHERE views_of IS NULL'),'name',[('Dosya adı','name'),('Açıklama','description')])
+        collect('Ek dosya',self.rows('SELECT id,task_id,meeting_id,project_id,note_id,name,description FROM attachments WHERE views_of IS NULL'),'name',[('Dosya adı','name'),('Açıklama','description')])
         return results
 
     def recommendations(self, at=None):
@@ -801,6 +820,12 @@ class Service:
             raise ValueError(tr('Kayıt bulunamadı.'))
         self._log_change(table, ident, before, deleted=True)
 
+    def each(self, action, idents):
+        """action(ident) for each of several records chosen together in a list, in one transaction: all of them
+        change, or none (the first error undoes the others). Returns the results."""
+        with self.vault.transaction():
+            return [action(ident) for ident in idents]
+
     def delete_task(self, ident):
         """Delete a task with its project links and attachments (their keys go with the rows)."""
         with self.vault.transaction():
@@ -815,21 +840,24 @@ class Service:
             self._delete('meetings', ident)
 
     def delete_note(self, ident):
-        """Delete an info note; a task made from it is kept."""
+        """Delete an info note with its attachments; a task made from it is kept."""
         with self.vault.transaction():
             self.db.execute('UPDATE tasks SET note_id=NULL WHERE note_id=?', (ident,))
             self._delete('notes', ident)
 
-    def save_note(self, body, project=None, meeting=None, ident=None, project_ids=None):
-        """`project_ids` lists the note's projects; without it the single `project` (or none) is used."""
+    def save_note(self, body, project=None, meeting=None, ident=None, project_ids=None, attachments=None):
+        """`project_ids` lists the note's projects; without it the single `project` (or none) is used.
+        `attachments` works as in save_task (None leaves them alone)."""
         if not body.strip():
             raise ValueError(tr('Not boş olamaz.'))
         project_ids = self._project_ids({'project_ids':project_ids} if project_ids is not None else {'project_id':project}, None)
+        plan = self._attachment_plan('note_id', ident, attachments)
         before = self._snapshot('notes', ident)
-        with self.vault.transaction():
+        with self._attachment_transaction(plan) as stage:
             ident = self._save('notes',dict(body=body.strip(), project_id=project_ids[0] if project_ids else None, meeting_id=meeting),ident)
             self.db.execute('DELETE FROM note_projects WHERE note_id=?',(ident,))
             self.db.executemany('INSERT INTO note_projects(note_id,project_id) VALUES (?,?)',[(ident,pid) for pid in project_ids])
+            self._write_attachments('note_id', ident, plan, stage)
             self._log_change('notes', ident, before)
             return ident
 
@@ -857,7 +885,7 @@ class Service:
         row = self.get(table, ident) if ident else None
         if row is None:
             return None
-        owner = {'tasks': 'task_id', 'meetings': 'meeting_id', 'projects': 'project_id'}.get(table)
+        owner = {'tasks': 'task_id', 'meetings': 'meeting_id', 'projects': 'project_id', 'notes': 'note_id'}.get(table)
         people = set()
         snap = {}
         for field, kind in LOG_FIELDS[table]:
@@ -900,7 +928,7 @@ class Service:
                 entry = {key: items for key, items in (('add', [new[i] for i in new if i not in old]), ('del', [old[i] for i in old if i not in new]),
                                                        ('chg', [[old[i], new[i]] for i in new if i in old and old[i] != new[i]])) if items}
             elif before is None:   # a new record: the values it starts with, defaults left out
-                default = 1 if field == 'active' else 0 if kind == 'flag' else ''
+                default = 1 if field == 'active' else 0 if kind in ('flag', 'percent') else ''
                 entry = {'n': log_snippet(new) if kind == 'long' else new} if new not in (default, None, '') else {}
             elif old != new:
                 entry = {'o': log_snippet(old), 'n': log_snippet(new)} if kind == 'long' else {'o': old, 'n': new}

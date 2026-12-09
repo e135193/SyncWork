@@ -118,6 +118,32 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(event['summary'], 'Local change')
         self.assertFalse(self.store.conflicts())
 
+    def edit_while_syncing(self, ident, **fields):
+        """A sync whose result is saved only after the meeting was edited (it runs in the background)."""
+        snap = self.store.snapshot(); result = reconcile(snap, self.google)
+        meeting = self.s.get('meetings', ident); meeting.update(fields); self.s.save_meeting(meeting, ident=ident)
+        self.store.apply(snap, result)
+        self.assertEqual({k: self.s.get('meetings', ident)[k] for k in fields}, fields)   # the edit stays
+
+    def test_an_edit_made_while_google_also_changed_becomes_a_conflict(self):
+        event = self.remote(); self.sync()
+        ident = self.s.meetings()[0]['id']
+        event.update(summary='Remote change', etag='v2')
+        self.edit_while_syncing(ident, title='Local change')   # the sync would have imported 'Remote change'
+        self.assertEqual(self.sync()['conflicts'], 1)
+        self.assertEqual((self.s.get('meetings', ident)['title'], event['summary']), ('Local change', 'Remote change'))
+
+    def test_an_edit_made_during_a_sync_is_sent_by_the_next_one(self):
+        event = self.remote(); self.sync()
+        ident = self.s.meetings()[0]['id']
+        self.assertTrue(self.s.setting('google_sync_time'))
+        self.edit_while_syncing(ident, location='New room')   # a sync that found nothing to do
+        self.assertEqual((self.sync()['conflicts'], event['location']), (0, 'New room'))
+        meeting = self.s.get('meetings', ident); meeting['location'] = 'First room'; self.s.save_meeting(meeting, ident=ident)
+        self.edit_while_syncing(ident, location='Second room')   # a sync that sends 'First room'
+        self.assertEqual(event['location'], 'First room')
+        self.assertEqual((self.sync()['conflicts'], event['location']), (0, 'Second room'))
+
     def test_google_resolution_keeps_notes(self):
         event = self.remote(); self.sync()
         meeting = self.s.meetings()[0]; meeting.update(title='Local', meeting_notes='Keep')
@@ -337,6 +363,60 @@ class CalendarUITests(unittest.TestCase):
                 self.assertNotIn('secret', str(caught.exception))
             finally:
                 window.calendar_sync.stop(); window.timer.stop(); window.hide(); window.deleteLater(); self.app.processEvents(); vault.close()
+
+    def test_sync_runs_in_the_background_and_shows_in_the_sidebar(self):
+        import threading
+        import time
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
+        from syncwork.google_calendar import UserError
+        from syncwork.i18n import tr
+        from syncwork.ui import MainWindow
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Vault(Path(folder)/'test.wcal', 'test-password', create=True)
+            window = MainWindow(Service(vault), notifications=False)
+            controller, line = window.calendar_sync, window.sync_status
+            google, gate = FakeGoogle(), threading.Event()
+            day = now().date().isoformat()
+            google.saved['remote'] = dict(id='remote', summary='Google meeting', location='', etag='v1', organizer={'self': True},
+                                          start={'dateTime': day+'T12:00:00Z'}, end={'dateTime': day+'T13:00:00Z'})
+            def network(snapshot):
+                gate.wait(10)
+                return reconcile(snapshot, google)
+            def spin(seconds, until=lambda: False):
+                end = time.monotonic() + seconds
+                while time.monotonic() < end and not until():
+                    self.app.processEvents(); time.sleep(0.02)
+            dialog = QDialog(window); dialog.setModal(True)
+            try:
+                window.show(); self.app.processEvents()
+                self.assertTrue(line.isHidden())   # sync is off
+                controller.store.connect('user@example.test', {'id': 'calendar', 'summary': 'Calendar'}, {'refresh_token': 'x'})
+                controller.store.set_enabled(True); window.show_page(0)
+                self.assertFalse(line.isHidden()); self.assertEqual(line.detail.text(), tr('Henüz eşitlenmedi.'))
+                with patch('syncwork.calendar_ui.synchronize', network), patch.object(QMessageBox, 'warning') as warning:
+                    controller.sync(automatic=True)
+                    self.assertIsNone(QApplication.activeModalWidget())   # no wait window
+                    self.assertEqual(line.detail.text(), tr('Eşitleniyor…')); self.assertFalse(line.bar.isHidden())
+                    dialog.show()   # e.g. a meeting being edited: the result waits until it closes
+                    gate.set(); controller.job['thread'].join(10); spin(0.8)
+                    self.assertIsNotNone(controller.job); self.assertEqual(window.s.meetings(), [])
+                    dialog.close(); spin(5, lambda: controller.job is None)
+                    self.assertEqual([m['title'] for m in window.s.meetings()], ['Google meeting'])
+                    self.assertTrue(line.detail.text().startswith(tr('Son eşitleme {time}', time='')))
+                    self.assertTrue(line.bar.isHidden())
+                    def fail(snapshot): raise UserError('Test bağlantısı kurulamadı.')
+                    with patch('syncwork.calendar_ui.synchronize', fail):
+                        controller.sync(automatic=True); spin(5, lambda: controller.job is None)
+                    self.assertEqual(line.detail.text(), tr('Eşitlenemedi'))
+                    self.assertIn('Test bağlantısı kurulamadı.', line.toolTip())
+                    self.assertFalse(warning.called)   # an automatic sync shows its failure only in the sidebar
+                with patch.object(controller, 'sync') as sync:
+                    QTest.mouseClick(line, Qt.MouseButton.LeftButton)
+                sync.assert_called_once_with()
+            finally:
+                dialog.close(); controller.stop(); window.timer.stop(); window.hide(); window.deleteLater(); self.app.processEvents(); vault.close()
 
     def test_settings_switch_is_off_and_requires_connection(self):
         from PySide6.QtWidgets import QCheckBox, QMessageBox

@@ -2,15 +2,29 @@
 import threading
 import time
 
-from PySide6.QtCore import QEvent, QObject, QTimer, Qt
-from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QProgressBar, QVBoxLayout
+from PySide6.QtCore import QEvent, QObject, QTimer, Qt, Signal
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
+                               QProgressBar, QVBoxLayout)
 
 from .calendar_store import CalendarStore
 from .google_calendar import UserError, authorize, client_config, synchronize
 from .i18n import tr
+from .service import now, shown_date
 
 
 IDLE_SECONDS = 60   # an automatic sync waits until the keyboard and mouse have been quiet this long
+WORKER = {'thread': None}   # the background sync's thread: it may outlive a locked window, and no new sync starts before it ends
+OK, BUSY, PROBLEM, IDLE = '#2bc0b1', '#f2c14e', '#ff8f80', '#8fa3b8'   # colours of the sidebar line's dot
+
+
+def attempt(action, result):
+    """Run `action` (on any thread); put its value, or a message fit for the user, into `result`."""
+    try:
+        result['value'] = action()
+    except UserError as exc:   # already translated and free of codes or URLs
+        result['error'] = str(exc)
+    except Exception:
+        result['error'] = tr('Google işlemi tamamlanamadı. Kurulumu, internet bağlantısını ve hesap izinlerini kontrol edin.')
 
 
 class Activity(QObject):
@@ -32,11 +46,17 @@ class Activity(QObject):
 
 
 class CalendarController(QObject):
+    changed = Signal()   # a sync started or ended, or the switch changed: the sidebar line redraws
+
     def __init__(self, window, automatic=True):
         super().__init__(window)
         self.window = window
         self.store = CalendarStore(window.s)
-        self.running = False
+        self.running = False   # the modal wait window (Google sign-in) is open
+        self.job = None        # the background sync: its thread, snapshot and result
+        self.error = ''        # why this session's last sync failed ('' after one that succeeded)
+        self.waiting = QTimer(self)   # checks whether the background sync has ended and its result can be saved
+        self.waiting.setInterval(250); self.waiting.timeout.connect(self.finish)
         self.activity = Activity(self)
         self.timer = QTimer(self)
         self.timer.setInterval(5 * 60 * 1000)
@@ -49,11 +69,17 @@ class CalendarController(QObject):
             QTimer.singleShot(5000, self, self.automatic)
 
     def stop(self):
-        self.timer.stop(); self.retry.stop()
+        """Lock or exit: a sync still on the network is left to end, but its result is not saved (the next one repeats it safely)."""
+        self.timer.stop(); self.retry.stop(); self.waiting.stop()
+        self.job = None
+
+    def busy(self):
+        thread = WORKER['thread']
+        return self.running or self.job is not None or bool(thread and thread.is_alive())
 
     def automatic(self):
         """The timer's sync; it never interrupts: while a dialog is open or the user is typing or clicking, it waits."""
-        if not self.store.enabled() or not self.window.isVisible() or self.running:
+        if not self.store.enabled() or not self.window.isVisible() or self.busy():
             return
         if QApplication.activeModalWidget() or self.activity.idle() < IDLE_SECONDS:
             self.retry.start()
@@ -61,10 +87,10 @@ class CalendarController(QObject):
         self.sync(automatic=True)
 
     def work(self, action, text):
-        """The main window is modal-locked; network code receives no SQLite objects.
+        """A modal wait window for the Google sign-in; network code receives no SQLite objects.
         Wait for completion before closing so no callback can outlive the vault.
         """
-        if self.running:
+        if self.busy():
             return None
         class Wait(QDialog):
             def reject(self):
@@ -79,18 +105,11 @@ class CalendarController(QObject):
         message = QLabel(text); message.setWordWrap(True); message.setMinimumWidth(420); layout.addWidget(message)
         bar = QProgressBar(); bar.setRange(0, 0); layout.addWidget(bar)
         result = {}
-        def perform():
-            try:
-                result['value'] = action()
-            except UserError as exc:   # already translated and free of codes or URLs
-                result['error'] = str(exc)
-            except Exception:
-                result['error'] = tr('Google işlemi tamamlanamadı. Kurulumu, internet bağlantısını ve hesap izinlerini kontrol edin.')
         timers = [self.window.timer, self.window.view_maker.timer]
         running = [timer for timer in timers if timer.isActive()]
         for timer in running:
             timer.stop()
-        thread = threading.Thread(target=perform, daemon=True)
+        thread = threading.Thread(target=attempt, args=(action, result), daemon=True)
         thread.start()
         poll = QTimer(box); poll.setInterval(100)
         poll.timeout.connect(lambda: thread.is_alive() or box.accept()); poll.start()
@@ -150,34 +169,66 @@ class CalendarController(QObject):
         except Exception as exc:
             QMessageBox.warning(self.window, tr('Takvim eşitlemesi'), str(exc))
         checkbox.blockSignals(True); checkbox.setChecked(self.store.enabled()); checkbox.blockSignals(False)
+        self.changed.emit()
         if self.store.enabled():
             QTimer.singleShot(0, self, lambda: self.window.run(self.sync))
 
     def sync(self, automatic=False):
-        if self.running or not self.store.enabled():
+        """Synchronize in the background: the sidebar shows it and the window stays usable. Network code gets only the snapshot."""
+        if self.busy() or not self.store.enabled():
             return
         try:
             snapshot = self.store.snapshot()
-            result = self.work(lambda: synchronize(snapshot), tr('Google takvimiyle toplantılar eşitleniyor…'))
-            if result is None:
-                return
-            self.store.apply(snapshot, result)
-            status = self.window.s.setting('google_sync_status', '')
-            self.window.notify(status)
-            if not automatic or result['imported'] or result['conflicts']:   # an automatic sync redraws only when something came in
-                self.window.show_page(self.window.page_index)
-            if result['error'] and not automatic:
-                QMessageBox.warning(self.window, tr('Takvim eşitlemesi'), status)
         except Exception as exc:
-            message = str(exc)
-            self.window.s.set_setting('google_sync_status', message)
-            if not automatic:
-                QMessageBox.warning(self.window, tr('Takvim eşitlemesi'), message)
-            else:
-                self.window.notify(message)
+            self.failed(str(exc), automatic)
+            return
+        result = {}
+        thread = threading.Thread(target=attempt, args=(lambda: synchronize(snapshot), result), daemon=True)
+        self.job = dict(thread=thread, snapshot=snapshot, result=result, automatic=automatic)
+        WORKER['thread'] = thread
+        thread.start()
+        self.waiting.start()
+        self.changed.emit()
+
+    def finish(self):
+        """Save the ended sync's result once no dialog is open: one may be editing a meeting."""
+        job = self.job
+        if job is None:
+            self.waiting.stop()
+            return
+        if job['thread'].is_alive() or QApplication.activeModalWidget():
+            return
+        self.waiting.stop()
+        self.job = None
+        automatic = job['automatic']
+        try:
+            if 'error' in job['result']:
+                raise ValueError(job['result']['error'])
+            result = job['result']['value']
+            self.store.apply(job['snapshot'], result)
+        except Exception as exc:
+            self.failed(str(exc), automatic)
+            return
+        self.error = result['error']
+        self.changed.emit()
+        status = self.window.s.setting('google_sync_status', '')
+        if not automatic:
+            self.window.notify(status)
+        if not automatic or result['imported'] or result['conflicts']:   # an automatic sync redraws only when something came in
+            self.window.show_page(self.window.page_index)
+        if result['error'] and not automatic:
+            QMessageBox.warning(self.window, tr('Takvim eşitlemesi'), status)
+
+    def failed(self, message, automatic):
+        self.error = message
+        self.changed.emit()
+        self.window.s.set_setting('google_sync_status', message)
+        if not automatic:
+            QMessageBox.warning(self.window, tr('Takvim eşitlemesi'), message)
 
     def disconnect(self):
         self.store.disconnect()
+        self.changed.emit()
         self.window.show_page(self.window.page_index)
 
     def conflicts(self):
@@ -209,6 +260,53 @@ class CalendarController(QObject):
         refresh(); dialog.exec(); self.window.show_page(self.window.page_index)
 
 
+class SyncStatus(QFrame):
+    """The sidebar's calendar sync line while sync is on: running, the last sync, a failure, conflicts. A click syncs now."""
+    def __init__(self, controller):
+        super().__init__()
+        self.setObjectName('sync_status')
+        self.controller = controller
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(15, 9, 15, 9); layout.setSpacing(3)
+        self.title = QLabel(objectName='sync_title')
+        self.detail = QLabel(objectName='sync_detail'); self.detail.setWordWrap(True)
+        self.bar = QProgressBar(objectName='sync_bar'); self.bar.setRange(0, 0); self.bar.setTextVisible(False); self.bar.setFixedHeight(3)
+        for item in (self.title, self.detail, self.bar):
+            layout.addWidget(item)
+        controller.changed.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self):
+        controller, store = self.controller, self.controller.store
+        running = controller.job is not None
+        self.setVisible(running or store.enabled())
+        if self.isHidden():
+            return
+        last = controller.window.s.setting('google_sync_time', '')
+        conflicts = len(store.conflicts())
+        if running:
+            colour, text = BUSY, tr('Eşitleniyor…')
+        elif controller.error:
+            colour, text = PROBLEM, tr('Eşitlenemedi')
+        elif last:
+            colour, text = OK, tr('Son eşitleme {time}', time=last[11:] if last[:10] == now().date().isoformat() else shown_date(last))
+        else:
+            colour, text = IDLE, tr('Henüz eşitlenmedi.')
+        if conflicts and not running:
+            colour, text = PROBLEM, text + '\n' + tr('Çakışma: {count}', count=conflicts)
+        self.title.setText(f'<span style="color:{colour}">●</span>&nbsp; ' + tr('Takvim Eşitleme'))
+        self.detail.setText(text)
+        self.detail.setStyleSheet(f'color: {PROBLEM};' if colour == PROBLEM else '')
+        self.bar.setVisible(running)
+        status = controller.window.s.setting('google_sync_status', '')
+        self.setToolTip('\n'.join(filter(None, [controller.error or status, tr('Şimdi eşitlemek için tıklayın.')])))
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.controller.window.run(self.controller.sync)
+
+
 def add_settings(window, layout):
     from .ui import button, label, manual_browser
     controller = window.calendar_sync
@@ -219,7 +317,7 @@ def add_settings(window, layout):
     enabled.setObjectName('google_sync_enabled'); enabled.setChecked(store.enabled())
     enabled.toggled.connect(lambda value: controller.toggle(value, enabled))
     layout.addWidget(enabled)
-    layout.addWidget(label(tr('Aktifken uygulama açık ve kilitsiz olduğu sürece 5 dakikada bir eşitler; siz yazarken veya bir pencere açıkken araya girmez, bir dakikalık bir aradan sonra çalışır. Pasifken Google bağlantısı kurulmaz. Outlook aynı Google takvimindeki değişiklikleri gösterir.'), 'muted'))
+    layout.addWidget(label(tr('Aktifken uygulama açık ve kilitsiz olduğu sürece 5 dakikada bir arka planda eşitler ve durumunu sol menüde gösterir; siz yazarken veya bir pencere açıkken başlamaz, bir dakikalık bir aradan sonra çalışır. Pasifken Google bağlantısı kurulmaz. Outlook aynı Google takvimindeki değişiklikleri gösterir.'), 'muted'))
     layout.addWidget(label(tr('Bağlı hesap: {account} • Takvim: {calendar}', account=config.get('account', '—'), calendar=config.get('calendar_name', '—')), 'muted'))
     layout.addWidget(label(window.s.setting('google_sync_status', tr('Henüz eşitlenmedi.')), 'muted'))
     row = QHBoxLayout()

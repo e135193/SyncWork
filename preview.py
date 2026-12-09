@@ -20,6 +20,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent/'tests'))   # step_sample,
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QApplication
+from syncwork.google_calendar import canonical
+from syncwork.i18n import tr
 from syncwork.storage import Vault
 from syncwork.service import Service, now
 from syncwork.ui import AttachmentPanel, CheckCombo, Login, MainWindow, apply_language, configure_app
@@ -35,7 +37,7 @@ SAMPLE={
                      ('teklif.docx','Örnek teklif'),('malzeme-listesi.xlsx',('Parça','Adet','Konektör')),('notlar.txt','Konektör seçimi: kilitli tip.')],
               step_task='Montaj braketi',step_file='montaj-braketi.step',user='Deniz Kaya',
               kicad_task='Güç kartı PCB tasarımı',kicad_file='guc-karti.kicad_pcb',board_title='GUC KARTI v1',
-              meeting_file=('toplanti-tutanagi.pdf','Toplantı tutanağı (örnek)'),project_file=('gereksinimler.pdf','Gereksinimler (örnek)')),
+              meeting_file=('toplanti-tutanagi.pdf','Toplantı tutanağı (örnek)'),note_file=('konektor-secenekleri.pdf','Konektör seçenekleri karşılaştırması'),project_file=('gereksinimler.pdf','Gereksinimler (örnek)')),
     'en':dict(project='Power Board',project_desc='Electronic board design and verification',project2='Control Unit',project3='Test Rig',
               person=('Alex Morgan','Mechanical Design','Design Engineer','alex@example.test'),person2=('Sam Taylor','Purchasing','Purchasing Lead'),
               meeting='Design review',location='Meeting room',agenda='Connector choice and mechanical fit',
@@ -46,7 +48,7 @@ SAMPLE={
                      ('quote.docx','Sample quote'),('bill-of-materials.xlsx',('Part','Qty','Connector')),('notes.txt','Connector choice: locking type.')],
               step_task='Mounting bracket',step_file='mounting-bracket.step',user='Jordan Lee',
               kicad_task='Power board PCB layout',kicad_file='power-board.kicad_pcb',board_title='POWER BOARD v1',
-              meeting_file=('meeting-minutes.pdf','Meeting minutes (sample)'),project_file=('requirements.pdf','Requirements (sample)')),
+              meeting_file=('meeting-minutes.pdf','Meeting minutes (sample)'),note_file=('connector-options.pdf','Connector options comparison'),project_file=('requirements.pdf','Requirements (sample)')),
 }
 
 
@@ -146,14 +148,21 @@ def main():
         s.save_person(dict(zip(['name','company','role'],d['person2'])))
         meeting=s.save_meeting({'title':d['meeting'],'project_ids':[project,project2],'meeting_date':now().date().isoformat(),'meeting_time':'14:00','location':d['location'],'agenda':d['agenda'],'meeting_notes':d['meeting_notes']},[person],
                                attachments=[{'name':d['meeting_file'][0],'data':make_file(*d['meeting_file'])}])
-        note=s.save_note(d['note'],meeting=meeting,project_ids=[project,project2])
+        note=s.save_note(d['note'],meeting=meeting,project_ids=[project,project2],
+                         attachments=[{'name':d['note_file'][0],'data':make_file(*d['note_file']),'description':d['note_file'][1]}])
         s.convert_note(note,'Benim işim',due=(now()-timedelta(days=1)).isoformat(timespec='minutes'))
         at=lambda hour:now().replace(hour=hour,minute=0).isoformat(timespec='minutes')
-        task=s.save_task({'title':d['task'],'project_id':project,'area':'Elektronik','status':'Devam ediyor','priority':'Yüksek','due_at':at(17),'planned_at':at(9),'description':d['task_desc']},
+        task=s.save_task({'title':d['task'],'project_id':project,'area':'Elektronik','status':'Devam ediyor','progress':60,'priority':'Yüksek','due_at':at(17),'planned_at':at(9),'description':d['task_desc']},
                          attachments=[{'name':file,'data':make_file(file,content),'description':content if isinstance(content,str) else ''} for file,content in d['files']])
         s.save_task({'title':d['followup'],'project_id':project2,'area':'Mekanik','kind':'Takip ettiğim iş','person_id':person,'due_at':at(17),'status':'Beklemede','followup_at':at(11)})
         s.save_task({'title':d['plan'],'project_id':project,'area':'Proje','due_at':(now()+timedelta(days=2)).date().isoformat()})
         s.save_task({'title':d['done'],'project_id':project,'area':'Üretim','status':'Tamamlandı','resolution':d['resolution']})
+        synced=(now()-timedelta(minutes=3)).isoformat(timespec='minutes')
+        with vault.transaction():   # calendar sync as it looks after a sync (sidebar and Settings); no Google connection is made
+            for key,value in {'google_calendar':canonical(dict(account='user@example.com',calendar_id='primary',calendar_name=tr('İş takvimi'),credentials={})),
+                              'google_sync_enabled':'1','google_sync_time':synced,
+                              'google_sync_status':tr('Son eşitleme: {time} • Alınan: {received} • Gönderilen: {sent} • Çakışma: {conflicts}',time=synced,received=1,sent=2,conflicts=0)}.items():
+                s.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)',(key,value))
         window=MainWindow(s,notifications=False)
         window.show()
         for i,shot in enumerate(['01-overview','02-tasks','03-calendar','04-projects','05-meetings','06-people','07-settings']):
@@ -168,7 +177,7 @@ def main():
         shots.modal('09-task-attachments',(1180,760),lambda:window.edit_task(task),pdf_viewer)
         shots.modal('11-meeting',(1040,760),lambda:window.edit_meeting(meeting))
         def info_note():
-            dialog=app.activeModalWidget(); dialog.resize(720,460)
+            dialog=app.activeModalWidget(); dialog.resize(760,680)
             combo=dialog.findChild(CheckCombo,'note_projects'); combo.showPopup()
             popup=combo.view().window(); app.processEvents()
             popup.setGeometry(QRect(combo.mapTo(dialog,QPoint(0,combo.height())),QSize(combo.width(),popup.height())))   # offscreen popups have no real screen position

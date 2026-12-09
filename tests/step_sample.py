@@ -91,7 +91,7 @@ def brep_step(vertices, faces, name='parca', colors=None):
     return (header + '\n'.join(lines) + '\nENDSEC;\nEND-ISO-10303-21;\n').encode('ascii')
 
 
-def l_bracket(width=120.0, depth=80.0, height=60.0, thickness=15.0, name='l-braket', colors=None):
+def l_bracket(width=120.0, depth=80.0, height=60.0, thickness=15.0, name='l-bracket', colors=None):
     """An L-shaped prism along Y: a base plate and an upright wall at x=0. Faces 0 and 1 are the front (y=0) and
     back L; 2… the sides along the profile, starting with the bottom (z=0)."""
     w, d, h, t = width, depth, height, thickness

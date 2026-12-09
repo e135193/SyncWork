@@ -156,7 +156,15 @@ class Vault:
 
     @contextmanager
     def transaction(self):
+        if getattr(self, 'depth', 0):   # inside another one (several records changed together): that one saves or undoes it all
+            self.depth += 1
+            try:
+                yield self.conn
+            finally:
+                self.depth -= 1
+            return
         before = self.conn.serialize()
+        self.depth = 1
         try:
             yield self.conn
             self.conn.commit()
@@ -166,6 +174,8 @@ class Vault:
             self.conn.deserialize(before)
             self.configure()
             raise
+        finally:
+            self.depth = 0
 
     def change_password(self, old: str, new: str):
         validate_password(new)
@@ -246,7 +256,7 @@ CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT NOT NULL, em
 CREATE TABLE IF NOT EXISTS meetings(id INTEGER PRIMARY KEY, title TEXT NOT NULL, project_id INTEGER REFERENCES projects(id), meeting_date TEXT NOT NULL, meeting_time TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', agenda TEXT NOT NULL DEFAULT '', meeting_notes TEXT NOT NULL DEFAULT '', todos TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meeting_people(meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, person_id INTEGER REFERENCES people(id), PRIMARY KEY(meeting_id,person_id));
 CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, project_id INTEGER REFERENCES projects(id), body TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'Bilgi notu');
-CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, title TEXT NOT NULL, project_id INTEGER REFERENCES projects(id), kind TEXT NOT NULL DEFAULT 'Benim işim', person_id INTEGER REFERENCES people(id), status TEXT NOT NULL DEFAULT 'Yapılacak', priority TEXT NOT NULL DEFAULT 'Normal', due_at TEXT, planned_at TEXT, followup_at TEXT, description TEXT NOT NULL DEFAULT '', meeting_id INTEGER REFERENCES meetings(id), note_id INTEGER UNIQUE REFERENCES notes(id), pinned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completed_at TEXT, resolution TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, title TEXT NOT NULL, project_id INTEGER REFERENCES projects(id), kind TEXT NOT NULL DEFAULT 'Benim işim', person_id INTEGER REFERENCES people(id), status TEXT NOT NULL DEFAULT 'Yapılacak', priority TEXT NOT NULL DEFAULT 'Normal', due_at TEXT, planned_at TEXT, followup_at TEXT, description TEXT NOT NULL DEFAULT '', meeting_id INTEGER REFERENCES meetings(id), note_id INTEGER UNIQUE REFERENCES notes(id), pinned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completed_at TEXT, resolution TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '', progress INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS imports(source TEXT NOT NULL, entity TEXT NOT NULL, old_id INTEGER NOT NULL, new_id INTEGER NOT NULL, PRIMARY KEY(source,entity,old_id));
 CREATE INDEX IF NOT EXISTS tasks_due ON tasks(due_at);
@@ -257,7 +267,7 @@ CREATE TABLE IF NOT EXISTS meeting_projects(meeting_id INTEGER NOT NULL REFERENC
 CREATE INDEX IF NOT EXISTS meeting_projects_project ON meeting_projects(project_id);
 CREATE TABLE IF NOT EXISTS note_projects(note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE, project_id INTEGER NOT NULL REFERENCES projects(id), PRIMARY KEY(note_id,project_id));
 CREATE INDEX IF NOT EXISTS note_projects_project ON note_projects(project_id);
-CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY, file_id TEXT NOT NULL UNIQUE CHECK(length(file_id)=32 AND file_id NOT GLOB '*[^0-9a-f]*'), file_key BLOB NOT NULL CHECK(length(file_key)=32), task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE, meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, project_id INTEGER REFERENCES projects(id), kind TEXT NOT NULL CHECK(kind IN ('Resim','Dosya')), name TEXT NOT NULL, format TEXT NOT NULL DEFAULT '', size INTEGER NOT NULL CHECK(size>=0), sha256 TEXT NOT NULL CHECK(length(sha256)=64), width INTEGER, height INTEGER, thumbnail BLOB, created_at TEXT NOT NULL, pack_offset INTEGER, pack_length INTEGER, views_of INTEGER REFERENCES attachments(id) ON DELETE CASCADE, description TEXT NOT NULL DEFAULT '', CHECK((task_id IS NOT NULL)+(meeting_id IS NOT NULL)+(project_id IS NOT NULL)=1));
+CREATE TABLE IF NOT EXISTS attachments(id INTEGER PRIMARY KEY, file_id TEXT NOT NULL UNIQUE CHECK(length(file_id)=32 AND file_id NOT GLOB '*[^0-9a-f]*'), file_key BLOB NOT NULL CHECK(length(file_key)=32), task_id INTEGER REFERENCES tasks(id) ON DELETE CASCADE, meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, project_id INTEGER REFERENCES projects(id), note_id INTEGER REFERENCES notes(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('Resim','Dosya')), name TEXT NOT NULL, format TEXT NOT NULL DEFAULT '', size INTEGER NOT NULL CHECK(size>=0), sha256 TEXT NOT NULL CHECK(length(sha256)=64), width INTEGER, height INTEGER, thumbnail BLOB, created_at TEXT NOT NULL, pack_offset INTEGER, pack_length INTEGER, views_of INTEGER REFERENCES attachments(id) ON DELETE CASCADE, description TEXT NOT NULL DEFAULT '', CHECK((task_id IS NOT NULL)+(meeting_id IS NOT NULL)+(project_id IS NOT NULL)+(note_id IS NOT NULL)=1));
 CREATE INDEX IF NOT EXISTS attachments_task ON attachments(task_id);
 CREATE INDEX IF NOT EXISTS attachments_meeting ON attachments(meeting_id);
 CREATE INDEX IF NOT EXISTS attachments_project ON attachments(project_id);
@@ -265,9 +275,13 @@ CREATE TABLE IF NOT EXISTS google_links(account TEXT NOT NULL, calendar_id TEXT 
 CREATE TABLE IF NOT EXISTS change_log(id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, kind TEXT NOT NULL, record_id INTEGER, title TEXT NOT NULL DEFAULT '', changes TEXT NOT NULL DEFAULT '[]', projects TEXT NOT NULL DEFAULT '', people TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS change_log_at ON change_log(at);
 """
-SCHEMA_VERSION = '14'
-SUPPORTED_VERSIONS = tuple(str(n) for n in range(1, 15))
-ATTACHMENT_OWNERS = ('task_id', 'meeting_id', 'project_id')
+SCHEMA_VERSION = '16'
+SUPPORTED_VERSIONS = tuple(str(n) for n in range(1, 17))
+ATTACHMENT_OWNERS = ('task_id', 'meeting_id', 'project_id', 'note_id')
+ATTACHMENTS_TABLE = next(s for s in SCHEMA.split(';') if 'TABLE IF NOT EXISTS attachments(' in s)
+ATTACHMENT_INDEXES = ('attachments_task ON attachments(task_id)', 'attachments_meeting ON attachments(meeting_id)',
+                      'attachments_project ON attachments(project_id)', 'attachments_note ON attachments(note_id)',
+                      'attachments_views ON attachments(views_of)')
 
 
 def has_table(conn, name):
@@ -381,6 +395,20 @@ def seed_change_log(conn):
                      sorted(e for e in entries if e[0]))
 
 
+def rebuild_attachments(conn):
+    """Schema 16: info notes can own attachments (note_id). SQLite cannot change the table's CHECK (exactly one owner),
+    so the table is built again with the same rows: set aside, created anew, copied, dropped. A different row count or
+    a broken link stops the migration, and then nothing is saved."""
+    columns = ','.join(r[1] for r in conn.execute('PRAGMA table_info(attachments)'))
+    conn.execute('ALTER TABLE attachments RENAME TO attachments_old')   # its indexes go with it and are dropped with it
+    conn.execute(ATTACHMENTS_TABLE)
+    conn.execute(f'INSERT INTO attachments({columns}) SELECT {columns} FROM attachments_old')
+    copied, old = (conn.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] for table in ('attachments', 'attachments_old'))
+    if copied != old or conn.execute('PRAGMA foreign_key_check(attachments)').fetchone():
+        raise RuntimeError(tr('Ek kayıtları yeni yapıya aktarılamadı.'))
+    conn.execute('DROP TABLE attachments_old')
+
+
 def migrate(conn, stage=None):
     existing = conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()
     if existing and existing[0] not in SUPPORTED_VERSIONS:
@@ -402,16 +430,22 @@ def migrate(conn, stage=None):
     if not has_column(conn, 'attachments', 'views_of'):
         # schema 9: hidden records with the 3D view pictures of a STEP attachment; only adds an empty column
         conn.execute("ALTER TABLE attachments ADD COLUMN views_of INTEGER REFERENCES attachments(id) ON DELETE CASCADE")
-    conn.execute("CREATE INDEX IF NOT EXISTS attachments_views ON attachments(views_of)")
     if not has_column(conn, 'attachments', 'description'):
         # schema 11: a note the user writes about an attachment; only adds an empty column, so no backup is taken
         conn.execute("ALTER TABLE attachments ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+    if not has_column(conn, 'attachments', 'note_id'):
+        rebuild_attachments(conn)   # schema 16: attachments of info notes; initialize() backs the vault up first
+    for index in ATTACHMENT_INDEXES:   # here, not in SCHEMA: older tables lack some of the columns when SCHEMA runs
+        conn.execute(f'CREATE INDEX IF NOT EXISTS {index}')
     if not has_column(conn, 'tasks', 'area'):
         # schema 10: the area a task belongs to (Elektronik, Mekanik, …); '' for tasks saved before
         conn.execute("ALTER TABLE tasks ADD COLUMN area TEXT NOT NULL DEFAULT ''")
     if not has_column(conn, 'tasks', 'resolution'):
         # schema 8: how a completed task was resolved; only adds an empty column, so no backup is taken
         conn.execute("ALTER TABLE tasks ADD COLUMN resolution TEXT NOT NULL DEFAULT ''")
+    if not has_column(conn, 'tasks', 'progress'):
+        # schema 15: how far an in-progress task is done (0–100 %); only adds a column of zeros, so no backup is taken
+        conn.execute("ALTER TABLE tasks ADD COLUMN progress INTEGER NOT NULL DEFAULT 0")
     if not has_column(conn, 'projects', 'folder'):
         # schema 13: the folder where a project's files live; only adds an empty column, so no backup is taken
         conn.execute("ALTER TABLE projects ADD COLUMN folder TEXT NOT NULL DEFAULT ''")
@@ -441,6 +475,11 @@ def initialize(vault: Vault):
     images = has_table(vault.conn, 'task_images')
     if images:
         backup = vault.path.with_name(vault.path.stem+'.before-attachments.wcal')
+        if not backup.exists():
+            vault.backup(backup)
+    if has_table(vault.conn, 'attachments') and not has_column(vault.conn, 'attachments', 'note_id'):
+        # schema 16 builds the attachments table again (same rows, a new owner column): keep the vault as it was
+        backup = vault.path.with_name(vault.path.stem+'.before-note-attachments.wcal')
         if not backup.exists():
             vault.backup(backup)
     store = vault.attachment_store

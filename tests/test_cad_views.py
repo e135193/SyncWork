@@ -68,8 +68,8 @@ class Base(unittest.TestCase):
         self.temp.cleanup()
 
     def step_task(self,**extra):
-        task=self.s.save_task({'title':'Model',**extra},attachments=[{'name':'l-braket.step','data':STEP},{'name':'not.txt','data':b'not'}])
-        return task,next(a for a in self.s.attachments(task=task) if a['name']=='l-braket.step')
+        task=self.s.save_task({'title':'Model',**extra},attachments=[{'name':'l-bracket.step','data':STEP},{'name':'not.txt','data':b'not'}])
+        return task,next(a for a in self.s.attachments(task=task) if a['name']=='l-bracket.step')
 
 
 class DrawingTests(Base):
@@ -120,17 +120,25 @@ class DrawingTests(Base):
         with self.assertRaises(InterruptedError): cad_views.make_views(STEP,cancelled=lambda:True)
         with self.assertRaises(cad_views.ViewError): cad_views.read_bundle(b'not a zip')
 
+    def test_a_broken_pipe_stops_the_drawing_process(self):
+        from unittest.mock import MagicMock
+        process=MagicMock(returncode=None); process.communicate.side_effect=BrokenPipeError('pipe closed')
+        with patch('syncwork.cad_views.subprocess.Popen',return_value=process):
+            with self.assertRaises(cad_views.ViewError) as caught: cad_views.make_views(STEP,timeout=5)
+        process.kill.assert_called_once()   # otherwise the child would wait for its input forever
+        self.assertIn('pipe closed',str(caught.exception))
+
 
 class StorageTests(Base):
     def test_views_are_hidden_encrypted_records_that_go_with_the_step_file(self):
         task,step=self.step_task()
-        self.assertEqual([r['name'] for r in self.s.missing_cad_views()],['l-braket.step'])
+        self.assertEqual([r['name'] for r in self.s.missing_cad_views()],['l-bracket.step'])
         self.assertIsNone(self.s.cad_views(step['id']))
         self.s.save_cad_views(step['id'],bundle())
         self.s.save_cad_views(step['id'],bundle())   # a second save replaces the first
         self.assertEqual(self.s.cad_views(step['id']),bundle())
         self.assertEqual(self.s.missing_cad_views(),[])
-        self.assertEqual(sorted(a['name'] for a in self.s.attachments(task=task)),['l-braket.step','not.txt'])
+        self.assertEqual(sorted(a['name'] for a in self.s.attachments(task=task)),['l-bracket.step','not.txt'])
         self.assertEqual(self.s.attachment_stats()['count'],2)
         self.assertEqual(self.s.verify_attachments()['ok'],2)
         self.assertEqual([r['field'] for r in self.s.search_all('views')],[])
@@ -151,7 +159,7 @@ class StorageTests(Base):
             vault=Vault(Path(other)/'yeni.wcal',PASSWORD,create=True)
             try:
                 fresh=Service(vault); fresh.restore_backup(backup,PASSWORD)
-                restored=next(a for a in fresh.attachments(task=task) if a['name']=='l-braket.step')
+                restored=next(a for a in fresh.attachments(task=task) if a['name']=='l-bracket.step')
                 self.assertEqual(fresh.cad_views(restored['id']),bundle())
             finally: vault.close()
 
@@ -256,7 +264,7 @@ class ViewerTests(Base):
              patch('syncwork.ui.open_external') as external:
             open_attachment(self.window,self.s,step)
         asked.assert_called_once()
-        self.assertEqual(external.call_args[0][2],'l-braket.step')
+        self.assertEqual(external.call_args[0][2],'l-bracket.step')
         self.assertIsNone(self.s.cad_views(step['id']))
 
     def test_outdated_views_are_shown_and_drawn_again_sharper_in_the_background(self):

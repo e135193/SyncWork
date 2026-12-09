@@ -35,7 +35,7 @@ def _route(a, b):
         bend = (round(bx - (abs(dy) if dx > 0 else -abs(dy)), 3), ay)
     else:
         bend = (ax, round(by - (abs(dx) if dy > 0 else -abs(dx)), 3))
-    return [p for p in (a, bend, b) if p == a or p != a]
+    return [a, b] if bend in (a, b) else [a, bend, b]   # a straight or exactly 45° track needs no bend
 
 
 def sample_board(title='POWER BOARD v1'):

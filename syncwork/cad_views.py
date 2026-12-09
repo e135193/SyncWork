@@ -264,7 +264,11 @@ def make_views(data, timeout=TIMEOUT, cancelled=lambda: False):
     import threading
     result = {}
     def talk():
-        result['out'], result['err'] = process.communicate(bytes(data))
+        try:
+            result['out'], result['err'] = process.communicate(bytes(data))
+        except Exception as exc:   # a broken pipe, for example: the child would wait for its input forever
+            process.kill()
+            result['err'] = str(exc).encode()
     worker = threading.Thread(target=talk, daemon=True)
     worker.start()
     waited = 0.0

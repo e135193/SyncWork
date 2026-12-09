@@ -67,7 +67,7 @@ fareyi isim üzerinde tutun; çift tıklayınca o kişinin işleri İşlerim ekr
 
 <a name="isler"></a><h2>3. İşlerim</h2>
 <p><img src="images/tr/02-tasks.png" width="760"></p>
-<p>Her satırda önce işin durumu, ardından önceliği, projeleri, işin kendisi, <b>disiplini</b>, sorumlu kişi (kendi işlerinizde Ayarlar → Kullanıcı'daki adınız), son tarihi,
+<p>Her satırda önce işin durumu, <b>% ilerlemesi</b> (tamamlanan işlerde %100, girilmemişse —), ardından önceliği, projeleri, işin kendisi, <b>disiplini</b>, sorumlu kişi (kendi işlerinizde Ayarlar → Kullanıcı'daki adınız), son tarihi,
 <b>açılış</b> zamanı ve <b>kapanış</b> (tamamlanma) zamanı görünür. Listenin üstündeki disiplin filtresiyle yalnızca bir disiplinin işlerini görebilirsiniz.</p>
 <p>Listedeki bir işe <b>sağ tıklayınca</b> menü açılır: <i>Aç / Düzenle</i>, <i>Durum</i>, <i>Öncelik</i> veya <i>Disiplin</i> değiştirme, Bugün Odaklan
 bölümüne sabitleme, <i>Kopyala</i>, <i>Yapıştır</i> ve onay alındıktan sonra <i>Sil…</i>. Aynı menü bir projenin İşler sekmesinde de çalışır.</p>
@@ -90,6 +90,12 @@ yenilense de oturum boyunca korunur.</p>
 <p><b>Sütun genişlikleri:</b> Sütunlar listenin tüm genişliğini doldurur; boşluk içeriği uzun olan sütunlara paylaştırılır.
 Bir sütunu genişletmek için başlıktaki kenarını sürükleyin; diğer sütunlar daralır, ekrana sığmazsa alttaki yatay kaydırma
 çubuğuyla kaydırabilirsiniz. Başlığa sağ tıklayıp <i>Tüm sütunları içeriğe göre sığdır</i> ile başlangıç genişliklerine dönersiniz.</p>
+<p><b>Çoklu seçim:</b> Tüm listelerde <b>Ctrl</b> tuşuna basılı tutarak tıkladığınız satır seçime eklenir veya seçimden çıkar;
+<b>Shift</b> ile tıklamak iki satır arasındaki tüm satırları, <b>Ctrl+A</b> listenin tamamını seçer. Seçili satırlardan birine sağ
+tıklayınca menü seçilen tüm kayıtlara uygulanır (menünün başında kaç kaydın seçili olduğu yazar); seçimin dışındaki bir satıra
+sağ tıklamak yalnızca o satırı seçer. İşlerim'deki <i>Tamamlandı</i> ve <i>Sabitle / Kaldır</i> düğmeleri de seçili tüm işlere
+uygulanır. Toplu değişiklikler tek seferde kaydedilir: biri kaydedilemezse hiçbiri değişmez. Birden fazla satır seçiliyken
+Ctrl+C satırları sekmeyle ayrılmış olarak panoya kopyalar, Excel'e yapıştırabilirsiniz (iş listelerinde Ctrl+C işleri kopyalar).</p>
 <h3>İş eklemek ve düzenlemek</h3>
 <p><img src="images/tr/09-task-attachments.png" width="760"></p>
 <ul>
@@ -109,6 +115,8 @@ bunda <b>sorumlu personel</b> seçmek zorunludur.</li>
   <li><b>Takip zamanı:</b> takip işinde sorumluya ne zaman soracağınız.</li>
   </ul></li>
 <li><b>Bugün Odaklan bölümüne sabitle</b> işi öneri listesinin başına taşır.</li>
+<li>Durumun hemen altındaki <b>% İlerleme</b> alanına işin yüzde kaçının tamamlandığını (0–100) girersiniz. Alan yalnızca durum
+<i>Devam ediyor</i> iken yazılabilir; diğer durumlarda değer korunur ve soluk görünür. Değişiklikleri LOG kayıtlarında görürsünüz.</li>
 <li>Açıklamanın altındaki <b>Çözüm</b> alanına işin nasıl ilerlediğini, tamamlandığını veya çözüldüğünü yazarsınız. Alan durum
 <i>Devam ediyor</i> veya <i>Tamamlandı</i> iken yazılabilir; diğer durumlarda metin korunur ve soluk görünür. Genel arama bu metni
 de bulur.</li>
@@ -193,7 +201,7 @@ açıklamalar da kopyalanır ve toplantının Word çıktısında ek adının ya
 <li>Eke (açıklama hücresi dışında bir yere) <b>çift tıklayın</b> veya <b>Aç</b>'a basın. Resim, PDF, metin, STEP ve KiCad dosyaları uygulama içinde açılır; PDF'te
 yakınlaştırma ve sayfaya sığdırma vardır.</li>
 <li>Word ve Excel dosyaları bilgisayarınızdaki programla açılır. Bunun için geçici, <b>salt okunur</b> bir kopya oluşturulur;
-uygulama kilitlenince veya kapanınca silinir. Bu kopyada yaptığınız değişiklikler eke kaydedilmez. Değiştirmek
+uygulama kilitlenince veya kapanınca (çökme ya da elektrik kesintisinden sonra bir sonraki açılışta) silinir. Bu kopyada yaptığınız değişiklikler eke kaydedilmez. Değiştirmek
 isterseniz <b>Farklı Kaydet</b> ile saklayın, düzenleyin ve yeniden ekleyin.</li>
 <li><b>Farklı Kaydet</b> ekin şifresiz bir kopyasını seçtiğiniz yere kaydeder.</li>
 <li><b>Seçileni Kaldır</b> (veya Delete tuşu) eki listeden çıkarır; <b>Kaydet</b> ile kalıcı olur.</li>
@@ -241,7 +249,8 @@ projenin tüm işlerini saymaya devam eder.</li>
 <p>Bu liste içinde bulunduğunuz haftanın (Pazartesi–Pazar) bütün toplantılarını ve geçmişte kaydı tutulan toplantıları gösterir:
 SyncWork'te oluşturduklarınız ile Google Takvim'den gelip içine not, gündem, katılımcı, ek, bilgi notu veya bağlantılı iş
 eklediğiniz toplantılar. Sonraki haftaların toplantıları ve Google Takvim'den gelen boş geçmiş etkinlikler listede görünmez;
-onları Takvim ekranından açın. Henüz tarihi gelmemiş toplantılar (bugünden sonraki günler) <b>kalın</b> yazılır. Arama kutusu ve
+onları Takvim ekranından açın. Yalnızca içinde bulunulan günün toplantıları (bugüne uzanan birkaç günlük
+toplantılar dahil) <b>kalın</b> yazılır; gün değişince liste bir dakika içinde kendiliğinden güncellenir. Arama kutusu ve
 proje filtresi listeyi daraltır.</p>
 <p><img src="images/tr/05-meetings.png" width="760"></p>
 <p>Liste, toplantının tüm projelerini alt alta gösterir; <b>Tüm projeler</b> filtresi bir toplantıyı her projesinin altında bulur.
@@ -289,10 +298,13 @@ sekmesindeki <b>+ Bilgi Notu</b> boş başlar) veya Projeler sayfasında <b>+ Bi
 not “Genel / Projesiz” olur. Not, seçilen her projenin Bilgi Notları sekmesinde görünür.</li>
 <li>Toplantıdan eklenen not toplantının tüm projeleriyle, Projeler sayfasından eklenen not seçili projeyle başlar; kaydetmeden önce
 seçimi değiştirebilirsiniz.</li>
+<li>Notun altındaki <b>Ekler</b> iş penceresindeki gibi çalışır: <b>+ Dosya / Resim Ekle</b> (veya sürükleyip bırakın ya da Ctrl+V ile
+yapıştırın) ile dosya ekleyin; dosyaları açın, farklı kaydedin veya kaldırın; Açıklama hücresine çift tıklayıp dosya hakkında not
+yazın. Değişiklikler kaydedince uygulanır. Dosyalar projenin <b>Ekler</b> sekmesinde (kaynak <i>Bilgi notu</i>) ve genel aramada da görünür.</li>
 <li><b>Bana İş Oluştur</b> ve <b>Takip İşi Oluştur</b>, seçili notu notun tüm projelerine bağlı ve toplantıyla ilişkili bir işe dönüştürür.
 Her nottan bir iş oluşur; düğmeyi tekrar kullanınca o iş açılır.</li>
 <li>Bir notu düzenlemek için listede çift tıklayın. Genel arama bilgi notlarını da bulur. Bilgi notu penceresindeki <b>Sil</b>
-notu siler; nottan oluşturulan iş korunur.</li>
+notu ekleriyle birlikte siler; nottan oluşturulan iş korunur.</li>
 </ul>
 
 <a name="personel"></a><h2>8. Personel</h2>
@@ -337,7 +349,11 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 <tr><td>Bir projenin Ekleri; ek listeleri</td><td>Aç, Yeniden Adlandır…, Açıklama Yaz…</td></tr>
 <tr><td>Genel arama sonuçları</td><td>Aç</td></tr>
 </table>
-<p>Silme işlemleri her zaman önce onay ister. Projeler ve personel silinmez; bunun yerine pasife alınır.</p>
+<p><b>Birden fazla satır seçiliyken</b> (Ctrl veya Shift ile tıklayarak) menü seçilen tüm kayıtlara uygulanır: işlerde Durum,
+Öncelik, Disiplin, Sabitle, Kopyala ve Sil…; toplantılarda ve bilgi notlarında Seçilenleri Sil…; projelerde ve personelde
+Seçilenleri Pasife Al / Seçilenleri Aktif Yap; Genel Bakış, Takvim ve Bağlantılı İşler listelerinde Seçilen işleri tamamlandı olarak
+işaretle; ek listelerinde Farklı Kaydet (seçtiğiniz bir klasöre) ve Kaldır. Aç / Düzenle gibi tek kayıtlık işlemler için tek satır seçin.</p>
+<p>Silme işlemleri her zaman önce onay ister (birden fazla kayıt için tek onay). Projeler ve personel silinmez; bunun yerine pasife alınır.</p>
 
 <a name="ayarlar"></a><h2>10. Ayarlar</h2>
 <p><img src="images/tr/07-settings.png" width="760"></p>
@@ -361,7 +377,9 @@ Yedeği harici bir diske veya buluta kopyalayabilirsiniz.</li>
 <li><b>Yedekten Geri Yükle:</b> bir <i>.wcalbak</i> (veya eski <i>.wcal</i>) yedeği seçip yedeğin parolasını girin. Önce yedeğin tamamı
 denetlenir; ardından mevcut durum <i>data/backups</i> klasörüne yedeklenir ve geri yükleme yapılır. Giriş parolanız değişmez.
 Yedekte bazı ekler eksik veya hasarlıysa (ve bilgisayarda sağlam kopyaları yoksa) kaç tane olduğu söylenir ve geri kalan her şeyi
-geri yükleyebilirsiniz; bu ekler “Dosya bulunamadı” olarak görünür. Yedeğe yalnızca denetimden geçen ekler alınır.</li>
+geri yükleyebilirsiniz; bu ekler “Dosya bulunamadı” olarak görünür. Yedeğe yalnızca denetimden geçen ekler alınır: eksik veya hasarlı ek varsa
+<b>Şifreli Yedek Al</b> kaç tanesinin dışarıda kaldığını söyler. O yedek bu ekleri geri getiremez; <b>Ekleri Doğrula</b> ile
+kontrol edin ve onları hâlâ içeren eski bir yedeği saklayın.</li>
 <li><b>LOG Kayıtları (Değişiklik Geçmişi):</b> işlerde, toplantılarda, bilgi notlarında, projelerde, personelde, eklerde ve ayarlarda
 yapılan her ekleme, değişiklik ve silme, yapıldığı anda şifreli veritabanına kaydedilir. Düğme bu kayıtları en yeniden eskiye
 listeleyen bir pencere açar: her satırda zaman, kayıt türü, işlem (Eklendi, Güncellendi, Silindi), kaydın adı, neyin nasıl değiştiği
@@ -386,7 +404,8 @@ Outlook'ta Google hesabını kullananlar aynı takvimi seçmelidir. E-posta mesa
 <li><a href="https://console.cloud.google.com/">Google Cloud Console</a> üzerinde proje oluşturun ve <b>Google Calendar API</b> hizmetini etkinleştirin.</li>
 <li><b>Google Auth Platform</b> altında Branding, Audience ve Data Access bilgilerini tamamlayın. Kuruluşunuz destekliyorsa Internal, aksi halde External seçin. Testing kullanılıyorsa kendi e-posta adresinizi test kullanıcılarına ekleyin.</li>
 <li>İzinler: <code>https://www.googleapis.com/auth/calendar.events</code> ve <code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>.</li>
-<li><b>Clients → Create client → Desktop app</b> ile istemci oluşturun, JSON dosyasını indirin.</li>
+<li><b>Clients → Create client → Desktop app</b> ile istemci oluşturun, JSON dosyasını indirin. Bu dosya OAuth istemcinizi
+tanıtır; kimseyle paylaşmayın. SyncWork içeriğini şifreli kasada sakladığı için bağlandıktan sonra indirilen dosyayı silebilirsiniz.</li>
 <li>SyncWork'te <b>Google Hesabını Bağla</b> ile JSON dosyasını seçin. Tarayıcıda Google hesabınıza giriş yapıp izinleri verin, Outlook'ta kullandığınız takvimi seçin.</li>
 <li><b>Senkronizasyon aktif</b> kutusunu işaretleyin. <b>Şimdi Eşitle</b> ile elle de çalıştırabilirsiniz.</li>
 </ol>
@@ -395,16 +414,22 @@ Outlook'ta Google hesabını kullananlar aynı takvimi seçmelidir. E-posta mesa
 <h3>Neler eşitlenir?</h3>
 <p>Başlık, konum, başlangıç ve bitiş. Gündem, özel toplantı notları, projeler, dosya ekleri ve katılımcılar gönderilmez.
 İlk tarama geçmiş bir yıl ve gelecek iki yıldaki toplantıları kapsar; bağlantılı kayıtlar aralık dışında da izlenir.
-Uygulama açık ve kilitsizken beş dakikada bir çalışır; siz yazarken, tıklarken veya bir pencere açıkken araya girmez,
+Uygulama açık ve kilitsizken beş dakikada bir çalışır; siz yazarken, tıklarken veya bir pencere açıkken başlamaz,
 klavye ve fare bir dakika boşta kalınca çalışır. Pasifken Google'a bağlanmaz; normal yerel kullanım devam eder.</p>
+<p>Eşitleme pencere açmadan arka planda çalışır, siz çalışmaya devam edebilirsiniz. Açıkken sol menünün altındaki
+<b>Takvim Eşitleme</b> satırı durumu gösterir: hareketli çubukla <i>Eşitleniyor…</i>, son eşitlemenin saati, <i>Eşitlenemedi</i>
+(nedeni için üzerine gelin) veya <b>Çakışmaları İncele</b>'de bekleyen çakışma sayısı. Hemen eşitlemek için satıra tıklayın.
+Eşitleme sürerken bir toplantıyı değiştirirseniz değişikliğiniz korunur: sonraki eşitleme onu gönderir, toplantı Google'da da
+değiştiyse çakışma olarak gösterir. Bir toplantı penceresi açıksa eşitlemenin sonucu pencere kapanınca kaydedilir.</p>
 <p>Katılımcısız kişisel tekil toplantılar çift yönlü düzenlenebilir. Davetler ve tekrarlayan toplantı oturumları içeri alınır;
 değişikliklerini Outlook/Google'da yapın. Davetiye gönderilmez. İş son tarihleri ve çalışma planları bu sürümde eşitlenmez.</p>
 <p>Tüm gün toplantılarda bitiş tarihi Google'daki gibi hariçtir (bkz. <a href="#toplanti">Toplantı penceresi</a>). Google'da başlığı
 olmayan etkinlikler <i>Başlıksız toplantı</i> adıyla gelir. Google'dan gelen ve içine bir şey eklemediğiniz geçmiş etkinlikler
 Toplantı Notları listesinde değil, Takvim ekranında görünür.</p>
 <h3>Çakışma, silme ve bağlantıyı kaldırma</h3>
-<p>İki tarafta değişen toplantı <b>Çakışmaları İncele</b> ekranında bekler. Google sürümünü alın veya izin verilen kişisel
-toplantılarda yerel sürümü sonraki eşitlemede gönderin. Google iptalleri yerelde işaretlenir, takvimden çıkarılır; not ve ekler korunur.
+<p>İki tarafta değişen toplantı <b>Çakışmaları İncele</b> ekranında bekler. <b>Google sürümünü kullan</b> Google'daki
+hâli alır; <b>Yerel sürümü gönder</b> sizinkini korur ve sonraki eşitlemede Google'a gönderir. Davetler, tekrarlayan toplantılar
+ve iptaller yalnızca Google'da değiştirilebilir; bunlarda Google sürümünü kullanın. Google iptalleri yerelde işaretlenir, takvimden çıkarılır; not ve ekler korunur.
 SyncWork'te silme Google'daki etkinliği silmez ve yeniden içeri alınmasını engeller.</p>
 <p><b>Bağlantıyı Kaldır</b> yerel erişim bilgilerini siler; Google iznini Google hesabınızdan ayrıca kaldırabilirsiniz.
 Eşleştirmeler korunduğundan aynı hesap/takvime yeniden bağlanınca hiçbir toplantı ikinci kez gönderilmez. Başka bir hesap
@@ -419,7 +444,7 @@ ve onun yedeklerinde tutulur. Yedekten dönüş eşitlemeyi pasife alır; tekrar
 türleri yalnızca şifreli veritabanında durur. Kaldırılan bir ekin anahtarı silindiği için verisi okunamaz; kapladığı yer sıkıştırmayla geri kazanılır.</li>
 <li>Şifresiz dosya yalnızca şu durumlarda oluşur: <b>Word çıktısı</b>, ekler için <b>Farklı Kaydet</b> ve bir ek harici programla
 açılırken (Word, Excel, ZIP/7Z/RAR arşivleri, <b>Harici Programla Aç</b> ile CAD ve KiCad dosyaları) oluşan geçici, salt okunur
-kopya; kilitleme veya kapanışta silinir. Resim, PDF, metin, STEP görünümleri ve KiCad çizimleri yalnızca bellekte açılır.</li>
+kopya; kilitleme veya kapanışta, uygulama düzgün kapanmadıysa (çökme, elektrik kesintisi) bir sonraki açılışta silinir. Resim, PDF, metin, STEP görünümleri ve KiCad çizimleri yalnızca bellekte açılır.</li>
 <li>Takvim eşitlemesi açıksa toplantıların yalnızca başlığı, konumu, başlangıcı ve bitişi Google'a gönderilir. Google erişim
 bilgileri şifreli kasada ve yedeklerinde durur.</li>
 <li>Verilerinizi elle kopyalayacaksanız <i>data</i> klasörünün <b>tamamını</b> kopyalayın; en kolayı <b>Şifreli Yedek Al</b>'dır.</li>
@@ -428,7 +453,8 @@ bilgileri şifreli kasada ve yedeklerinde durur.</li>
 
 <a name="sss"></a><h2>13. Sık sorulan sorular</h2>
 <h3>Parolamı unuttum, ne yapabilirim?</h3>
-<p>Parola sıfırlanamaz. Hatırladığınız parolayla alınmış bir yedeğiniz varsa yeni bir kurulumda o yedeği geri yükleyebilirsiniz.</p>
+<p>Parola sıfırlanamaz. Bir yedek, alındığı sırada geçerli olan parolayla açılır: parolasını hatırladığınız bir yedeğiniz varsa
+yeni bir kurulumda yeni bir kasa oluşturup o yedeği geri yükleyebilirsiniz. Yedekten sonra yapılan değişiklikler kaybolur.</p>
 <h3>Word dosyasında yaptığım değişiklik neden eke kaydedilmedi?</h3>
 <p>Harici programla açılan kopya salt okunurdur ve eke geri yazılmaz. Dosyayı <b>Farklı Kaydet</b> ile saklayın, düzenleyin ve yeniden ekleyin.</p>
 <h3>Yeni parola oluşturdum, eklerim görünmüyor.</h3>

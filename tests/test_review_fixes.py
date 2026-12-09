@@ -48,6 +48,42 @@ class ServiceFixTests(unittest.TestCase):
         self.vault.close()
         self.temp.cleanup()
 
+    def test_a_meeting_is_held_on_the_days_from_its_date_to_its_end(self):
+        from syncwork.service import held_on
+        m=lambda **f:{'meeting_date':'2027-01-04','meeting_time':'09:00','end_at':'2027-01-04T09:30','all_day':0,'calendar_cancelled':0,**f}
+        days=lambda meeting:[held_on(meeting,f'2027-01-0{d}') for d in (3,4,5,6)]
+        self.assertEqual(days(m()),[False,True,False,False])
+        self.assertEqual(days(m(end_at='')),[False,True,False,False])   # no end: its own day
+        self.assertEqual(days(m(all_day=1,meeting_time='',end_at='2027-01-06')),[False,True,True,False])   # the end date is excluded
+        self.assertEqual(days(m(meeting_time='23:00',end_at='2027-01-05T00:00')),[False,True,False,False])   # ends at midnight
+        self.assertEqual(days(m(meeting_time='23:00',end_at='2027-01-05T01:00')),[False,True,True,False])   # runs past midnight
+        self.assertEqual(days(m(end_at='bozuk')),[False,True,False,False])
+        self.assertFalse(held_on(m(calendar_cancelled=1),'2027-01-04'))
+        saved=self.s.get('meetings',self.s.save_meeting({'title':'Tüm gün','meeting_date':'2027-01-04','all_day':True}))
+        self.assertEqual(days(saved),[False,True,False,False])
+
+    def test_task_progress_is_saved_kept_logged_and_added_to_older_vaults(self):
+        from syncwork.storage import SCHEMA_VERSION, migrate
+        from syncwork.ui import change_lines
+        task=self.s.save_task({'title':'Gömülü yazılım','status':'Devam ediyor','progress':40})
+        self.assertEqual(self.s.get('tasks',task)['progress'],40)
+        self.s.save_task({'status':'Beklemede'},task)   # other changes keep it
+        self.assertEqual(self.s.get('tasks',task)['progress'],40)
+        for wrong in (101,-5,'50',True,4.5):
+            with self.assertRaises(ValueError): self.s.save_task({'progress':wrong},task)
+        self.assertEqual(self.s.get('tasks',self.s.copy_task(task))['progress'],0)   # a copy starts again at 0
+        self.s.save_task({'status':'Devam ediyor','progress':75},task)
+        changes=[c for r in self.s.change_log()[0] for c in r['changes'] if c['f']=='progress']
+        self.assertEqual(changes,[{'f':'progress','o':40,'n':75},{'f':'progress','n':40}])   # newest first; a copy at 0 logs nothing
+        self.assertEqual(change_lines('İş',changes),['% İlerleme: %40 → %75','% İlerleme: %40'])
+        set_language('en')
+        self.assertEqual(change_lines('İş',changes[:1]),['% Progress: 40% → 75%'])
+        # a vault of schema 14 gets the column, at 0, at the next sign-in
+        conn=self.vault.conn
+        conn.execute('ALTER TABLE tasks DROP COLUMN progress'); conn.execute("UPDATE metadata SET value='14' WHERE key='schema'")
+        migrate(conn)
+        self.assertEqual((self.s.get('tasks',task)['progress'],conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()[0]),(0,SCHEMA_VERSION))
+
     def test_meeting_time_is_normalized_and_errors_are_translated(self):
         meeting=lambda time,**extra:self.s.get('meetings',self.s.save_meeting({'title':'T','meeting_date':'2026-12-03','meeting_time':time,**extra}))['meeting_time']
         self.assertEqual([meeting('9:30'),meeting('9.05'),meeting(' 14:00 '),meeting('')],['09:30','09:05','14:00',''])
@@ -221,6 +257,59 @@ class ServiceFixTests(unittest.TestCase):
         copy=self.s.copy_task(task)
         self.assertEqual([a['description'] for a in self.s.attachments(task=copy)],['Kalibrasyon raporu',''])
         with self.assertRaises(ValueError): self.s.describe_attachment(9999,'x')
+
+    def test_info_notes_have_attachments(self):
+        project=self.s.save_project({'name':'Güç Kartı'})
+        note=self.s.save_note('Ölçüm sonuçları\nayrıntılar',project_ids=[project],attachments=[{'name':'olcum.csv','data':b'V;A\n12;3\n','description':'İlk ölçüm'}])
+        files=self.s.attachments(note=note)
+        self.assertEqual([(a['name'],a['description']) for a in files],[('olcum.csv','İlk ölçüm')])
+        self.assertEqual(self.s.attachment_data(files[0]['id']),b'V;A\n12;3\n')
+        self.s.save_note('Ölçüm sonuçları',ident=note,project_ids=[project])   # attachments=None keeps them
+        self.assertEqual(len(self.s.attachments(note=note)),1)
+        listed=self.s.project_attachments(project)   # the project's Files tab lists them with the note as source
+        self.assertEqual([(a['name'],a['note_id'],a['note_body']) for a in listed],[('olcum.csv',note,'Ölçüm sonuçları')])
+        found=[r for r in self.s.search_all('ilk ölçüm') if r['kind']=='Ek dosya']
+        self.assertEqual([(r['title'],r['note_id']) for r in found],[('olcum.csv',note)])
+        self.s.describe_attachment(files[0]['id'],'Tekrar ölçüldü')
+        changes=[c for c in self.s.change_log()[0][0]['changes'] if c['f']=='attachments']
+        self.assertEqual(changes,[{'f':'attachments','chg':[['olcum.csv — İlk ölçüm','olcum.csv — Tekrar ölçüldü']]}])
+        self.s.delete_note(note)   # the attachments go with the note
+        self.assertEqual(self.s.db.execute('SELECT COUNT(*) FROM attachments').fetchone()[0],0)
+
+    def test_schema_16_builds_the_attachments_table_again_for_info_notes(self):
+        from syncwork.storage import ATTACHMENTS_TABLE, SCHEMA_VERSION, has_column, has_table
+        task=self.s.save_task({'title':'Eski iş'},attachments=[{'name':'a.txt','data':b'a','description':'not'},{'name':'v.zip','data':b'PK\x05\x06'+bytes(18)}])
+        self.s.save_meeting({'title':'Eski toplantı','meeting_date':'2026-12-01'},attachments=[{'name':'b.txt','data':b'b'}])
+        self.s.save_project({'name':'Eski proje'},attachments=[{'name':'c.txt','data':b'c'}])
+        conn=self.vault.conn
+        first,hidden=[a['id'] for a in self.s.attachments(task=task)]
+        old=ATTACHMENTS_TABLE.replace(' note_id INTEGER REFERENCES notes(id) ON DELETE CASCADE,','').replace('+(note_id IS NOT NULL)','')
+        self.assertNotEqual(old,ATTACHMENTS_TABLE)
+        with self.vault.transaction():   # the table as schema 15 had it, with a hidden STEP-views row pointing at its file
+            conn.execute('UPDATE attachments SET views_of=? WHERE id=?',(first,hidden))
+            columns=','.join(r[1] for r in conn.execute('PRAGMA table_info(attachments)') if r[1]!='note_id')
+            conn.execute('ALTER TABLE attachments RENAME TO attachments_16')
+            conn.execute(old)
+            conn.execute(f'INSERT INTO attachments({columns}) SELECT {columns} FROM attachments_16')
+            conn.execute('DROP TABLE attachments_16')
+            conn.execute("UPDATE metadata SET value='15' WHERE key='schema'")
+        self.assertFalse(has_column(conn,'attachments','note_id'))
+        before=self.s.rows('SELECT * FROM attachments ORDER BY id')
+        self.s=Service(self.vault)   # signing in again migrates
+        self.assertEqual(conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()[0],SCHEMA_VERSION)
+        after=self.s.rows('SELECT * FROM attachments ORDER BY id')
+        self.assertEqual([{k:v for k,v in row.items() if k!='note_id'} for row in after],before)   # every row, unchanged
+        self.assertFalse(has_table(conn,'attachments_old'))
+        indexes={r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='attachments'")}
+        self.assertLessEqual({'attachments_task','attachments_meeting','attachments_project','attachments_note','attachments_views'},indexes)
+        backup=Vault(self.path.with_name('test.before-note-attachments.wcal'),PASSWORD)   # the vault as it was
+        try: self.assertEqual(backup.conn.execute("SELECT value FROM metadata WHERE key='schema'").fetchone()[0],'15')
+        finally: backup.close()
+        self.assertEqual(self.s.attachment_data(first),b'a')
+        note=self.s.save_note('Yeni not',attachments=[{'name':'d.txt','data':b'd'}])
+        self.assertEqual([a['name'] for a in self.s.attachments(note=note)],['d.txt'])
+        self.s.delete_task(task)   # the links work as before: the hidden row goes with its file
+        self.assertEqual(self.s.db.execute('SELECT COUNT(*) FROM attachments WHERE id IN (?,?)',(first,hidden)).fetchone()[0],0)
 
     def test_schema_11_adds_the_description_column(self):
         from syncwork.storage import SCHEMA_VERSION, has_column, migrate
@@ -410,6 +499,83 @@ class UIFixTests(unittest.TestCase):
         QTimer.singleShot(delay,lambda:action(self.app.activeModalWidget()))
         opener()
 
+    def test_info_note_window_adds_and_removes_attachments(self):
+        from syncwork.ui import AttachmentPanel
+        folder=Path(self.temp.name)/'kaynak'; folder.mkdir()
+        (folder/'olcum.txt').write_bytes(b'12 V')
+        project=self.s.save_project({'name':'Güç Kartı'})
+        seen={}
+        def add(dialog):
+            dialog.findChild(QTextEdit).setPlainText('Ölçüm notu')
+            panel=dialog.findChild(AttachmentPanel,'note_attachments')
+            with patch('syncwork.ui.QFileDialog.getOpenFileNames',return_value=([str(folder/'olcum.txt')],'')):
+                panel.add_files()
+            dialog.submit()
+        self.modal(add,lambda:self.window.edit_note(projects=[project]))
+        note=self.s.notes()[0]['id']
+        self.assertEqual([a['name'] for a in self.s.attachments(note=note)],['olcum.txt'])
+        def remove(dialog):
+            panel=dialog.findChild(AttachmentPanel,'note_attachments')
+            seen['listed']=[panel.gallery.item(r,AttachmentPanel.NAME).text() for r in range(panel.gallery.rowCount())]
+            panel.select(0)
+            with patch('syncwork.ui.QMessageBox.question',return_value=QMessageBox.StandardButton.Yes):
+                panel.remove_selected()
+            dialog.submit()
+        self.modal(remove,lambda:self.window.edit_note(note))
+        self.assertEqual((seen['listed'],self.s.attachments(note=note)),(['olcum.txt'],[]))
+        # the project's Files tab names the note as the source
+        self.s.save_note('Ölçüm notu',ident=note,project_ids=[project],attachments=[{'name':'rapor.txt','data':b'r'}])
+        self.window.show_page(3)
+        files=self.window.findChild(QTableWidget,'project_attachments')
+        self.assertEqual((files.item(0,0).text(),files.item(0,4).text()),('rapor.txt','Bilgi notu: Ölçüm notu'))
+
+    def test_progress_can_be_typed_only_while_the_task_is_in_progress(self):
+        from PySide6.QtWidgets import QComboBox, QSpinBox
+        task=self.s.save_task({'title':'Gömülü yazılım'})
+        seen={}
+        def fields(dialog):
+            spin=dialog.findChild(QSpinBox,'task_progress')
+            return spin,next(c for c in dialog.findChildren(QComboBox) if c.findData('Devam ediyor')>=0)
+        def type_in(dialog):
+            spin,status=fields(dialog)
+            form=spin.parentWidget().layout()
+            seen['rows']=form.getWidgetPosition(spin)[0]-form.getWidgetPosition(status)[0]
+            seen['label']=form.labelForField(spin).text()
+            seen['to do']=spin.isEnabled()
+            status.setCurrentIndex(status.findData('Devam ediyor'))
+            seen['in progress']=spin.isEnabled()
+            spin.setValue(60); seen['text']=spin.text()
+            dialog.submit()
+        self.modal(type_in,lambda:self.window.edit_task(task))
+        self.assertEqual((seen['rows'],seen['label'],seen['to do'],seen['in progress'],seen['text']),(1,'% İlerleme',False,True,'%60'))
+        self.assertEqual(self.s.get('tasks',task)['progress'],60)
+        def finish(dialog):
+            spin,status=fields(dialog)
+            status.setCurrentIndex(status.findData('Tamamlandı'))
+            seen['done']=(spin.isEnabled(),spin.value())   # greyed out, the value kept
+            dialog.submit()
+        self.modal(finish,lambda:self.window.edit_task(task))
+        self.assertEqual((seen['done'],self.s.get('tasks',task)['progress']),((False,60),60))
+        from syncwork.ui import apply_language
+        apply_language('en')
+        def english(dialog):
+            spin,_=fields(dialog)
+            seen['en']=(spin.parentWidget().layout().labelForField(spin).text(),spin.text()); dialog.reject()
+        self.modal(english,lambda:self.window.edit_task(task))
+        self.assertEqual(seen['en'],('% Progress','60%'))
+
+    def test_task_lists_show_the_progress_after_the_status(self):
+        for data in [{'title':'Yarısı','status':'Devam ediyor','progress':50},{'title':'Az','status':'Devam ediyor','progress':5},
+                     {'title':'Bitti','status':'Tamamlandı','progress':30},{'title':'Başlamadı'}]:
+            self.s.save_task(data)
+        self.window.open_tasks(mode='Tümü')
+        grid=self.window.body.findChild(QTableWidget)
+        self.assertEqual([grid.horizontalHeaderItem(c).text() for c in range(3)],['Durum','% İlerleme','Öncelik'])
+        self.assertEqual({grid.item(r,4).text():grid.item(r,1).text() for r in range(grid.rowCount())},
+                         {'Yarısı':'%50','Az':'%5','Bitti':'%100','Başlamadı':'—'})   # a done task is at 100 %
+        grid.sortItems(1,Qt.SortOrder.AscendingOrder)
+        self.assertEqual([grid.item(r,4).text() for r in range(grid.rowCount())],['Az','Yarısı','Bitti','Başlamadı'])   # by number, blanks last
+
     def test_a_record_cannot_be_opened_twice_in_nested_dialogs(self):
         meeting=self.s.save_meeting({'title':'Kaynak','meeting_date':'2026-12-03'})
         task=self.s.convert_note(self.s.save_note('İş',meeting=meeting),KINDS[0])
@@ -464,9 +630,9 @@ class UIFixTests(unittest.TestCase):
         grids=lambda:{t.horizontalHeaderItem(0).text():t for t in self.window.body.findChildren(QTableWidget) if t.columnCount()}
         search=self.window.body.findChild(QLineEdit)
         search.setText('Beta'); self.app.processEvents()
-        self.assertEqual(grids()['Durum'].item(0,3).text(),'Beta işi')
+        self.assertEqual(grids()['Durum'].item(0,4).text(),'Beta işi')
         self.window.show_page(3); self.app.processEvents()   # as after saving a dialog
-        self.assertEqual((self.window.body.findChild(QLineEdit).text(),grids()['Durum'].item(0,3).text()),('Beta','Beta işi'))
+        self.assertEqual((self.window.body.findChild(QLineEdit).text(),grids()['Durum'].item(0,4).text()),('Beta','Beta işi'))
         self.window.show_page(4); self.window.show_page(3); self.app.processEvents()   # another page clears it
         self.assertEqual(self.window.body.findChild(QLineEdit).text(),'')
 
@@ -510,7 +676,7 @@ class UIFixTests(unittest.TestCase):
         cards['Geciken'].action()
         self.assertEqual(self.window.page_index,1)
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual([grid.item(r,3).text() for r in range(grid.rowCount())],['Geç kalan'])
+        self.assertEqual([grid.item(r,4).text() for r in range(grid.rowCount())],['Geç kalan'])
         self.assertEqual([t['title'] for t in self.s.tasks(mode='Bugün Son Gün')],[])
 
     def test_resolution_is_editable_for_tasks_in_progress_or_done(self):
@@ -657,12 +823,12 @@ class UIFixTests(unittest.TestCase):
         self.s.save_task({'title':'Açık iş'})
         self.window.show_page(1)
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual([grid.item(r,3).text() for r in range(grid.rowCount())],['Açık iş'])   # open tasks by default
+        self.assertEqual([grid.item(r,4).text() for r in range(grid.rowCount())],['Açık iş'])   # open tasks by default
         self.window.open_tasks(mode='Tümü')
         grid=self.window.body.findChild(QTableWidget)
-        rows={grid.item(r,3).text():[grid.item(r,c).text() for c in range(grid.columnCount())] for r in range(grid.rowCount())}
-        self.assertEqual(rows['Biten'],['Tamamlandı','Yüksek','Genel','Biten','—','Ben','—','02.11.2026 08:15','05.11.2026 16:40'])
-        self.assertEqual((rows['Açık iş'][1],rows['Açık iş'][8]),('Normal','—'))   # not closed yet
+        rows={grid.item(r,4).text():[grid.item(r,c).text() for c in range(grid.columnCount())] for r in range(grid.rowCount())}
+        self.assertEqual(rows['Biten'],['Tamamlandı','%100','Yüksek','Genel','Biten','—','Ben','—','02.11.2026 08:15','05.11.2026 16:40'])
+        self.assertEqual((rows['Açık iş'][1],rows['Açık iş'][2],rows['Açık iş'][9]),('—','Normal','—'))   # no progress typed, not closed yet
 
     def test_right_click_menu_on_task_lists(self):
         task=self.s.save_task({'title':'Menülü iş'})
@@ -748,11 +914,11 @@ class UIFixTests(unittest.TestCase):
         self.assertEqual(self.s.get('tasks',task)['area'],'Elektronik')
         self.window.show_page(1)
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual(sorted((grid.item(r,3).text(),grid.item(r,4).text()) for r in range(grid.rowCount())),[('Kart tasarımı','Elektronik'),('Kutu','Mekanik')])
+        self.assertEqual(sorted((grid.item(r,4).text(),grid.item(r,5).text()) for r in range(grid.rowCount())),[('Kart tasarımı','Elektronik'),('Kutu','Mekanik')])
         area=next(c for c in self.window.body.findChildren(QComboBox) if c.findData('Üretim')>=0)
         area.setCurrentIndex(area.findData('Mekanik'))
         grid=self.window.body.findChild(QTableWidget)
-        self.assertEqual([grid.item(r,3).text() for r in range(grid.rowCount())],['Kutu'])
+        self.assertEqual([grid.item(r,4).text() for r in range(grid.rowCount())],['Kutu'])
         self.window.show_page(1)   # the filter is kept after a refresh
         self.assertEqual(self.window.body.findChild(QTableWidget).rowCount(),1)
         self.assertEqual([t['title'] for t in self.s.tasks(area='Elektronik')],['Kart tasarımı'])
@@ -774,7 +940,7 @@ class UIFixTests(unittest.TestCase):
         ali=self.s.save_person({'name':'Ali'})
         mine=self.s.save_task({'title':'Kendi işim'})
         self.s.save_task({'title':'Ali işi','kind':KINDS[1],'person_id':ali})
-        responsible=lambda:{self.window.body.findChild(QTableWidget).item(r,3).text():self.window.body.findChild(QTableWidget).item(r,5).text()
+        responsible=lambda:{self.window.body.findChild(QTableWidget).item(r,4).text():self.window.body.findChild(QTableWidget).item(r,6).text()
                             for r in range(self.window.body.findChild(QTableWidget).rowCount())}
         self.window.show_page(1)
         self.assertEqual(responsible(),{'Kendi işim':'Ben','Ali işi':'Ali'})
@@ -852,7 +1018,8 @@ class UIFixTests(unittest.TestCase):
         widgets=[item.widget() for item in items]
         self.assertEqual(widgets.index(self.window.nav[-1]),widgets.index(self.window.nav[-2])+1)   # Ayarlar right after Personel
         self.assertEqual([self.window.nav[-2].text(),self.window.nav[-1].text()],['Personel','Ayarlar'])
-        self.assertIsNotNone(items[-1].spacerItem())   # the space is below the buttons
+        self.assertIsNotNone(items[widgets.index(self.window.nav[-1])+1].spacerItem())   # the space is below the buttons
+        self.assertIs(widgets[-1],self.window.sync_status)   # and the calendar sync line at the bottom
         self.assertEqual([b for b in self.window.findChildren(QPushButton) if 'Kilitle' in b.text()],[])
         self.assertTrue(any(s.key().toString()=='Ctrl+L' for s in self.window.shortcuts))
 
@@ -916,8 +1083,8 @@ class UIFixTests(unittest.TestCase):
         for title,status in [('A işi','Tamamlandı'),('B işi','Yapılacak'),('C işi','Tamamlandı'),('D işi','Devam ediyor')]:
             self.s.save_task({'title':title,'status':status,'project_ids':[project]})
         self.window.show_page(3); self.app.processEvents()
-        grid=next(g for g in self.window.body.findChildren(QTableWidget) if g.columnCount()==9)
-        titles=lambda:[grid.item(r,3).text() for r in range(grid.rowCount())]
+        grid=next(g for g in self.window.body.findChildren(QTableWidget) if g.columnCount()==10)
+        titles=lambda:[grid.item(r,4).text() for r in range(grid.rowCount())]
         done=lambda:[grid.item(r,0).text()=='Tamamlandı' for r in range(grid.rowCount())]
         self.assertEqual(done(),[False,False,True,True])
         for column in (3,0):   # task title, then status, both directions
@@ -948,6 +1115,46 @@ class UIFixTests(unittest.TestCase):
         self.modal(change,self.window.edit_meeting)
         self.assertEqual(seen,{'timed':'2027-01-04 15:30','longer':'2027-01-05 16:30','all_day':'2027-01-09'})
         self.assertEqual(len(self.s.meetings()),1)
+
+    def test_a_short_meeting_keeps_its_length_and_an_imported_bad_time_still_opens(self):
+        from PySide6.QtWidgets import QDateEdit, QDateTimeEdit
+        short=self.s.save_meeting({'title':'Kısa','meeting_date':'2027-01-04','meeting_time':'09:00','end_at':'2027-01-04T09:30'})
+        odd=self.s.save_meeting({'title':'Eski','meeting_date':'2027-01-04','meeting_time':'10:00'})
+        with self.s.vault.transaction():   # the old meeting app allowed any text; import_legacy keeps it
+            self.s.db.execute("UPDATE meetings SET meeting_time='14:00 - 15:00' WHERE id=?",(odd,))
+        seen={}
+        def move(dialog):
+            dialog.findChild(QDateEdit).setDate(QDate(2027,1,5))
+            seen['end']=dialog.findChild(QDateTimeEdit,'meeting_end').dateTime().toString('yyyy-MM-dd HH:mm')
+            dialog.confirm_close=None; dialog.reject()
+        self.modal(move,lambda:self.window.edit_meeting(short))
+        def opened(dialog):
+            seen['odd']=dialog.findChild(QLineEdit,'meeting_title').text()
+            dialog.confirm_close=None; dialog.reject()
+        self.modal(opened,lambda:self.window.edit_meeting(odd))
+        self.assertEqual(seen,{'end':'2027-01-05 09:30','odd':'Eski'})   # half an hour stays half an hour
+
+    def test_ctrl_s_keeps_an_attachment_description_still_being_typed(self):
+        from syncwork.ui import AttachmentPanel
+        task=self.s.save_task({'title':'Ekli iş'},attachments=[{'name':'not.txt','data':b'metin'}])
+        def type_and_save(dialog):
+            panel=dialog.findChild(AttachmentPanel); item=panel.gallery.item(0,panel.NOTE)
+            panel.gallery.setCurrentItem(item); panel.gallery.editItem(item)
+            panel.gallery.viewport().findChild(QLineEdit).setText('Son sürüm')   # the cell editor is still open
+            try: dialog.submit()
+            finally: dialog.reject()   # never leaves the test waiting on an open window
+        self.modal(type_and_save,lambda:self.window.edit_task(task))
+        self.assertEqual(self.s.attachments(task=task)[0]['description'],'Son sürüm')
+
+    def test_a_menu_does_not_change_a_task_whose_window_is_open_behind(self):
+        task=self.s.save_task({'title':'Açık pencere'})
+        def complete(dialog):
+            with patch('syncwork.ui.QMessageBox.information') as told:
+                self.window.update_tasks([task],status='Tamamlandı')   # e.g. from the source meeting's linked tasks
+            self.assertEqual(told.call_count,1)
+            dialog.reject()
+        self.modal(complete,lambda:self.window.edit_task(task))
+        self.assertEqual(self.s.get('tasks',task)['status'],'Yapılacak')
 
     def test_this_week_panel_runs_from_tomorrow_to_sunday(self):
         from datetime import datetime
