@@ -219,11 +219,12 @@ hücreler kayıtlı değerleri silmez). Kişiler silinmez, pasife alınır. Bir 
 
 ### E-posta ile gönderme
 
-İşler, toplantılar, projeler ve bilgi notları ekleriyle birlikte, doğrudan SyncWork'ten Microsoft 365 hesabınızla
+İşler, toplantılar, projeler ve bilgi notları ekleriyle birlikte, doğrudan SyncWork'ten Google hesabınızla (Gmail)
 gönderilebilir (pencerelerde **E-posta ile Gönder**, listelerin sağ tık menüsünde **E-posta ile Gönder…**; bir kişide
 **E-posta Gönder…** açık işlerini listeler). Metin kayıttan hazırlanır ve değiştirilebilir; toplantının katılımcıları alıcı
-olarak gelir, gönderilecek ekleri işaretlersiniz. Ekler dosyaya yazılmadan bellekten gönderilir; e-posta Outlook'taki
-Gönderilmiş Öğeler'de görünür. Bir kez uygulama kaydı gerekir; adımlar kılavuzun **E-posta ile gönderme** bölümündedir.
+olarak gelir, gönderilecek ekleri işaretlersiniz. Ekler dosyaya yazılmadan bellekten gönderilir; e-posta Gmail'deki (ve aynı
+hesaba bağlı Outlook'taki) Gönderilmiş klasöründe görünür. Takvim eşitlemesinin Google Cloud projesinde bir kez Gmail API'yi
+etkinleştirmek ve `gmail.send` iznini eklemek gerekir; adımlar kılavuzun **E-posta ile gönderme** bölümündedir.
 
 <p align="center"><img src="syncwork/manual/images/tr/17-email.png" alt="E-posta penceresi" width="640"></p>
 
@@ -423,7 +424,8 @@ Dosya başlığı da doğrulanır; yanlış parola veya değiştirilmiş içerik
 Kaydetme şifreli geçici dosya + atomik değiştirme kullanır. Kaydetme başarısızsa
 bellekteki değişiklik geri alınır. Aynı kasayı iki süreç açamaz.
 
-E-posta ile gönderme isteğe bağlıdır: oturum tarayıcıda açılır (PKCE'li OAuth), parola SyncWork'e girmez; yalnızca
+E-posta ile gönderme isteğe bağlıdır: oturum tarayıcıda açılır (PKCE'li OAuth), parola SyncWork'e girmez, `gmail.send` izni
+postaları okuyamaz; yalnızca
 oturum yenileme anahtarı şifreli veritabanında saklanır, ekler bellekten gönderilir. E-postanın kendisi şifresizdir.
 
 Bu, diskteki uygulama verisini korur; açık oturumun RAM'i, işletim sistemi
@@ -486,8 +488,8 @@ görüntülerini örnek verilerle yeniden üretir; gerçek veritabanını açmaz
 
 Kaynaklar: `syncwork/storage.py` şifreleme, atomik kayıt ve şema geçişleri;
 `attachments.py` ek dosyası şifrelemesi, tür denetimi, geçici kopyalar;
-`service.py` iş kuralları, ekler, yedekleme, aktarım; `mail.py` ve `mail_ui.py` Microsoft 365 ile
-e-posta gönderimi (oturum, Graph, e-posta penceresi); `ui.py`
+`service.py` iş kuralları, ekler, yedekleme, aktarım; `mail.py` ve `mail_ui.py` Gmail ile
+e-posta gönderimi (Google oturumu, Gmail API, e-posta penceresi); `ui.py`
 PySide6 arayüzü ve görüntüleyiciler; `cad_views.py` STEP 3B görünümleri (ayrı süreçte);
 `kicad_view.py` KiCad olmadan şema, kart ve footprint çizimi; `i18n.py` ve `lang_en.py` arayüz dili;
 `manual/` kullanım kılavuzu (HTML + ekran görüntüleri); `assets/` logo ve ikon

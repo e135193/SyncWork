@@ -115,11 +115,12 @@ keep saved values) and made inactive instead of deleted. Right-click a person to
 
 ### Sending by e-mail
 
-Tasks, meetings, projects and info notes can be sent with their attachments from your Microsoft 365 account, straight from
+Tasks, meetings, projects and info notes can be sent with their attachments from your Google account (Gmail), straight from
 SyncWork (**Send by E-mail** in the windows, **Send by E-mail…** in the lists' right-click menu; **Send E-mail…** on a person
 lists their open tasks). The text is made from the record and can be edited; a meeting's participants are filled in as
 recipients, and you tick the attachments to send. Attachments go from memory, never through a file; the e-mail appears in
-Outlook's Sent Items. It needs a one-time app registration, see [E-mail sending setup](#e-mail-sending-microsoft-365).
+Gmail's Sent folder (and in Outlook connected to the same account). It needs the Gmail API enabled once, see
+[E-mail sending setup](#e-mail-sending-gmail).
 
 <p align="center"><img src="syncwork/manual/images/en/17-email.png" alt="The e-mail window" width="640"></p>
 
@@ -176,7 +177,7 @@ addition, change and deletion with its time and what changed, filtered by date, 
 | Writes | Every save re-encrypts and atomically replaces the file; a failed write rolls back the in-memory change |
 | Attachments | All in one file, `data/work_calendar.attachments.bin`: each attachment is a separate append-only record encrypted with its own random 256-bit key, which is kept inside the encrypted database together with the record's position; tampering is detected, moved records are found again by scanning, and removed records (unreadable once their key is deleted) are reclaimed by compaction |
 | Viewing | Images, PDFs and text are decrypted in memory only; Word/Excel use a temporary read-only copy that is deleted on lock or exit |
-| E-mail | Optional, through your Microsoft 365 account (OAuth with PKCE in the browser; the password never reaches SyncWork). Only the refresh token is kept, inside the encrypted database; attachments are sent from memory. The e-mail itself is not encrypted |
+| E-mail | Optional, through your Google account (OAuth with PKCE in the browser; the password never reaches SyncWork; the `gmail.send` permission cannot read mail). Only the refresh token is kept, inside the encrypted database; attachments are sent from memory. The e-mail itself is not encrypted |
 | Backups | `.wcalbak` bundles the encrypted database and a pack with the attachments it references; old backups keep their original password and older backup formats still restore |
 
 The application cannot protect an unlocked session's memory, the OS page file or hibernation file, or screenshots. Consider
@@ -296,21 +297,21 @@ to several projects, keep every existing link and take no backup, so the folder 
 
 ## Development
 
-### E-mail sending (Microsoft 365)
+### E-mail sending (Gmail)
 
-Sending by e-mail is set up under **Settings → E-mail Sending (Microsoft 365)** and uses Microsoft Graph with only the standard
-library (`syncwork/mail.py`). No client ID is bundled; register one once in Microsoft Entra:
+Sending by e-mail is set up under **Settings → E-mail Sending (Gmail)** and uses the Gmail API with only the standard library
+(`syncwork/mail.py`). It signs in with the same Google Cloud **Desktop app** OAuth client as the calendar sync below (reused
+when the calendar is connected, otherwise its JSON file is chosen). In that Google Cloud project, once:
 
-1. [entra.microsoft.com](https://entra.microsoft.com) → **Applications → App registrations → New registration**, name *SyncWork*,
-   *Accounts in this organizational directory only*.
-2. **Redirect URI**: platform *Public client/native (mobile & desktop)*, `http://localhost` (Microsoft ignores the port of a
-   localhost address, so SyncWork's loopback listener can use any free one).
-3. **API permissions → Microsoft Graph → Delegated**: `Mail.ReadWrite` (drafts and attachments over 3 MB), `Mail.Send`,
-   `offline_access`, `User.Read`. Grant admin consent if users may not consent themselves.
-4. Enter the **Application (client) ID** and **Directory (tenant) ID** in Settings and click **Connect Microsoft Account**.
+1. **APIs & Services → Library**: enable **Gmail API**.
+2. **Google Auth Platform → Data Access**: add the scope `https://www.googleapis.com/auth/gmail.send` (send only; SyncWork cannot
+   read mail). SyncWork also asks for `openid` and `email`, to show the account's address.
+3. **Audience**: *Internal* for a Google Workspace account (no seven-day expiry of the sign-in in *Testing*). A Workspace
+   administrator may need to allow the app under API controls.
+4. Click **Connect Gmail Account** in Settings and accept the permissions in the browser.
 
-Each e-mail is a draft: files under 3 MB are added in one request, larger ones (up to 150 MB) through an upload session, then the
-draft is sent; a failed or cancelled send deletes it. Exchange Online's default message limit is 35 MB.
+The message (plain text and attachments) is built in memory and uploaded in one `message/rfc822` request; Gmail keeps it in Sent.
+Gmail's attachment limit is 25 MB.
 
 ### Google Calendar / Outlook synchronization
 
@@ -368,7 +369,7 @@ explicitly enabled again. No live Google connection is possible until the OAuth 
 | `syncwork/storage.py` | Encrypted in-memory vault, atomic writes, schema migrations |
 | `syncwork/attachments.py` | Attachment encryption, file type checks, temporary copies |
 | `syncwork/service.py` | Business rules, attachments, backup/restore, imports |
-| `syncwork/mail.py`, `mail_ui.py` | E-mail through Microsoft 365 (sign-in, Graph sending) and its compose window and Settings section |
+| `syncwork/mail.py`, `mail_ui.py` | E-mail through Gmail (Google sign-in, Gmail API sending) and its compose window and Settings section |
 | `syncwork/ui.py` | PySide6 interface, attachment list, image/PDF/text/STEP/KiCad viewers |
 | `syncwork/cad_views.py` | STEP 3D views, drawn in a separate process (cascadio, trimesh) |
 | `syncwork/kicad_view.py` | KiCad schematic, board and footprint drawing without KiCad |
@@ -376,7 +377,7 @@ explicitly enabled again. No live Google connection is possible until the OAuth 
 | `syncwork/manual/` | In-app user guide (HTML) and its screenshots |
 | `syncwork/assets/` | Logo and icons (SVG, `syncwork.ico` with the mark, `logo.ico` with the whole logo), made by `logo/make_logo.py`: change the colours at the top of that script and run it |
 | `preview.py` | Renders screenshots from throwaway sample data |
-| `tests/` | `test_application.py` (storage, attachment pack, migrations, backups, multi-project links, sorting, translations, UI), `test_review_fixes.py` (regression tests), `test_context_menus.py`, `test_cad_views.py`, `test_kicad_view.py`, `test_mail.py` (e-mail against a fake Microsoft server) |
+| `tests/` | `test_application.py` (storage, attachment pack, migrations, backups, multi-project links, sorting, translations, UI), `test_review_fixes.py` (regression tests), `test_context_menus.py`, `test_cad_views.py`, `test_kicad_view.py`, `test_mail.py` (e-mail against a fake Google server) |
 | `main.spec` | PyInstaller spec for the one-file `SyncWork.exe`: bundles the assets and the manual, `logo.ico` as its icon, the version resource from `syncwork/__init__.py` |
 
 **Translations:** user-facing text is written in Turkish and wrapped in `tr('…')`. Add the English text to

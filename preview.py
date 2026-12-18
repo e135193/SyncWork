@@ -172,8 +172,8 @@ def main():
                               'google_sync_enabled':'1','google_sync_time':synced,
                               'google_sync_status':tr('Son eşitleme: {time} • Alınan: {received} • Gönderilen: {sent} • Çakışma: {conflicts}',time=synced,received=1,sent=2,conflicts=0)}.items():
                 s.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)',(key,value))
-            sender=dict(client_id='00000000-0000-0000-0000-000000000000',tenant='organizations',refresh_token='preview',address='user@example.com',name=d['user'])
-            for key,value in {'mail_account':json.dumps(sender),'mail_address':sender['address'],'mail_client_id':sender['client_id']}.items():   # e-mail as when connected; nothing is sent
+            sender=dict(client_id='preview.apps.googleusercontent.com',client_secret='preview',refresh_token='preview',address='user@example.com',name=d['user'])
+            for key,value in {'mail_account':json.dumps(sender),'mail_address':sender['address']}.items():   # e-mail as when connected; nothing is sent
                 s.db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)',(key,value))
         updater.set_source(folder,tr(r'\\sunucu\paylaşım\SyncWork'))   # a sample update folder, not the default network drive
         window=MainWindow(s,notifications=False)
