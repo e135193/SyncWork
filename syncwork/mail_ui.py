@@ -1,4 +1,4 @@
-"""E-posta ile gönderme: the texts made from records, the compose window and the Settings section (Microsoft 365).
+"""E-posta ile gönderme: the texts made from records, the compose window and the Settings section (Gmail).
 
 The network work (`mail.authorize`, `mail.send`) runs in a thread under a modal window with Vazgeç; it gets plain values
 (the account, the text, the attachments' bytes) and nothing of the vault. The account, with its refresh token, is kept in
@@ -15,10 +15,8 @@ from . import mail
 from .i18n import tr
 from .service import KINDS, shown_date
 
-ACCOUNT = 'mail_account'    # the connected account: JSON {client_id, tenant, refresh_token, address, name}
+ACCOUNT = 'mail_account'    # the connected account: JSON {client_id, client_secret, refresh_token, address, name}
 ADDRESS = 'mail_address'    # its address, a logged setting, so connecting and disconnecting show in the LOG
-CLIENT = 'mail_client_id'   # the app registration's application (client) ID, kept after a disconnect
-TENANT = 'mail_tenant'      # its tenant (directory) ID or domain; '' = any work or school account
 RULE = '-' * 40             # between the tasks of a list
 
 
@@ -210,7 +208,7 @@ def wait(window, parent, title, text, work):
     def tick():
         if state['total'] and not state['stop']:
             bar.setRange(0, 1000); bar.setValue(int(state['done'] * 1000 / state['total']))
-            message.setText(tr('Ekler gönderiliyor… {done} / {total}', done=format_size(state['done']), total=format_size(state['total'])))
+            message.setText(tr('E-posta gönderiliyor… {done} / {total}', done=format_size(state['done']), total=format_size(state['total'])))
         if not thread.is_alive():
             box.done(QDialog.DialogCode.Accepted)
     poll = QTimer(box); poll.setInterval(100); poll.timeout.connect(tick)
@@ -265,7 +263,7 @@ def pick_people(parent, s, field):
 
 class Compose(QDialog):
     """The compose window: Kimden, Kime, Bilgi, Konu, the text made from the record (editable) and its attachments to
-    tick; Gönder sends it from the connected Microsoft 365 account."""
+    tick; Gönder sends it from the connected Google account."""
     def __init__(self, window, parent, draft, sender):
         super().__init__(parent)
         from .ui import allow_maximize, button, format_size, label, shortcut
@@ -303,7 +301,7 @@ class Compose(QDialog):
             layout.addWidget(label(tr('Ekler'), 'subheading')); layout.addWidget(self.files); layout.addWidget(self.total)
         self.files.itemChanged.connect(lambda *_: self.count())
         layout.addWidget(label(tr('E-posta şifresiz gönderilir: alıcılar ve posta sunucuları metni ve ekleri okuyabilir. '
-                                  'Gönderilen e-posta Outlook’taki Gönderilmiş Öğeler klasöründe de görünür.'), 'muted'))
+                                  'Gönderilen e-posta Gmail’deki (ve aynı hesaba bağlı Outlook’taki) Gönderilmiş klasöründe de görünür.'), 'muted'))
         send = button(tr('Gönder'), self.send, True)   # objectName 'primary' styles it; tests find it by its text
         close = button(tr('Vazgeç'), self.reject)
         row = QHBoxLayout(); row.addStretch(); row.addWidget(send); row.addWidget(close); layout.addLayout(row)
@@ -359,7 +357,7 @@ def compose(window, parent, kind, idents):
     sender = account(window.s)
     if not sender:
         QMessageBox.information(parent, tr('E-posta hesabı bağlı değil'),
-                                tr('E-posta göndermek için önce Ayarlar → E-posta Gönderimi bölümünden Microsoft 365 hesabınızı bağlayın.'))
+                                tr('E-posta göndermek için önce Ayarlar → E-posta Gönderimi bölümünden Google hesabınızı bağlayın.'))
         return False
     try:
         draft = BUILDERS[kind](window.s, list(idents))
@@ -372,24 +370,37 @@ def compose(window, parent, kind, idents):
     return sent[0]
 
 
-# ---- Settings → E-posta Gönderimi ------------------------------------------------------------------------------------
+# ---- Settings → E-posta Gönderimi -----------------------------------------------------------------------------------
 
-def connect(window, client_id, tenant):
-    client_id, tenant = mail.settings(client_id, tenant)
-    value = wait(window, window, tr('Microsoft Hesabını Bağla'),
-                 tr('Tarayıcıda Microsoft 365 hesabınızı seçip izinleri onaylayın. Bu pencere en fazla 3 dakika bekler.'),
-                 lambda progress, cancelled: mail.authorize(client_id, tenant, cancelled=cancelled))
+def google_client(window):
+    """The Google Cloud "Desktop app" client to sign in with: the calendar sync's when it is connected, else one picked from
+    its JSON file. (client_id, client_secret), or None when no file was chosen."""
+    from PySide6.QtWidgets import QFileDialog
+    from .calendar_store import CalendarStore
+    known = CalendarStore(window.s).config().get('credentials') or {}
+    if known.get('client_id') and known.get('client_secret'):
+        return known['client_id'], known['client_secret']
+    path, _ = QFileDialog.getOpenFileName(window, tr('Google OAuth istemci dosyasını seçin'), '', 'JSON (*.json)')
+    return mail.client_file(path) if path else None
+
+
+def connect(window):
+    client = google_client(window)
+    if not client:
+        return
+    value = wait(window, window, tr('Gmail Hesabını Bağla'),
+                 tr('Tarayıcıda Google hesabınızı seçip e-posta gönderme iznini onaylayın. Bu pencere en fazla 3 dakika bekler.'),
+                 lambda progress, cancelled: mail.authorize(*client, cancelled=cancelled))
     if not value:
         return
     s = window.s
-    s.each(lambda pair: s.set_setting(*pair), [(CLIENT, client_id), (TENANT, '' if tenant == mail.DEFAULT_TENANT else tenant),
-                                               (ACCOUNT, json.dumps(value)), (ADDRESS, value['address'])])
+    s.each(lambda pair: s.set_setting(*pair), [(ACCOUNT, json.dumps(value)), (ADDRESS, value['address'])])
     window.notify(tr('E-posta hesabı bağlandı: {address}', address=value['address']))
     window.show_page(window.page_index)
 
 
 def disconnect(window):
-    if QMessageBox.question(window, tr('Bağlantıyı Kaldır'), tr('Microsoft 365 hesabının bağlantısı kaldırılsın mı? E-posta göndermek için hesabı yeniden bağlamanız gerekir.'),
+    if QMessageBox.question(window, tr('Bağlantıyı Kaldır'), tr('E-posta hesabının bağlantısı kaldırılsın mı? E-posta göndermek için hesabı yeniden bağlamanız gerekir.'),
                             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
         return
     s = window.s
@@ -409,25 +420,18 @@ def show_help(window):
 
 def add_settings(window, layout):
     from .ui import button, label
-    s = window.s
-    sender = account(s)
-    layout.addWidget(label(tr('E-posta Gönderimi (Microsoft 365)'), 'subheading'))
+    sender = account(window.s)
+    layout.addWidget(label(tr('E-posta Gönderimi (Gmail)'), 'subheading'))
     layout.addWidget(label(tr('Bağlı hesap: {address}', address=sender.get('address') or '—') if sender else tr('Bağlı hesap yok.'), 'muted'))
-    form = QFormLayout()
-    client = QLineEdit(s.setting(CLIENT, '')); client.setObjectName('mail_client_id')
-    client.setPlaceholderText('00000000-0000-0000-0000-000000000000'); client.setMaximumWidth(420)
-    tenant = QLineEdit(s.setting(TENANT, '')); tenant.setObjectName('mail_tenant'); tenant.setMaximumWidth(420)
-    tenant.setPlaceholderText(tr('Dizin (kiracı) kimliği veya alan adı'))
-    form.addRow(tr('Uygulama (istemci) kimliği'), client); form.addRow(tr('Kiracı'), tenant)
-    layout.addLayout(form)
     row = QHBoxLayout()
-    join = button(tr('Microsoft Hesabını Bağla'), lambda: window.run(lambda: connect(window, client.text(), tenant.text()))); join.setObjectName('mail_connect')
+    join = button(tr('Gmail Hesabını Bağla'), lambda: window.run(lambda: connect(window))); join.setObjectName('mail_connect')
     row.addWidget(join)
     leave = button(tr('Bağlantıyı Kaldır'), lambda: disconnect(window)); leave.setObjectName('mail_disconnect'); leave.setEnabled(bool(sender))
     row.addWidget(leave)
     row.addWidget(button(tr('E-posta Kurulumu'), lambda: show_help(window)))
     row.addStretch(); layout.addLayout(row)
-    layout.addWidget(label(tr('İşleri, toplantıları, projeleri, bilgi notlarını ve eklerini Microsoft 365 hesabınızdan e-postayla gönderir '
+    layout.addWidget(label(tr('İşleri, toplantıları, projeleri, bilgi notlarını ve eklerini Google hesabınızdan (Gmail) e-postayla gönderir '
                               '(pencerelerdeki E-posta ile Gönder düğmesi ve listelerin sağ tık menüsü). Oturum tarayıcıda açılır: parolanız '
-                              'SyncWork’e girmez, yalnızca oturum anahtarı şifreli veritabanında saklanır. Kurulum için bir kez Microsoft '
-                              'Entra’da uygulama kaydı gerekir; E-posta Kurulumu adım adım anlatır.'), 'muted'))
+                              'SyncWork’e girmez, yalnızca oturum anahtarı şifreli veritabanında saklanır; izin yalnızca göndermeye yeter, '
+                              'postalarınız okunamaz. Takvim eşitlemesinin Google Cloud istemcisi kullanılır; Google Cloud projesinde bir kez '
+                              'Gmail API’yi etkinleştirmek gerekir. E-posta Kurulumu adım adım anlatır.'), 'muted'))

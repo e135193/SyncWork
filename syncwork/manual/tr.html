@@ -34,7 +34,7 @@ Bu kılavuzu istediğiniz an <b>F1</b> tuşuyla açabilirsiniz.</p>
 <li><a href="#arama">Genel arama ve klavye kısayolları</a></li>
 <li><a href="#ayarlar">Ayarlar: dil, parola, bildirimler, yedekleme</a></li>
 <li><a href="#google-calendar">Mail / Takvim Senkronizasyonu (Google Takvim / Outlook)</a></li>
-<li><a href="#eposta">E-posta ile gönderme (Microsoft 365)</a></li>
+<li><a href="#eposta">E-posta ile gönderme (Gmail)</a></li>
 <li><a href="#guvenlik">Verileriniz ve güvenlik</a></li>
 <li><a href="#sss">Sık sorulan sorular</a></li>
 </ol>
@@ -484,10 +484,10 @@ veya takvim seçerseniz uygulama onay ister: onaylarsanız eski eşleştirmeler 
 kalır), eşitleme kapanır ve yeniden açtığınızda toplantılar yeni takvime gönderilir. Erişim bilgileri yalnızca şifreli kasada
 ve onun yedeklerinde tutulur. Yedekten dönüş eşitlemeyi pasife alır; tekrar açmadan önce kayıtları kontrol edin.</p>
 
-<a name="eposta"></a><h2>12. E-posta ile gönderme (Microsoft 365)</h2>
-<p>İşleri, toplantıları, projeleri ve bilgi notlarını, ekleriyle birlikte, doğrudan SyncWork'ün içinden Microsoft 365 hesabınızla
-e-postayla gönderebilirsiniz. Gönderilen e-posta Outlook'taki <b>Gönderilmiş Öğeler</b> klasöründe de görünür. Önce bir kez
-<a href="#email-setup">kurulum</a> gerekir.</p>
+<a name="eposta"></a><h2>12. E-posta ile gönderme (Gmail)</h2>
+<p>İşleri, toplantıları, projeleri ve bilgi notlarını, ekleriyle birlikte, doğrudan SyncWork'ün içinden Google hesabınızla (Gmail)
+e-postayla gönderebilirsiniz. Gönderilen e-posta Gmail'deki <b>Gönderilmiş</b> klasöründe, aynı Google hesabına bağlı Outlook'ta da
+Gönderilmiş Öğeler'de görünür. Önce bir kez <a href="#email-setup">kurulum</a> gerekir.</p>
 <h3>Nereden gönderilir?</h3>
 <ul>
 <li>İş, Toplantı, Proje ve Bilgi Notu pencerelerindeki <b>E-posta ile Gönder</b> düğmesi. Kayıt yeniyse veya kaydedilmemiş
@@ -508,37 +508,36 @@ saat, konum, projeler, katılımcılar, gündem, notlar, bilgi notları, bağlan
 sorumlu, tarihler, açıklama ve çözüm; projede açık ve tamamlanan işler ile toplantılar yer alır.</li>
 <li><b>Ekler</b> listesinde gönderilecek dosyaları işaretleyin. Kaydın kendi ekleri işaretli gelir; bir projede işlerin,
 toplantıların ve notların ekleri, birden çok iş seçildiğinde de bütün ekler işaretsiz listelenir. Seçilenlerin toplam boyutu
-altta görünür. Microsoft 365'te bir e-postanın varsayılan sınırı 35 MB'tır (BT yöneticiniz değiştirebilir); aşılırsa uyarı
-çıkar. Bir dosya en fazla 150 MB olabilir.</li>
-<li><b>Gönder</b> (Ctrl+Enter) e-postayı gönderir. İlerleme penceresindeki <b>Vazgeç</b> gönderimi durdurur ve yarım kalan
-taslağı siler. Gönderilemezse nedeni gösterilir ve pencere açık kalır. Bir şey değiştirdikten sonra <b>Vazgeç</b> önce sorar.</li>
+altta görünür. Gmail'de eklerin toplamı en fazla 25 MB olabilir (şirket hesabında yöneticiniz farklı bir sınır koymuş olabilir);
+aşılırsa uyarı çıkar.</li>
+<li><b>Gönder</b> (Ctrl+Enter) e-postayı gönderir. İlerleme penceresindeki <b>Vazgeç</b> gönderim bitmeden durdurur; bu durumda
+e-posta gitmez. Gönderilemezse nedeni gösterilir ve pencere açık kalır. Bir şey değiştirdikten sonra <b>Vazgeç</b> önce sorar.</li>
 </ul>
 <p>Ekler diske şifresiz kopya çıkarılmadan, doğrudan bellekten gönderilir. Ancak e-posta şifresiz gider: alıcılar ve posta
 sunucuları metni ve ekleri okuyabilir.</p>
 <a name="email-setup"></a><h3>Kurulum (bir kez)</h3>
-<p>SyncWork'ün hesabınızdan e-posta gönderebilmesi için Microsoft Entra'da (eski adıyla Azure Active Directory) ücretsiz bir
-uygulama kaydı gerekir. Bunu bir kez siz veya BT yöneticiniz yapar (portal İngilizce ise adlar parantez içindeki gibidir):</p>
+<p>SyncWork, <a href="#google-calendar">takvim eşitlemesi</a> için oluşturulan Google Cloud masaüstü istemcisini kullanır. Bu
+projede bir kez Gmail API'yi açıp gönderme iznini eklemek yeterlidir (portal İngilizceyse adlar parantez içindeki gibidir):</p>
 <ol>
-<li><a href="https://entra.microsoft.com">entra.microsoft.com</a> adresinde iş hesabınızla oturum açın; <b>Uygulamalar →
-Uygulama kayıtları → Yeni kayıt</b>'ı (Applications → App registrations → New registration) seçin.</li>
-<li>Ad olarak <i>SyncWork</i> yazın. <b>Desteklenen hesap türleri</b>nde <i>Yalnızca bu kuruluş dizinindeki hesaplar</i>'ı
-(Accounts in this organizational directory only) seçin.</li>
-<li><b>Yeniden yönlendirme URI'si</b>nde platform olarak <i>Genel istemci/yerel (mobil ve masaüstü)</i> (Public client/native
-(mobile &amp; desktop)) seçip <code>http://localhost</code> yazın ve <b>Kaydet</b>'e basın.</li>
-<li>Uygulamanın <b>API izinleri</b> (API permissions) sayfasında <b>İzin ekle → Microsoft Graph → Temsilci izinleri</b> (Add a
-permission → Microsoft Graph → Delegated permissions) ile <code>Mail.ReadWrite</code>, <code>Mail.Send</code> ve
-<code>offline_access</code> izinlerini ekleyin (<code>User.Read</code> zaten vardır). Kuruluşunuz kullanıcıların izin vermesini
-kapattıysa yönetici <b>Yönetici onayı ver</b> (Grant admin consent) düğmesine basar.</li>
-<li><b>Genel bakış</b> (Overview) sayfasındaki <b>Uygulama (istemci) kimliği</b> ve <b>Dizin (kiracı) kimliği</b> değerlerini kopyalayın.</li>
-<li>SyncWork'te <b>Ayarlar → E-posta Gönderimi (Microsoft 365)</b> bölümüne bu iki değeri yazıp <b>Microsoft Hesabını Bağla</b>'ya
-basın. Tarayıcıda hesabınızı seçip izinleri onaylayın; SyncWork en fazla üç dakika bekler ve bağlı hesabı gösterir.</li>
+<li><a href="https://console.cloud.google.com/">Google Cloud Console</a>'da takvim için kullandığınız projeyi seçin. Henüz yoksa
+<a href="#google-calendar">Mail / Takvim Senkronizasyonu</a> bölümündeki gibi bir proje ve <b>Desktop app</b> türünde bir OAuth
+istemcisi oluşturup JSON dosyasını indirin.</li>
+<li><b>API'ler ve Hizmetler → Kitaplık</b> (APIs &amp; Services → Library) sayfasında <b>Gmail API</b>'yi bulup <b>Etkinleştir</b>
+(Enable) düğmesine basın.</li>
+<li><b>Google Auth Platform → Veri Erişimi</b> (Data Access) sayfasında <b>Kapsam ekle veya kaldır</b> (Add or remove scopes) ile
+<code>https://www.googleapis.com/auth/gmail.send</code> iznini ekleyip kaydedin. Bu izin yalnızca e-posta göndermeye yeter;
+SyncWork postalarınızı okuyamaz.</li>
+<li><b>Hedef kitle</b> (Audience) Google Workspace şirket hesabında <i>Internal</i> olmalıdır; böylece oturum süresiz kalır.
+<i>External/Testing</i> ise kendi adresinizi test kullanıcılarına ekleyin; bu durumda bağlantı yedi günde bir yenilenmek ister.</li>
+<li>SyncWork'te <b>Ayarlar → E-posta Gönderimi (Gmail)</b> bölümünde <b>Gmail Hesabını Bağla</b>'ya basın. Takvim eşitlemesi
+bağlıysa onun istemcisi kullanılır; değilse indirdiğiniz JSON dosyasını seçin. Tarayıcıda Google hesabınızı seçip
+<b>e-posta gönderme</b> iznini işaretleyerek onaylayın; SyncWork en fazla üç dakika bekler ve bağlı hesabı gösterir.</li>
 </ol>
-<p><code>Mail.ReadWrite</code>, 3 MB'tan büyük ekleri gönderilecek taslağa yükleyebilmek için gerekir; SyncWork postalarınızı
-okumaz, yalnızca kendi oluşturduğu taslağa yazar ve onu gönderir. Parolanız SyncWork'e girmez: oturum tarayıcıda açılır, oturum
-anahtarı şifreli veritabanında ve onun yedeklerinde saklanır. <b>Bağlantıyı Kaldır</b> bu anahtarı siler; uygulama kimliği bir
-sonraki bağlantı için kalır. Oturumun süresi dolarsa (ör. parolanızı değiştirdikten sonra) gönderirken hesabı yeniden bağlamanız
-istenir. Hesap bağlama ve bağlantıyı kaldırma LOG Kayıtları'nda görünür. Kiracı alanı boş bırakılırsa herhangi bir iş hesabıyla
-oturum açılır; bu yalnızca uygulama kaydı birden çok kuruluşa açıksa çalışır.</p>
+<p>Şirket hesabında Google Workspace yöneticinizin uygulamaya izin vermesi gerekebilir (Yönetici Konsolu → Güvenlik → API
+denetimleri). Parolanız SyncWork'e girmez: oturum tarayıcıda açılır, oturum anahtarı şifreli veritabanında ve onun yedeklerinde
+saklanır. <b>Bağlantıyı Kaldır</b> bu anahtarı siler; izni ayrıca Google hesabınızın <i>Güvenlik → Üçüncü taraf uygulamalar</i>
+sayfasından kaldırabilirsiniz. Oturumun süresi dolarsa gönderirken hesabı yeniden bağlamanız istenir. Hesap bağlama ve bağlantıyı
+kaldırma LOG Kayıtları'nda görünür.</p>
 
 <a name="guvenlik"></a><h2>13. Verileriniz ve güvenlik</h2>
 <ul>
@@ -550,7 +549,7 @@ açılırken (Word, Excel, PowerPoint, ZIP/7Z/RAR arşivleri, <b>Harici Programl
 kopya; kilitleme veya kapanışta, uygulama düzgün kapanmadıysa (çökme, elektrik kesintisi) bir sonraki açılışta silinir. Resim, PDF, metin, STEP görünümleri ve KiCad çizimleri yalnızca bellekte açılır.</li>
 <li>Takvim eşitlemesi açıksa toplantıların yalnızca başlığı, konumu, başlangıcı ve bitişi Google'a gönderilir. Google erişim
 bilgileri şifreli kasada ve yedeklerinde durur.</li>
-<li>E-postayla gönderdiğiniz metin ve ekler şifresiz gider. Ekler gönderilirken diske yazılmaz; Microsoft oturum anahtarı
+<li>E-postayla gönderdiğiniz metin ve ekler şifresiz gider. Ekler gönderilirken diske yazılmaz; Google oturum anahtarı
 şifreli kasada ve yedeklerinde durur.</li>
 <li>Verilerinizi elle kopyalayacaksanız <i>data</i> klasörünün <b>tamamını</b> kopyalayın; en kolayı <b>Şifreli Yedek Al</b>'dır.</li>
 <li>Açık oturum sırasında veriler bellekte açıktır; bilgisayarınızı kilitlemeyi ve Windows disk şifrelemesini (BitLocker) kullanmayı düşünün.</li>

@@ -33,7 +33,7 @@ You can open this guide at any time with <b>F1</b>.</p>
 <li><a href="#search">Global search and keyboard shortcuts</a></li>
 <li><a href="#settings">Settings: language, password, notifications, backups</a></li>
 <li><a href="#google-calendar">Mail / Calendar Synchronization (Google Calendar / Outlook)</a></li>
-<li><a href="#email">Sending by e-mail (Microsoft 365)</a></li>
+<li><a href="#email">Sending by e-mail (Gmail)</a></li>
 <li><a href="#security">Your data and security</a></li>
 <li><a href="#faq">Frequently asked questions</a></li>
 </ol>
@@ -490,10 +490,10 @@ are), synchronization is switched off, and once you switch it on again the meeti
 Credentials live only in the encrypted vault and its backups.
 Restoring a backup disables synchronization until you explicitly enable it again.</p>
 
-<a name="email"></a><h2>12. Sending by e-mail (Microsoft 365)</h2>
+<a name="email"></a><h2>12. Sending by e-mail (Gmail)</h2>
 <p>Tasks, meetings, projects and info notes can be sent by e-mail with their attachments straight from SyncWork, through your
-Microsoft 365 account. The sent e-mail also appears in the <b>Sent Items</b> folder in Outlook. It needs a one-time
-<a href="#email-setup">setup</a> first.</p>
+Google account (Gmail). The sent e-mail appears in Gmail's <b>Sent</b> folder, and in Sent Items in Outlook connected to the same
+Google account. It needs a one-time <a href="#email-setup">setup</a> first.</p>
 <h3>Where to send from</h3>
 <ul>
 <li>The <b>Send by E-mail</b> button in the Task, Meeting, Project and Info Note windows. A new record, or one with unsaved changes,
@@ -514,35 +514,33 @@ time, location, projects, participants, agenda, notes, info notes, linked tasks 
 projects, responsible person, dates, description and resolution; a project its open and completed tasks and its meetings.</li>
 <li>Tick the files to send in the <b>Attachments</b> list. The record's own attachments are ticked; in a project the files of its
 tasks, meetings and notes, and with several tasks all files, are listed unticked. The total size of the selected files is shown
-below. Microsoft 365's default limit for one e-mail is 35 MB (your IT administrator can change it); you are warned above it. One
-file can be at most 150 MB.</li>
-<li><b>Send</b> (Ctrl+Enter) sends the e-mail. <b>Cancel</b> in the progress window stops it and deletes the half-made draft. If it
-cannot be sent, the reason is shown and the window stays open. After a change, <b>Cancel</b> asks first.</li>
+below. Gmail allows at most 25 MB of attachments (a company administrator may have set another limit); you are warned above it.</li>
+<li><b>Send</b> (Ctrl+Enter) sends the e-mail. <b>Cancel</b> in the progress window stops it before it has finished, and then the
+e-mail is not sent. If it cannot be sent, the reason is shown and the window stays open. After a change, <b>Cancel</b> asks first.</li>
 </ul>
 <p>Attachments are sent straight from memory, without an unencrypted copy on disk. The e-mail itself is not encrypted: the
 recipients and mail servers can read its text and attachments.</p>
 <a name="email-setup"></a><h3>Setup (once)</h3>
-<p>To let SyncWork send from your account, a free app registration is needed in Microsoft Entra (formerly Azure Active Directory).
-You or your IT administrator do this once:</p>
+<p>SyncWork uses the Google Cloud desktop client made for the <a href="#google-calendar">calendar sync</a>. In that project you
+only need to turn on the Gmail API and add the send permission once:</p>
 <ol>
-<li>Sign in at <a href="https://entra.microsoft.com">entra.microsoft.com</a> with your work account and choose <b>Applications →
-App registrations → New registration</b>.</li>
-<li>Enter <i>SyncWork</i> as the name. Under <b>Supported account types</b> choose <i>Accounts in this organizational directory only</i>.</li>
-<li>Under <b>Redirect URI</b> choose the platform <i>Public client/native (mobile &amp; desktop)</i>, enter <code>http://localhost</code>
-and click <b>Register</b>.</li>
-<li>On the app's <b>API permissions</b> page use <b>Add a permission → Microsoft Graph → Delegated permissions</b> to add
-<code>Mail.ReadWrite</code>, <code>Mail.Send</code> and <code>offline_access</code> (<code>User.Read</code> is already there). If
-your organization does not let users consent, an administrator clicks <b>Grant admin consent</b>.</li>
-<li>Copy the <b>Application (client) ID</b> and the <b>Directory (tenant) ID</b> from the <b>Overview</b> page.</li>
-<li>In SyncWork, enter both in <b>Settings → E-mail Sending (Microsoft 365)</b> and click <b>Connect Microsoft Account</b>. Choose
-your account in the browser and accept the permissions; SyncWork waits for up to three minutes and then shows the connected account.</li>
+<li>In <a href="https://console.cloud.google.com/">Google Cloud Console</a> select the project you use for the calendar. If there
+is none yet, create a project and an OAuth client of type <b>Desktop app</b> as in <a href="#google-calendar">Mail / Calendar
+Synchronization</a> and download its JSON file.</li>
+<li>Under <b>APIs &amp; Services → Library</b> find <b>Gmail API</b> and click <b>Enable</b>.</li>
+<li>Under <b>Google Auth Platform → Data Access</b> use <b>Add or remove scopes</b> to add
+<code>https://www.googleapis.com/auth/gmail.send</code> and save. It only allows sending e-mail; SyncWork cannot read your mail.</li>
+<li>For a Google Workspace company account, the <b>Audience</b> should be <i>Internal</i>, so the sign-in does not expire. With
+<i>External/Testing</i>, add your address as a test user; the connection then asks to be renewed every seven days.</li>
+<li>In SyncWork, click <b>Connect Gmail Account</b> in <b>Settings → E-mail Sending (Gmail)</b>. If the calendar sync is connected,
+its client is used; otherwise choose the downloaded JSON file. Choose your Google account in the browser and accept, ticking the
+<b>send email</b> permission; SyncWork waits for up to three minutes and then shows the connected account.</li>
 </ol>
-<p><code>Mail.ReadWrite</code> is needed to upload attachments over 3 MB to the draft being sent; SyncWork does not read your mail,
-it only writes to the draft it creates and sends it. Your password never reaches SyncWork: you sign in in the browser, and the
-sign-in token is kept in the encrypted database and its backups. <b>Disconnect</b> deletes that token; the application ID stays for
-the next connection. If the sign-in expires (for example after you change your password), you are asked to connect the account
-again when sending. Connecting and disconnecting show in the LOGs. With the Tenant field left empty, any work account can sign in;
-that only works if the app registration is open to several organizations.</p>
+<p>For a company account, your Google Workspace administrator may need to allow the app (Admin console → Security → API
+controls). Your password never reaches SyncWork: you sign in in the browser, and the sign-in token is kept in the encrypted
+database and its backups. <b>Disconnect</b> deletes that token; you can also remove the access under <i>Security → Third-party
+apps</i> in your Google account. If the sign-in expires, you are asked to connect the account again when sending. Connecting and
+disconnecting show in the LOGs.</p>
 
 <a name="security"></a><h2>13. Your data and security</h2>
 <ul>
@@ -558,7 +556,7 @@ memory only.</li>
 <li>When calendar synchronization is on, only the title, location, start and end of meetings are sent to Google. The Google
 credentials stay in the encrypted vault and its backups.</li>
 <li>Text and attachments you send by e-mail travel unencrypted. Attachments are not written to disk while being sent; the
-Microsoft sign-in token stays in the encrypted vault and its backups.</li>
+Google sign-in token stays in the encrypted vault and its backups.</li>
 <li>If you copy your data by hand, copy the <b>whole</b> <i>data</i> folder; the easiest way is <b>Create Encrypted Backup</b>.</li>
 <li>During an open session the data is decrypted in memory; consider locking your computer and using Windows disk encryption (BitLocker).</li>
 </ul>

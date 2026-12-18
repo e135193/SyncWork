@@ -1,39 +1,40 @@
-"""Sending e-mail through the user's own Microsoft 365 account (Microsoft Graph), standard library only.
+"""Sending e-mail through the user's own Google account (Gmail API), standard library only.
 
-The sign-in is OAuth 2.0 with PKCE in the system browser, answered on a loopback listener on this computer: SyncWork never
-sees the password and keeps only the refresh token, in the encrypted vault's settings. The network work runs in a thread on
-plain values, never on SQLite objects. Attachments go from memory to Graph, never through a file: a draft is created, files
-under 3 MB are added in one request each, larger ones through an upload session (pieces under 4 MB, sent without the
-Authorization header, as Graph requires), then the draft is sent and Graph keeps it in Sent Items. A failed or cancelled
-send deletes the draft again.
+The sign-in is OAuth 2.0 for desktop apps with PKCE in the system browser, answered on a loopback listener on 127.0.0.1, with
+the same kind of Google Cloud "Desktop app" client as the calendar sync (whose client is reused when it is connected). The
+scopes are openid and email (to learn the address) and gmail.send, which can only send: SyncWork cannot read the mailbox.
+Only the client and the refresh token are kept, in the encrypted vault's settings. The network work runs in a thread on plain
+values, never on SQLite objects. The message (plain text and attachments) is built in memory and uploaded as one
+message/rfc822 request whose body is read piece by piece, so the progress shows and Vazgeç stops it before Gmail has it;
+nothing is written to a file. Gmail keeps the sent message in the Sent folder.
 """
 import base64
+import email.policy
 import hashlib
 import json
+import mimetypes
 import re
 import secrets
 import select
 import socket
 import time
 import webbrowser
+from email.message import EmailMessage
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote, urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from .i18n import tr
 
-LOGIN = 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/'
-GRAPH = 'https://graph.microsoft.com/v1.0'
-SCOPES = 'offline_access User.Read Mail.ReadWrite Mail.Send'   # Mail.ReadWrite: drafts and their attachments; Mail.Send: sending
-DEFAULT_TENANT = 'organizations'   # any work or school account; an app registered for one organization needs its tenant
-SMALL = 3 * 1024 * 1024            # attachments under this go in one request; larger ones through an upload session
-PIECE = 12 * 320 * 1024            # upload-session pieces: 3.75 MiB, under Graph's 4 MB
-MAX_ATTACHMENT = 150 * 1024 * 1024 # Graph's largest attachment
-LIMIT_MB = 35                      # Exchange Online's default message size limit (an administrator may raise it)
-SIGN_IN_SECONDS = 180              # how long the browser sign-in is waited for
-TIMEOUT = 60                       # seconds per request
-GUID = re.compile(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
-TENANT = re.compile(r'^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$')
+AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
+TOKEN = 'https://oauth2.googleapis.com/token'
+SEND = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media'
+SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send'   # send only; no access to the mailbox's messages
+SCOPES = 'openid email ' + SEND_SCOPE
+LIMIT_MB = 25                        # Gmail's attachment limit (a Workspace administrator may set another)
+MAX_MESSAGE = 35 * 1024 * 1024       # the largest message the Gmail API's upload takes
+SIGN_IN_SECONDS = 180                # how long the browser sign-in is waited for
+TIMEOUT = 120                        # seconds per request (the upload of a large message included)
 ADDRESS = re.compile(r'^[^@\s<>,;"]+@[^@\s<>,;"]+\.[^@\s<>,;".]+$')
 
 
@@ -45,15 +46,11 @@ class Cancelled(Exception):
     """The user stopped the sign-in or the sending."""
 
 
-def settings(client_id, tenant):
-    """The application (client) ID and tenant typed in Settings, checked: (client_id, tenant)."""
-    client_id, tenant = str(client_id or '').strip(), str(tenant or '').strip() or DEFAULT_TENANT
-    if not GUID.match(client_id):
-        raise MailError(tr('Uygulama (istemci) kimliğini, Microsoft Entra’daki uygulama kaydında gösterildiği gibi '
-                           '00000000-0000-0000-0000-000000000000 biçiminde yazın.'))
-    if not TENANT.match(tenant):
-        raise MailError(tr('Kiracı olarak dizin (kiracı) kimliğini veya şirketinizin alan adını yazın.'))
-    return client_id, tenant
+def client_file(path):
+    """(client_id, client_secret) of a Google Cloud "Desktop app" OAuth client JSON file, checked as for the calendar."""
+    from .google_calendar import client_config
+    config = client_config(path)['installed']
+    return config['client_id'], config['client_secret']
 
 
 def addresses(text):
@@ -72,12 +69,6 @@ def addresses(text):
     return found
 
 
-def _reason(detail):
-    """A short, safe reason from an error answer: its error code and any AADSTS number (never the trace or a URL)."""
-    parts = [str(detail.get('error') or '')[:60]] + re.findall(r'AADSTS\d+', str(detail.get('error_description') or ''))[:1]
-    return ', '.join(p for p in parts if p) or '?'
-
-
 def _problem(exc):
     try:
         return json.loads(exc.read() or b'{}')
@@ -85,82 +76,75 @@ def _problem(exc):
         return {}
 
 
-def token(client_id, tenant, **fields):
+def _reason(detail):
+    """A short, safe reason from an error answer: its error code only (never a description, trace or URL)."""
+    code = detail.get('error') if isinstance(detail, dict) else ''
+    return str(code if isinstance(code, str) else '')[:60] or '?'
+
+
+def token(client_id, client_secret, **fields):
     """The token endpoint: an authorization code or a refresh token in, {'access_token', 'refresh_token', …} out."""
-    data = urlencode(dict(fields, client_id=client_id, scope=SCOPES)).encode('ascii')
-    request = Request(LOGIN.format(tenant=quote(tenant, safe='')) + 'token', data=data,
-                      headers={'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'})
+    data = urlencode(dict(fields, client_id=client_id, **({'client_secret': client_secret} if client_secret else {}))).encode('ascii')
+    request = Request(TOKEN, data=data, headers={'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'})
     try:
         with urlopen(request, timeout=TIMEOUT) as response:
             answer = json.loads(response.read())
     except HTTPError as exc:
         detail = _problem(exc)
-        if fields.get('grant_type') == 'refresh_token' and detail.get('error') in ('invalid_grant', 'interaction_required'):
-            raise MailError(tr('Microsoft oturumunun süresi dolmuş veya oturum geri alınmış. Ayarlar → E-posta Gönderimi’nden '
-                               'hesabı yeniden bağlayın.')) from None
-        raise MailError(tr('Microsoft oturumu açılamadı ({reason}). Uygulama kaydını, kiracıyı ve izinleri kontrol edin.',
+        if fields.get('grant_type') == 'refresh_token' and detail.get('error') in ('invalid_grant', 'unauthorized_client'):
+            raise MailError(tr('Google oturumunun süresi dolmuş veya izin geri alınmış. Ayarlar → E-posta Gönderimi’nden hesabı '
+                               'yeniden bağlayın.')) from None
+        raise MailError(tr('Google oturumu açılamadı ({reason}). Google Cloud istemcisini ve izinleri kontrol edin.',
                            reason=_reason(detail))) from None
     except (URLError, OSError, ValueError):
-        raise MailError(tr('Microsoft’a bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.')) from None
+        raise MailError(tr('Google’a bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.')) from None
     if not isinstance(answer, dict) or not answer.get('access_token'):
-        raise MailError(tr('Microsoft oturumu açılamadı ({reason}). Uygulama kaydını, kiracıyı ve izinleri kontrol edin.', reason='?'))
+        raise MailError(tr('Google oturumu açılamadı ({reason}). Google Cloud istemcisini ve izinleri kontrol edin.', reason='?'))
     return answer
 
 
-def call(method, url, access=None, body=None, data=None, headers=None):
-    """One Graph request (https only): JSON `body` or raw `data`; the JSON answer ({} when empty)."""
+def call(method, url, access, data=None, headers=None):
+    """One Gmail request (https only); the JSON answer ({} when empty)."""
     if not url.startswith('https://'):
-        raise MailError(tr('E-posta gönderilemedi: Microsoft 365 beklenmeyen bir adres bildirdi.'))
-    head = {'Accept': 'application/json'}
-    if access:
-        head['Authorization'] = 'Bearer ' + access
-    if body is not None:
-        data = json.dumps(body).encode('utf-8')
-        head['Content-Type'] = 'application/json'
+        raise MailError(tr('E-posta gönderilemedi (kod {code}): {reason}', code=0, reason='https'))
+    head = {'Accept': 'application/json', 'Authorization': 'Bearer ' + access}
     head.update(headers or {})
     try:
         with urlopen(Request(url, data=data, method=method, headers=head), timeout=TIMEOUT) as response:
             raw = response.read()
         return json.loads(raw) if raw else {}
     except HTTPError as exc:
-        detail = _problem(exc).get('error') or {}
-        code = str(detail.get('code') or '') if isinstance(detail, dict) else ''
-        if exc.code == 413 or code == 'ErrorMessageSizeExceeded':
-            raise MailError(tr('E-posta, posta sunucusunun boyut sınırını aşıyor. Bazı ekleri çıkarıp tekrar deneyin.')) from None
+        body = _problem(exc)
+        detail = body.get('error') if isinstance(body.get('error'), dict) else {}
+        text = json.dumps(body)
         if exc.code == 401:
-            raise MailError(tr('Microsoft oturumunun süresi dolmuş veya oturum geri alınmış. Ayarlar → E-posta Gönderimi’nden '
-                               'hesabı yeniden bağlayın.')) from None
-        if exc.code == 403:
-            raise MailError(tr('Microsoft 365 bu işleme izin vermedi. Uygulama kaydında Mail.ReadWrite ve Mail.Send izinlerinin '
-                               'verildiğini kontrol edip hesabı yeniden bağlayın.')) from None
-        message = ' '.join(str(detail.get('message') or '').split())[:300] if isinstance(detail, dict) else ''
-        raise MailError(tr('E-posta gönderilemedi (kod {code}): {reason}', code=exc.code, reason=message or code or '?')) from None
+            raise MailError(tr('Google oturumunun süresi dolmuş veya izin geri alınmış. Ayarlar → E-posta Gönderimi’nden hesabı '
+                               'yeniden bağlayın.')) from None
+        if 'SERVICE_DISABLED' in text or 'accessNotConfigured' in text:
+            raise MailError(tr('Google Cloud projesinde Gmail API etkin değil. E-posta Kurulumu’ndaki gibi Gmail API’yi etkinleştirip '
+                               'birkaç dakika sonra tekrar deneyin.')) from None
+        if exc.code == 403 and ('SCOPE_INSUFFICIENT' in text or 'insufficientPermissions' in text):
+            raise MailError(tr('Google, e-posta gönderme iznini vermedi. Hesabı yeniden bağlayıp “e-posta gönderme” iznini onaylayın.')) from None
+        if exc.code == 413:
+            raise MailError(tr('E-posta Gmail’in boyut sınırını aşıyor. Bazı ekleri çıkarıp tekrar deneyin.')) from None
+        message = ' '.join(str(detail.get('message') or '').split())[:300]
+        raise MailError(tr('E-posta gönderilemedi (kod {code}): {reason}', code=exc.code, reason=message or '?')) from None
     except (URLError, OSError, ValueError):
-        raise MailError(tr('Microsoft 365’e bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.')) from None
+        raise MailError(tr('Google’a bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.')) from None
 
 
 def listen():
-    """Listening sockets for the sign-in's answer, on this computer only: 127.0.0.1 and, on the same port if it can be had,
-    ::1 (a browser may try either for localhost). (sockets, port)."""
-    sockets = []
+    """A listening socket for the sign-in's answer, on this computer only (127.0.0.1): (socket, port)."""
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
-        for family, host in ((socket.AF_INET, '127.0.0.1'), (socket.AF_INET6, '::1')):
-            server = socket.socket(family, socket.SOCK_STREAM)
-            try:
-                if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):   # Windows: no other program can take the port over
-                    server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-                server.bind((host, sockets[0].getsockname()[1] if sockets else 0))
-                server.listen(5)
-                sockets.append(server)
-            except OSError:
-                server.close()
-                if not sockets:
-                    raise
-        return sockets, sockets[0].getsockname()[1]
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):   # Windows: no other program can take the port over
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        server.bind(('127.0.0.1', 0))
+        server.listen(5)
     except OSError:
-        for server in sockets:
-            server.close()
+        server.close()
         raise MailError(tr('Oturum açma için bu bilgisayarda bir bağlantı noktası açılamadı.')) from None
+    return server, server.getsockname()[1]
 
 
 def _answer(conn, status, title, text=''):
@@ -184,108 +168,119 @@ def _read_head(conn):
     return data.decode('latin-1')
 
 
-def wait_for_code(sockets, state, deadline, cancelled):
+def wait_for_code(server, state, deadline, cancelled):
     """The authorization code the browser brings back to the listener; other requests (e.g. the favicon) are refused."""
     while True:
         if cancelled():
             raise Cancelled()
         left = deadline - time.monotonic()
         if left <= 0:
-            raise MailError(tr('Microsoft oturumu süresinde tamamlanmadı. Tarayıcıda hesabınızı seçip izinleri onaylayarak tekrar deneyin.'))
-        ready, _, _ = select.select(sockets, [], [], min(1.0, left))
-        for server in ready:
+            raise MailError(tr('Google oturumu süresinde tamamlanmadı. Tarayıcıda hesabınızı seçip izinleri onaylayarak tekrar deneyin.'))
+        ready, _, _ = select.select([server], [], [], min(1.0, left))
+        if not ready:
+            continue
+        try:
+            conn, _ = server.accept()
+        except OSError:
+            continue
+        with conn:
+            conn.settimeout(5)
             try:
-                conn, _ = server.accept()
+                line = _read_head(conn).split('\r\n', 1)[0].split(' ')
             except OSError:
                 continue
-            with conn:
-                conn.settimeout(5)
-                try:
-                    line = _read_head(conn).split('\r\n', 1)[0].split(' ')
-                except OSError:
-                    continue
-                target = urlsplit(line[1]) if len(line) >= 3 and line[0] == 'GET' else urlsplit('')
-                query = {key: values[0] for key, values in parse_qs(target.query).items()}
-                if target.path != '/' or not ({'code', 'error'} & set(query)) or not secrets.compare_digest(query.get('state', '').encode('utf-8'), state.encode('ascii')):
-                    _answer(conn, '404 Not Found', 'SyncWork')
-                    continue
-                if 'error' in query:
-                    _answer(conn, '200 OK', tr('Microsoft oturumu açılamadı.'), tr('SyncWork’e dönüp iletiyi okuyun.'))
-                    raise MailError(tr('Microsoft oturumu tamamlanmadı ({reason}). İzinleri onaylayıp tekrar deneyin; kuruluşunuz '
-                                       'izin vermiyorsa BT yöneticinizden uygulama için yönetici onayı isteyin.', reason=_reason(query)))
-                _answer(conn, '200 OK', tr('Microsoft oturumu açıldı.'), tr('Bu pencereyi kapatıp SyncWork’e dönebilirsiniz.'))
-                return query['code']
+            target = urlsplit(line[1]) if len(line) >= 3 and line[0] == 'GET' else urlsplit('')
+            query = {key: values[0] for key, values in parse_qs(target.query).items()}
+            if target.path != '/' or not ({'code', 'error'} & set(query)) or \
+                    not secrets.compare_digest(query.get('state', '').encode('utf-8'), state.encode('ascii')):
+                _answer(conn, '404 Not Found', 'SyncWork')
+                continue
+            if 'error' in query:
+                _answer(conn, '200 OK', tr('Google oturumu açılamadı.'), tr('SyncWork’e dönüp iletiyi okuyun.'))
+                raise MailError(tr('Google oturumu tamamlanmadı ({reason}). İzinleri onaylayıp tekrar deneyin; şirket hesabıysa '
+                                   'BT yöneticinizin uygulamaya izin vermesi gerekebilir.', reason=_reason(query)))
+            _answer(conn, '200 OK', tr('Google oturumu açıldı.'), tr('Bu pencereyi kapatıp SyncWork’e dönebilirsiniz.'))
+            return query['code']
 
 
-def authorize(client_id, tenant, opener=webbrowser.open, cancelled=lambda: False, seconds=SIGN_IN_SECONDS):
-    """Sign in in the system browser; the account to keep: {client_id, tenant, refresh_token, address, name}."""
-    client_id, tenant = settings(client_id, tenant)
+def claims(id_token):
+    """The claims of an ID token received straight from Google's token endpoint (over https, so not verified again)."""
+    try:
+        payload = str(id_token).split('.')[1]
+        return json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+    except (IndexError, ValueError, TypeError):
+        return {}
+
+
+def authorize(client_id, client_secret, opener=webbrowser.open, cancelled=lambda: False, seconds=SIGN_IN_SECONDS):
+    """Sign in in the system browser; the account to keep: {client_id, client_secret, refresh_token, address, name}."""
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode('ascii')).digest()).rstrip(b'=').decode('ascii')
     state = secrets.token_urlsafe(24)
-    sockets, port = listen()
-    redirect = f'http://localhost:{port}'   # registered as http://localhost: Microsoft ignores the port of a localhost address
+    server, port = listen()
+    redirect = f'http://127.0.0.1:{port}'   # desktop clients may use any loopback port
     try:
-        url = LOGIN.format(tenant=quote(tenant, safe='')) + 'authorize?' + urlencode(dict(
-            client_id=client_id, response_type='code', redirect_uri=redirect, response_mode='query', scope=SCOPES,
-            state=state, code_challenge=challenge, code_challenge_method='S256', prompt='select_account'))
+        url = AUTH + '?' + urlencode(dict(client_id=client_id, redirect_uri=redirect, response_type='code', scope=SCOPES,
+                                          state=state, code_challenge=challenge, code_challenge_method='S256',
+                                          access_type='offline', prompt='consent select_account'))
         if not opener(url):
             raise MailError(tr('Tarayıcı açılamadı.'))
-        code = wait_for_code(sockets, state, time.monotonic() + seconds, cancelled)
+        code = wait_for_code(server, state, time.monotonic() + seconds, cancelled)
     finally:
-        for server in sockets:
-            server.close()
-    tokens = token(client_id, tenant, grant_type='authorization_code', code=code, redirect_uri=redirect, code_verifier=verifier)
+        server.close()
+    tokens = token(client_id, client_secret, grant_type='authorization_code', code=code, redirect_uri=redirect, code_verifier=verifier)
+    if SEND_SCOPE not in str(tokens.get('scope', '')).split():   # the consent screen lets each permission be left unticked
+        raise MailError(tr('Google, e-posta gönderme iznini vermedi. Hesabı yeniden bağlayıp “e-posta gönderme” iznini onaylayın.'))
     if not tokens.get('refresh_token'):
-        raise MailError(tr('Microsoft oturumu açılamadı ({reason}). Uygulama kaydını, kiracıyı ve izinleri kontrol edin.', reason='offline_access'))
-    me = call('GET', GRAPH + '/me?$select=displayName,mail,userPrincipalName', tokens['access_token'])
-    return dict(client_id=client_id, tenant=tenant, refresh_token=tokens['refresh_token'],
-                address=me.get('mail') or me.get('userPrincipalName') or '', name=me.get('displayName') or '')
+        raise MailError(tr('Google oturumu açılamadı ({reason}). Google Cloud istemcisini ve izinleri kontrol edin.', reason='refresh_token'))
+    person = claims(tokens.get('id_token'))
+    return dict(client_id=client_id, client_secret=client_secret, refresh_token=tokens['refresh_token'],
+                address=str(person.get('email') or ''), name=str(person.get('name') or ''))
+
+
+def build(account, message, files):
+    """The message as sent: plain text in UTF-8 and the attachments, in RFC 5322 form (bytes)."""
+    mail = EmailMessage()
+    if account.get('address'):
+        mail['From'] = account['address']
+    mail['To'] = ', '.join(message.get('to', []))
+    if message.get('cc'):
+        mail['Cc'] = ', '.join(message['cc'])
+    mail['Subject'] = ' '.join(str(message.get('subject', '')).split())   # one line: a line break would start a new header
+    mail.set_content(message.get('body', ''))
+    for name, data in files:
+        kind = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+        main, sub = kind.split('/', 1)
+        mail.add_attachment(bytes(data), maintype=main, subtype=sub, filename=name)
+    return mail.as_bytes(policy=email.policy.SMTP)
+
+
+class Upload:
+    """The request body read piece by piece by http.client: reports progress and stops the upload when cancelled."""
+    def __init__(self, data, progress, cancelled):
+        self.data, self.done, self.progress, self.cancelled = data, 0, progress, cancelled
+    def read(self, size=-1):
+        if self.cancelled():
+            raise Cancelled()
+        size = len(self.data) - self.done if size is None or size < 0 else size
+        piece = self.data[self.done:self.done + size]
+        self.done += len(piece)
+        self.progress(self.done, len(self.data))
+        return piece
 
 
 def send(account, message, files, progress=lambda done, total: None, cancelled=lambda: False):
     """Send `message` ({'subject', 'body', 'to', 'cc'}; plain text) with `files` [(name, bytes)] from `account`.
-    Returns the account with its renewed refresh token, to be kept for the next time."""
-    for name, data in files:
-        if len(data) > MAX_ATTACHMENT:
-            raise MailError(tr('“{name}” 150 MB’tan büyük; e-postayla gönderilemez.', name=name))
-    tokens = token(account['client_id'], account['tenant'], grant_type='refresh_token', refresh_token=account['refresh_token'])
+    Returns the account to keep (with a new refresh token if Google gave one)."""
+    raw = build(account, message, files)
+    if len(raw) > MAX_MESSAGE:
+        raise MailError(tr('E-posta Gmail’in boyut sınırını aşıyor. Bazı ekleri çıkarıp tekrar deneyin.'))
+    if cancelled():
+        raise Cancelled()
+    tokens = token(account['client_id'], account.get('client_secret', ''), grant_type='refresh_token', refresh_token=account['refresh_token'])
     renewed = dict(account, refresh_token=tokens.get('refresh_token') or account['refresh_token'])
-    access = tokens['access_token']
-    people = lambda items: [{'emailAddress': {'address': address}} for address in items]
-    draft = call('POST', GRAPH + '/me/messages', access, {
-        'subject': message.get('subject', ''), 'body': {'contentType': 'Text', 'content': message.get('body', '')},
-        'toRecipients': people(message.get('to', [])), 'ccRecipients': people(message.get('cc', []))})
-    if not draft.get('id'):
-        raise MailError(tr('E-posta gönderilemedi (kod {code}): {reason}', code=201, reason='?'))
-    base = GRAPH + '/me/messages/' + quote(draft['id'], safe='')
-    total, done = sum(len(data) for _, data in files), 0
-    def check():
-        if cancelled():
-            raise Cancelled()
-    try:
-        for name, data in files:
-            check()
-            if len(data) < SMALL:
-                call('POST', base + '/attachments', access, {'@odata.type': '#microsoft.graph.fileAttachment', 'name': name,
-                                                             'contentBytes': base64.b64encode(data).decode('ascii')})
-                done += len(data); progress(done, total)
-                continue
-            session = call('POST', base + '/attachments/createUploadSession', access,
-                           {'AttachmentItem': {'attachmentType': 'file', 'name': name, 'size': len(data)}})
-            upload = str(session.get('uploadUrl') or '')
-            for start in range(0, len(data), PIECE):
-                check()
-                piece = data[start:start + PIECE]
-                call('PUT', upload, data=piece, headers={'Content-Type': 'application/octet-stream',   # pre-authorized: no token
-                                                         'Content-Range': f'bytes {start}-{start + len(piece) - 1}/{len(data)}'})
-                done += len(piece); progress(done, total)
-        check()
-        call('POST', base + '/send', access, data=b'')
-    except BaseException:
-        try:
-            call('DELETE', base, access)   # leave no half-made draft behind
-        except Exception:
-            pass
-        raise
+    answer = call('POST', SEND, tokens['access_token'], data=Upload(raw, progress, cancelled),
+                  headers={'Content-Type': 'message/rfc822', 'Content-Length': str(len(raw))})
+    if not answer.get('id'):
+        raise MailError(tr('E-posta gönderilemedi (kod {code}): {reason}', code=200, reason='?'))
     return renewed

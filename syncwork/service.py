@@ -147,7 +147,7 @@ LOGGED_SETTINGS = {   # settings whose changes are logged: (type, default, secti
     'startup_alert': ('flag', '1', 'Bildirimler'), 'deadline_alert': ('flag', '1', 'Bildirimler'),
     'user_person': ('text', '', 'Kullanıcı'), 'google_sync_enabled': ('flag', '0', 'Google Takvim'),
     'program_version': ('text', '', 'Program sürümü'),   # written by the window at sign-in: an update is logged
-    'mail_address': ('text', '', 'E-posta hesabı'),       # the Microsoft 365 account e-mail is sent from ('' = none)
+    'mail_address': ('text', '', 'E-posta hesabı'),       # the Google account e-mail is sent from ('' = none)
 }
 LOG_TYPES = {field: kind for fields in LOG_FIELDS.values() for field, kind in fields} | \
             {key: kind for key, (kind, _, _) in LOGGED_SETTINGS.items()} | {'google_calendar': 'text', 'password': 'choice'}

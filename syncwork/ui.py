@@ -3162,7 +3162,7 @@ class MainWindow(QMainWindow):
             if (record[0] is None or dialog.state()!=dialog.saved) and not dialog.save(): return
             self.mail(kind,[record[0]],dialog)
         mail_button=button(tr('E-posta ile Gönder'),send); mail_button.setObjectName('mail_button')
-        mail_button.setToolTip(tr('Kaydeder ve kaydı ekleriyle birlikte Microsoft 365 hesabınızdan e-postayla gönderir'))
+        mail_button.setToolTip(tr('Kaydeder ve kaydı ekleriyle birlikte Google hesabınızdan e-postayla gönderir'))
         dialog.buttons.addButton(mail_button,QDialogButtonBox.ButtonRole.ActionRole)
         return mail_button
 
