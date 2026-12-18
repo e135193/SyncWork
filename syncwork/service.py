@@ -103,9 +103,6 @@ def held_on(meeting, day):
     return first <= day <= last
 
 
-XML_INVALID = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]')
-
-
 def project_folder(text):
     """A project folder as stored: '' or an absolute path (C:\\… or \\\\server\\share\\…), without the quotes that
     Explorer's “Copy as path” adds. The folder need not exist now: a network drive may be offline."""
@@ -113,6 +110,19 @@ def project_folder(text):
     if path and not os.path.isabs(path):
         raise ValueError(tr('Proje klasörü tam bir yol olmalıdır (ör. C:\\Projeler\\BRA-13000).'))
     return path
+
+
+def project_day(value):
+    """A project's start or end date as stored: '' (not set) or 'YYYY-MM-DD'."""
+    text = str(value or '').strip()
+    if text:
+        try:
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+                raise ValueError
+            datetime.strptime(text, '%Y-%m-%d')
+        except ValueError:
+            raise ValueError(tr('Geçersiz tarih: {value}', value=text)) from None
+    return text
 
 
 # --- Change log (LOG) ---------------------------------------------------------------------------------------------------
@@ -129,12 +139,15 @@ LOG_FIELDS = {   # (field, type) compared per record type, in the order they are
                  ('location', 'text'), ('calendar_cancelled', 'flag'), ('project_ids', 'list'), ('participants', 'list'),
                  ('agenda', 'long'), ('meeting_notes', 'long'), ('todos', 'long'), ('attachments', 'files')],
     'notes': [('meeting_id', 'text'), ('project_ids', 'list'), ('body', 'long'), ('attachments', 'files')],
-    'projects': [('name', 'text'), ('active', 'flag'), ('folder', 'text'), ('description', 'long'), ('attachments', 'files')],
+    'projects': [('name', 'text'), ('active', 'flag'), ('start_date', 'date'), ('end_date', 'date'), ('folder', 'text'), ('description', 'long'),
+                 ('attachments', 'files')],
     'people': [('name', 'text'), ('email', 'text'), ('company', 'text'), ('role', 'text'), ('active', 'flag')],
 }
 LOGGED_SETTINGS = {   # settings whose changes are logged: (type, default, section shown as the entry's title)
     'startup_alert': ('flag', '1', 'Bildirimler'), 'deadline_alert': ('flag', '1', 'Bildirimler'),
     'user_person': ('text', '', 'Kullanıcı'), 'google_sync_enabled': ('flag', '0', 'Google Takvim'),
+    'program_version': ('text', '', 'Program sürümü'),   # written by the window at sign-in: an update is logged
+    'mail_address': ('text', '', 'E-posta hesabı'),       # the Microsoft 365 account e-mail is sent from ('' = none)
 }
 LOG_TYPES = {field: kind for fields in LOG_FIELDS.values() for field, kind in fields} | \
             {key: kind for key, (kind, _, _) in LOGGED_SETTINGS.items()} | {'google_calendar': 'text', 'password': 'choice'}
@@ -250,13 +263,21 @@ class Service:
         return self.db.execute(f"INSERT INTO {table} ({','.join(keys)}) VALUES ({','.join('?' for _ in keys)})", tuple(data.values())).lastrowid
 
     def save_project(self, data, ident=None, attachments=None):
-        """`folder` is where the project's files live (an absolute path, kept when the key is left out)."""
+        """`folder` is where the project's files live (an absolute path) and `start_date`/`end_date` when it starts and
+        ends ('YYYY-MM-DD', '' or None when not set); each is kept when its key is left out."""
         name = data.get('name','').strip()
         if not name:
             raise ValueError(tr('Proje adı gerekli.'))
         values = dict(name=name, description=data.get('description',''), active=int(data.get('active',1)))
         if 'folder' in data or not ident:
             values['folder'] = project_folder(data.get('folder'))
+        for key in ('start_date', 'end_date'):
+            if key in data or not ident:
+                values[key] = project_day(data.get(key))
+        stored = (self.get('projects', ident) if ident else None) or {}
+        start, end = (values.get(key, stored.get(key) or '') for key in ('start_date', 'end_date'))
+        if start and end and end < start:
+            raise ValueError(tr('Projenin bitiş tarihi başlangıç tarihinden önce olamaz.'))
         plan = self._attachment_plan('project_id', ident, attachments)
         before = self._snapshot('projects', ident)
         with self._attachment_transaction(plan) as stage:
@@ -1116,45 +1137,6 @@ class Service:
             return counts
         finally:
             book.close()
-
-    def export_word(self,meeting_id,path):
-        from docx import Document
-        from docx.shared import Pt
-        meeting=self.get('meetings',meeting_id)
-        if not meeting:
-            raise ValueError(tr('Kayıt bulunamadı.'))
-        doc=Document()
-        doc.styles['Normal'].font.name='Calibri'
-        doc.styles['Normal'].font.size=Pt(11)
-        # Word files cannot hold control characters (they can arrive with pasted text or old imports)
-        add_heading=lambda text,level: doc.add_heading(XML_INVALID.sub('',str(text or '')),level)
-        add_paragraph=lambda text: doc.add_paragraph(XML_INVALID.sub('',str(text or '')))
-        add_heading(tr('Toplantı Notları')+' — '+meeting['title'],0)
-        projects=', '.join(r['name'] for r in self.rows('SELECT p.name FROM meeting_projects mp JOIN projects p ON p.id=mp.project_id WHERE mp.meeting_id=? ORDER BY p.name',(meeting_id,)))
-        for label,value in [('Tarih',shown_date(meeting['meeting_date'])),('Saat',meeting['meeting_time']),('Konum',meeting['location']),('Projeler',projects or tr('Genel / Projesiz'))]:
-            add_paragraph(f'{tr(label)}: {value}')
-        add_heading(tr('Katılımcılar'),1)
-        for p in self.rows('SELECT p.* FROM people p JOIN meeting_people mp ON mp.person_id=p.id WHERE mp.meeting_id=? ORDER BY p.name',(meeting_id,)):
-            add_paragraph(' | '.join(v for v in (p['name'],p['company'],p['email']) if v))
-        sections=[('Gündem','agenda'),('Toplantı Notları','meeting_notes')]
-        if meeting['todos'].strip(): sections.append(('Yapılacaklar','todos'))  # only older meetings not saved since
-        for label,key in sections:
-            add_heading(tr(label),1)
-            add_paragraph(meeting[key])
-        add_heading(tr('Bilgi Notları'),1)
-        for n in self.rows('SELECT * FROM notes WHERE meeting_id=? ORDER BY id',(meeting_id,)):
-            add_paragraph(n['body'])
-        add_heading(tr('Bağlantılı İşler'),1)
-        for task in self.tasks():
-            if task['meeting_id']==meeting_id:
-                add_paragraph(f"{task['title']} — {task['person_name'] or self.me()} — {shown_date(task['due_at']) or tr('Tarihsiz')} — {tr(task['status'])}")
-        attached = self.attachments(meeting=meeting_id)
-        if attached:
-            add_heading(tr('Ekler'),1)
-            for item in attached:
-                size = f"{item['size']/1024:.0f} KB" if item['size']>=1024 else f"{item['size']} B"
-                add_paragraph(f"{item['name']} ({size})" + (f" — {item['description']}" if item['description'] else ''))
-        doc.save(path)
 
     def agenda(self, start, days=1):
         """Calendar items of `days` days from the date `start`: [(day, time, label, title, kind, id)], in order."""

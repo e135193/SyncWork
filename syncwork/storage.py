@@ -251,7 +251,7 @@ class Vault:
 
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, folder TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, folder TEXT NOT NULL DEFAULT '', start_date TEXT NOT NULL DEFAULT '', end_date TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS meetings(id INTEGER PRIMARY KEY, title TEXT NOT NULL, project_id INTEGER REFERENCES projects(id), meeting_date TEXT NOT NULL, meeting_time TEXT NOT NULL DEFAULT '', location TEXT NOT NULL DEFAULT '', agenda TEXT NOT NULL DEFAULT '', meeting_notes TEXT NOT NULL DEFAULT '', todos TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meeting_people(meeting_id INTEGER REFERENCES meetings(id) ON DELETE CASCADE, person_id INTEGER REFERENCES people(id), PRIMARY KEY(meeting_id,person_id));
@@ -275,8 +275,8 @@ CREATE TABLE IF NOT EXISTS google_links(account TEXT NOT NULL, calendar_id TEXT 
 CREATE TABLE IF NOT EXISTS change_log(id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, kind TEXT NOT NULL, record_id INTEGER, title TEXT NOT NULL DEFAULT '', changes TEXT NOT NULL DEFAULT '[]', projects TEXT NOT NULL DEFAULT '', people TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS change_log_at ON change_log(at);
 """
-SCHEMA_VERSION = '16'
-SUPPORTED_VERSIONS = tuple(str(n) for n in range(1, 17))
+SCHEMA_VERSION = '17'
+SUPPORTED_VERSIONS = tuple(str(n) for n in range(1, 18))
 ATTACHMENT_OWNERS = ('task_id', 'meeting_id', 'project_id', 'note_id')
 ATTACHMENTS_TABLE = next(s for s in SCHEMA.split(';') if 'TABLE IF NOT EXISTS attachments(' in s)
 ATTACHMENT_INDEXES = ('attachments_task ON attachments(task_id)', 'attachments_meeting ON attachments(meeting_id)',
@@ -449,6 +449,10 @@ def migrate(conn, stage=None):
     if not has_column(conn, 'projects', 'folder'):
         # schema 13: the folder where a project's files live; only adds an empty column, so no backup is taken
         conn.execute("ALTER TABLE projects ADD COLUMN folder TEXT NOT NULL DEFAULT ''")
+    for name in ('start_date', 'end_date'):
+        if not has_column(conn, 'projects', name):
+            # schema 17: when a project starts and ends ('' when not set); only adds empty columns, so no backup is taken
+            conn.execute(f"ALTER TABLE projects ADD COLUMN {name} TEXT NOT NULL DEFAULT ''")
     for name, definition in [('end_at', "TEXT NOT NULL DEFAULT ''"), ('all_day', 'INTEGER NOT NULL DEFAULT 0'), ('calendar_cancelled', 'INTEGER NOT NULL DEFAULT 0')]:
         if not has_column(conn, 'meetings', name):
             conn.execute(f'ALTER TABLE meetings ADD COLUMN {name} {definition}')

@@ -3,6 +3,10 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+if sys.argv[1:2] == ['--cad-views']:   # the compiled exe draws STEP views in a copy of itself (cad_views.make_views)
+    from syncwork.cad_views import main as draw_views
+    raise SystemExit(draw_views())
+
 if sys.platform == 'win32':
     # A venv launcher can start this script with the console python.exe, which opens a window of its own. Close that
     # window when no shell shares it (run from a terminal, the output stays where it is).
@@ -22,6 +26,7 @@ from syncwork.i18n import load_language, tr
 from syncwork.service import Service
 from syncwork.storage import remove_leftovers
 from syncwork.ui import Login, MainWindow, apply_language, configure_app
+from syncwork.updater import clean_exe_update
 from syncwork.watchdog import HangRecorder
 
 
@@ -45,6 +50,9 @@ def main():
     cleanup_stale_copies()
     for folder in (data,data/'backups'):   # temporary files of a save interrupted by a crash
         remove_leftovers(folder)
+    problem=clean_exe_update()   # the exe: a SyncWork.exe.new still here means the last update could not swap the files
+    if problem:
+        QMessageBox.warning(None,tr('Programı Güncelle'),problem)
     try:
         while True:
             login=Login(data/'work_calendar.wcal')

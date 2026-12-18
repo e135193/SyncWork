@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import re
 import subprocess
 import threading
@@ -8,19 +9,20 @@ from pathlib import Path
 from textwrap import fill
 
 from PySide6.QtCore import (QBuffer, QByteArray, QCollator, QDate, QDateTime, QEvent, QIODevice, QItemSelectionModel, QLibraryInfo, QLocale, QPointF,
-                            QRect, QRectF, Qt, QObject, QTimer, QSize, QTranslator, QUrl)
+                            QRect, QRectF, Qt, QObject, QTimer, QSize, QTranslator, QUrl, Signal)
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QImage, QImageReader, QKeySequence,
-                           QPainter, QPainterPath, QPalette, QPen, QPixmap, QShortcut, QStandardItem, QStandardItemModel, QTextCharFormat)
+                           QPainter, QPainterPath, QPalette, QPen, QPixmap, QShortcut, QStandardItem, QStandardItemModel, QTextCharFormat, QTransform)
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QTextBrowser, QApplication, QAbstractItemView, QCalendarWidget, QCheckBox, QComboBox,
     QDateEdit, QDateTimeEdit, QDialog, QDialogButtonBox, QFileDialog,
     QFormLayout, QFrame, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-    QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QMenu,
+    QAbstractButton, QAbstractSpinBox, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QMenu,
     QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTabWidget, QTableView, QTableWidget, QToolButton,
     QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget, QInputDialog,
 )
 
+from . import __version__, updater
 from .attachments import (MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_MB, MAX_STAGED_BYTES, MissingAttachmentsError, decode_text, dialog_filter, renamed,
                           extension, safe_filename, svg_size, type_label, SVG_RENDER_SIDE)
 from .cad_views import CAPTIONS as CAD_CAPTIONS, make_views, needs_drawing, outdated, read_bundle
@@ -49,6 +51,8 @@ QPushButton#primary { background: #008b80; color: white; border: none; font-weig
 QPushButton#nav { text-align: left; padding: 13px 15px; background: transparent; color: #dce7f4; border: none; font-size: 15px; }
 QPushButton#nav:checked { background: #008b80; color: white; }
 QPushButton#nav:hover { background: #234059; }
+QPushButton#update_button { background: #e0802a; color: white; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; }
+QPushButton#update_button:hover { background: #c96d1c; }
 QFrame#sync_status { border-top: 1px solid #234059; }
 QFrame#sync_status:hover { background: #234059; }
 QLabel#sync_title { color: #dce7f4; font-weight: 600; }
@@ -540,7 +544,7 @@ def busy(action):
         QApplication.restoreOverrideCursor()
 
 
-TYPE_COLORS={'PDF':'#c62828','Word':'#1e5bb8','Excel':'#1d7a45','Metin':'#5b6b7f','Resim':'#008b80','CAD':'#6a4c9c','KiCad':'#314cb6','Arşiv':'#8a5a2b'}
+TYPE_COLORS={'PDF':'#c62828','Word':'#1e5bb8','Excel':'#1d7a45','PowerPoint':'#d24726','Metin':'#5b6b7f','Resim':'#008b80','CAD':'#6a4c9c','KiCad':'#314cb6','Arşiv':'#8a5a2b'}
 
 
 def file_icon(name,missing=False,small=False):
@@ -582,9 +586,10 @@ LOG_LABELS = {   # change log fields as shown (translated when shown); a (record
     'meeting_date': 'Tarih', 'meeting_time': 'Saat', 'end_at': 'Bitiş', 'all_day': 'Tüm gün', 'location': 'Konum',
     'calendar_cancelled': 'Google Takvim’de iptal edildi', 'participants': 'Katılımcılar', 'agenda': 'Gündem',
     'meeting_notes': 'Toplantı notları', 'todos': 'Yapılacaklar', 'body': 'Not', 'name': 'Ad Soyad', ('Proje', 'name'): 'Proje adı',
-    'active': 'Aktif', 'folder': 'Proje klasörü', 'email': 'E-posta', 'company': 'Firma / Bölüm', 'role': 'Görev',
+    'active': 'Aktif', 'folder': 'Proje klasörü', 'start_date': 'Başlangıç tarihi', 'end_date': 'Bitiş tarihi', 'email': 'E-posta', 'company': 'Firma / Bölüm', 'role': 'Görev',
     'startup_alert': 'Açılışta geciken işleri göster', 'deadline_alert': 'Uygulama açıkken son tarih ve takip uyarıları',
     'user_person': 'Adı Soyadı', 'google_sync_enabled': 'Takvim eşitlemesi', 'google_calendar': 'Bağlı takvim', 'password': 'Parola',
+    'program_version': 'Sürüm', 'mail_address': 'Bağlı hesap',
 }
 
 
@@ -640,12 +645,115 @@ def viewer_dialog(parent,title):
     return dialog,QVBoxLayout(dialog)
 
 
-def viewer_buttons(layout,dialog,actions):
+def viewer_buttons(layout,dialog,actions,status=None):
+    """The viewer's buttons, `(text, callback)` or `(text, callback, tooltip)` each, then `status` (e.g. the zoom
+    level) and Close at the far end."""
     row=QHBoxLayout()
-    for text,callback in actions:
-        row.addWidget(button(text,callback))
-    row.addStretch(); row.addWidget(button(tr('Kapat'),dialog.accept))
+    for text,callback,*tip in actions:
+        item=button(text,callback)
+        if tip: item.setToolTip(tip[0])
+        row.addWidget(item)
+    row.addStretch()
+    if status is not None: row.addWidget(status)
+    row.addWidget(button(tr('Kapat'),dialog.accept))
     layout.addLayout(row)
+
+
+def zoom_level():
+    """The label that shows a viewer's zoom level next to Close."""
+    level=label('','muted'); level.setObjectName('zoom_level')
+    return level
+
+
+def zoom_keys(dialog,zoom_in,zoom_out,fit,actual=None,width=None):
+    """The zoom keys of Windows viewers, for the whole viewer window: Ctrl++ (also Ctrl+= and the keypad's +) and
+    Ctrl+- zoom, Ctrl+0 fits, and where the viewer has them Ctrl+1 shows the actual size and Ctrl+2 fits the width."""
+    for keys,action in [('Ctrl++',zoom_in),('Ctrl+=',zoom_in),('Ctrl+-',zoom_out),('Ctrl+0',fit),('Ctrl+1',actual),('Ctrl+2',width)]:
+        if action: shortcut(dialog,keys,action)
+
+
+class PanZoom(QObject):
+    """The usual Windows mouse controls for what a scroll area shows. Ctrl+wheel zooms around the mouse (so does a
+    touchpad's pinch, which Windows sends as Ctrl+wheel), and so does the wheel alone when `wheel_zooms`, as in
+    picture and drawing viewers; otherwise the wheel scrolls. Shift+wheel and a touchpad's sideways swipe scroll
+    sideways. Dragging with the middle button, or also the left one when `hand`, moves the content, and a left double
+    click runs `double(position)`. `zoom(steps, position)` gets wheel notches (fractions from touchpads and fine
+    wheels); `moved()` is told whenever the user moves the content. `line()` gives the pixels of one step of the
+    vertical scroll bar where that is not a pixel (a QPlainTextEdit scrolls by lines)."""
+    def __init__(self,area,zoom,wheel_zooms=False,hand=True,double=None,moved=None,line=None):
+        super().__init__(area)
+        self.area,self.zoom,self.wheel_zooms,self.hand,self.double,self.moved,self.line=area,zoom,wheel_zooms,hand,double,moved,line
+        self.start=None; self.button=None; self.cursor=None
+        self.rest=[0.0,0.0]   # parts of a scroll step not made yet, so slow drags still add up
+        area.viewport().installEventFilter(self)
+        if hand: area.viewport().setCursor(Qt.CursorShape.OpenHandCursor)
+
+    def scroll(self,dx,dy):
+        """Move the content by pixels."""
+        dy/=self.line() if self.line else 1
+        for axis,(bar,delta) in enumerate(((self.area.horizontalScrollBar(),dx),(self.area.verticalScrollBar(),dy))):
+            self.rest[axis]+=delta; whole=int(self.rest[axis]); self.rest[axis]-=whole
+            if whole: bar.setValue(bar.value()+whole)
+        if self.moved: self.moved()
+
+    def eventFilter(self,watched,event):
+        kind=event.type()
+        if kind==QEvent.Type.Wheel:
+            delta=event.angleDelta(); keys=event.modifiers()
+            shift=bool(keys&Qt.KeyboardModifier.ShiftModifier)
+            if keys&Qt.KeyboardModifier.ControlModifier or (self.wheel_zooms and delta.y() and not shift):
+                if delta.y(): self.zoom(delta.y()/120,event.position())
+                return True
+            sideways=(delta.y() or delta.x()) if shift else delta.x()
+            if sideways:   # as many pixels per notch as Windows scrolls lines
+                self.scroll(-sideways/120*QApplication.wheelScrollLines()*20,0)
+                return True
+            return False
+        buttons=(Qt.MouseButton.MiddleButton,Qt.MouseButton.LeftButton) if self.hand else (Qt.MouseButton.MiddleButton,)
+        if kind==QEvent.Type.MouseButtonPress and self.start is None and event.button() in buttons:
+            self.start=event.position(); self.button=event.button(); self.cursor=watched.cursor()
+            watched.setCursor(Qt.CursorShape.ClosedHandCursor)
+            return True
+        if kind==QEvent.Type.MouseMove and self.start is not None:
+            delta=event.position()-self.start; self.start=event.position()
+            self.scroll(-delta.x(),-delta.y())   # the content follows the mouse
+            return True
+        if kind==QEvent.Type.MouseButtonRelease and self.start is not None and event.button()==self.button:
+            self.start=None; watched.setCursor(self.cursor)
+            return True
+        if kind==QEvent.Type.MouseButtonDblClick and self.double and event.button()==Qt.MouseButton.LeftButton:
+            self.double(event.position())
+            return True
+        return False
+
+
+class PictureItem(QGraphicsPixmapItem):
+    """A picture in a ZoomView that stays smooth when shown much smaller than it is: below half size it is drawn
+    from a copy scaled down by halves (made once per step), because drawing it straight would skip most pixels."""
+    def __init__(self,pixmap=None):
+        super().__init__(pixmap or QPixmap())
+        self.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+        self.copies={}
+
+    def setPixmap(self,pixmap):
+        self.copies={}
+        super().setPixmap(pixmap)
+
+    def paint(self,painter,option,widget=None):
+        world=painter.worldTransform(); device=painter.device()
+        shown=math.hypot(world.m11(),world.m12())*(device.devicePixelRatioF() if device else 1)   # device pixels per picture pixel
+        original=self.pixmap()
+        if shown<=0 or shown>=0.5 or original.isNull():
+            return super().paint(painter,option,widget)
+        level=min(8,math.ceil(math.log2(0.5/shown)))
+        if level not in self.copies:
+            self.copies[level]=original.scaled(max(1,round(original.width()/2**level)),max(1,round(original.height()/2**level)),
+                                               Qt.AspectRatioMode.IgnoreAspectRatio,Qt.TransformationMode.SmoothTransformation)
+        copy=self.copies[level]
+        painter.save(); painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.scale(original.width()/copy.width(),original.height()/copy.height())
+        painter.drawPixmap(0,0,copy)
+        painter.restore()
 
 
 class ClickCard(QFrame):
@@ -722,24 +830,40 @@ class MonthOnly(QObject):
 
 
 def show_image(parent,name,data,actions=()):
-    """Images are decoded in memory only; no plaintext copy is written to disk."""
+    """Images are decoded in memory only; no plaintext copy is written to disk. They open fitted to the window (small
+    ones at their actual size) with the usual viewer controls (ZoomView)."""
     pixmap=load_pixmap(data)
     dialog,layout=viewer_dialog(parent,name)
-    area=QScrollArea(); canvas=QLabel(); canvas.setAlignment(Qt.AlignmentFlag.AlignCenter); area.setWidget(canvas)
-    layout.addWidget(area,1)
-    fitting=[True]
-    def show_scaled(original=False):
-        fitting[0]=not original
-        shown=pixmap if original else pixmap.scaled(area.viewport().size(),Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
-        canvas.setPixmap(shown); canvas.resize(shown.size())
-    OnResize(area.viewport(),lambda:fitting[0] and QTimer.singleShot(0,dialog,show_scaled))
-    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),lambda:show_scaled()),(tr('Gerçek Boyut'),lambda:show_scaled(True)),*actions])
-    QTimer.singleShot(0,show_scaled)
+    dialog.setObjectName('image_viewer')
+    scene=QGraphicsScene(dialog); picture=PictureItem(pixmap); scene.addItem(picture)
+    view=ZoomView(scene,picture.boundingRect(),limits=(0.01,32),actual=1.0,largest=1.0,room=False)
+    view.setObjectName('image_view'); view.setBackgroundBrush(QColor('#eef2f6'))
+    layout.addWidget(view,1)
+    level=zoom_level(); view.scaled.connect(lambda scale:level.setText(percent(round(scale*100))))
+    zoom_keys(dialog,lambda:view.zoom(1.25),lambda:view.zoom(0.8),view.fit,view.actual_size)
+    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),view.fit,'Ctrl+0'),(tr('Gerçek Boyut'),view.actual_size,'Ctrl+1'),
+                                  (tr('Yakınlaştır'),lambda:view.zoom(1.25),'Ctrl++'),(tr('Uzaklaştır'),lambda:view.zoom(0.8),'Ctrl+-'),*actions],level)
+    QTimer.singleShot(0,view.fit)
+    view.setFocus()
     dialog.exec()
 
 
+def pdf_scale(view):
+    """How large a QPdfView draws its pages, 1 being the actual size. Its zoomFactor() stays as last set while the
+    pages are fitted, so then the scale is worked out the way QPdfView lays the current page out."""
+    from PySide6.QtPdfWidgets import QPdfView
+    mode=view.zoomMode()
+    if mode==QPdfView.ZoomMode.Custom: return view.zoomFactor()
+    page=view.document().pagePointSize(view.pageNavigator().currentPage())*(view.logicalDpiX()/72)
+    margins=view.documentMargins(); room=view.viewport().size()
+    width=(room.width()-margins.left()-margins.right())/max(page.width(),1)
+    if mode==QPdfView.ZoomMode.FitToWidth: return width
+    return min(width,(room.height()-view.pageSpacing())/max(page.height(),1))
+
+
 def show_pdf(parent,name,data,actions=()):
-    """PDF pages are rendered from memory with QtPdf; no plaintext copy is written to disk."""
+    """PDF pages are rendered from memory with QtPdf; no plaintext copy is written to disk. The wheel scrolls,
+    Ctrl+wheel zooms around the mouse and dragging moves the pages (PanZoom), with the zoom keys of PDF readers."""
     from PySide6.QtPdf import QPdfDocument
     from PySide6.QtPdfWidgets import QPdfView
     dialog,layout=viewer_dialog(parent,name)
@@ -755,17 +879,37 @@ def show_pdf(parent,name,data,actions=()):
     # at some window sizes Qt showed and hid it forever and the window froze. The vertical one always stays, and the
     # horizontal one, which fitted pages never need, only appears when zoomed by hand.
     view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+    level=zoom_level()
+    def show_level():
+        level.setText(percent(round(pdf_scale(view)*100)))
     def fit(mode):
         view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded if mode==QPdfView.ZoomMode.Custom else Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         view.setZoomMode(mode)
+        show_level()
     fit(QPdfView.ZoomMode.FitToWidth)
     layout.addWidget(label(tr('{count} sayfa',count=document.pageCount()),'muted'))
     layout.addWidget(view,1)
-    def zoom(factor):
-        current=view.zoomFactor()
-        fit(QPdfView.ZoomMode.Custom)
-        view.setZoomFactor(max(0.25,min(5.0,current*factor)))
-    viewer_buttons(layout,dialog,[(tr('Genişliğe Sığdır'),lambda:fit(QPdfView.ZoomMode.FitToWidth)),(tr('Sayfaya Sığdır'),lambda:fit(QPdfView.ZoomMode.FitInView)),(tr('Yakınlaştır'),lambda:zoom(1.25)),(tr('Uzaklaştır'),lambda:zoom(0.8)),*actions])
+    def zoom(factor,at=None):
+        """Zoom by `factor` (10%–800%), keeping the spot under `at` (a viewport position; the middle when None) in place."""
+        current=pdf_scale(view)
+        scale=max(min(0.1,current),min(max(8.0,current),current*factor))
+        at=QPointF(view.viewport().rect().center()) if at is None else QPointF(at)
+        across,down=view.horizontalScrollBar(),view.verticalScrollBar()
+        spot=(across.value()+at.x(),down.value()+at.y())
+        view.setZoomFactor(scale); fit(QPdfView.ZoomMode.Custom)
+        across.setValue(round(spot[0]*scale/current-at.x())); down.setValue(round(spot[1]*scale/current-at.y()))
+        show_level()
+    PanZoom(view,lambda steps,at:zoom(1.2**steps,at))
+    OnResize(view.viewport(),show_level)
+    view.pageNavigator().currentPageChanged.connect(lambda page:show_level())
+    zoom_keys(dialog,lambda:zoom(1.25),lambda:zoom(0.8),lambda:fit(QPdfView.ZoomMode.FitInView),
+              lambda:zoom(1/pdf_scale(view)),lambda:fit(QPdfView.ZoomMode.FitToWidth))
+    for keys,end in [('Home',False),('Ctrl+Home',False),('End',True),('Ctrl+End',True)]:   # the first or last page
+        shortcut(dialog,keys,lambda end=end:view.verticalScrollBar().setValue(view.verticalScrollBar().maximum() if end else 0))
+    viewer_buttons(layout,dialog,[(tr('Genişliğe Sığdır'),lambda:fit(QPdfView.ZoomMode.FitToWidth),'Ctrl+2'),
+                                  (tr('Sayfaya Sığdır'),lambda:fit(QPdfView.ZoomMode.FitInView),'Ctrl+0'),
+                                  (tr('Yakınlaştır'),lambda:zoom(1.25),'Ctrl++'),(tr('Uzaklaştır'),lambda:zoom(0.8),'Ctrl+-'),*actions],level)
+    view.setFocus()
     dialog.exec()
 
 
@@ -865,9 +1009,8 @@ def show_cad(parent,service,item,data,actions=(),fallback=None):
     body=QHBoxLayout(); layout.addLayout(body,1)
     main_box=QVBoxLayout(); caption=label('','subheading'); caption.setObjectName('cad_main_caption')
     # the large view: wheel zoom around the mouse, drag to move; zooming stops at 4 screen pixels per picture pixel
-    scene=QGraphicsScene(dialog); picture=QGraphicsPixmapItem(); picture.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
-    scene.addItem(picture)
-    main=ZoomView(scene,QRectF(0,0,1,1),limits=(0.05,4)); main.setObjectName('cad_main_view')
+    scene=QGraphicsScene(dialog); picture=PictureItem(); scene.addItem(picture)
+    main=ZoomView(scene,QRectF(0,0,1,1),limits=(0.05,4),actual=1.0); main.setObjectName('cad_main_view')
     main.setMinimumSize(320,240); main.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Expanding)
     main.setBackgroundBrush(QColor('white'))
     main.setStyleSheet('QGraphicsView#cad_main_view { background: white; border: 1px solid #dce4ee; border-radius: 6px; }')
@@ -886,10 +1029,13 @@ def show_cad(parent,service,item,data,actions=(),fallback=None):
         tile=CadTile(); tile.show_view(key,pixmaps[key])
         tile.clicked.connect(lambda checked=False,tile=tile:bring(tile))
         grid.addWidget(tile,index//2,index%2)
-    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),main.fit),(tr('Yakınlaştır'),lambda:main.zoom(1.25)),(tr('Uzaklaştır'),lambda:main.zoom(0.8)),*actions])
+    zoom_keys(dialog,lambda:main.zoom(1.25),lambda:main.zoom(0.8),main.fit,main.actual_size)
+    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),main.fit,'Ctrl+0'),(tr('Yakınlaştır'),lambda:main.zoom(1.25),'Ctrl++'),
+                                  (tr('Uzaklaştır'),lambda:main.zoom(0.8),'Ctrl+-'),*actions])
     dialog.resize(max(dialog.width(),1100),max(dialog.height(),720))
     show_main()
     QTimer.singleShot(0,main.fit)
+    main.setFocus()
     dialog.exec()
 
 
@@ -939,43 +1085,74 @@ class CadViewMaker(QObject):
 
 
 class ZoomView(QGraphicsView):
-    """A drawing or picture the wheel zooms around the mouse and dragging moves. It is fitted to the window (also
-    after a resize) until the user zooms or moves it. `limits` bound the scale (view pixels per scene unit)."""
-    def __init__(self,scene,home,limits=(0.05,5000)):
+    """A picture or drawing with the usual Windows viewer controls (PanZoom): the wheel or Ctrl+wheel zooms around
+    the mouse, dragging with the left or middle button moves it, Shift+wheel moves it sideways, the arrow and page keys
+    scroll, and a double click zooms in on that spot (to the actual size when that is larger) or, once zoomed or moved,
+    fits it again. It is fitted to the window (also after a resize) until the user zooms or moves it. `limits` bound
+    the scale (view pixels per scene unit), `actual` is the scale of the actual size (None: it has none), `largest`
+    the most fitting enlarges it (None: no limit) and `room` leaves space around it to move it."""
+    scaled=Signal(float)   # the scale after every zoom or fit
+
+    def __init__(self,scene,home,limits=(0.05,5000),actual=None,largest=None,room=True):
         super().__init__(scene)
-        self.limits=limits
+        self.limits,self.actual,self.largest,self.room=limits,actual,largest,room
         self.setRenderHints(QPainter.RenderHint.Antialiasing|QPainter.RenderHint.TextAntialiasing)
-        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
-        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)   # buttons zoom around the centre
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.NoAnchor)   # zoom_to() keeps the spot under the mouse itself
         self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)   # dragging moves the drawing
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.mouse=PanZoom(self,lambda steps,at:self.zoom(1.2**steps,at),wheel_zooms=True,double=self.toggle,moved=self.moved)
         self.set_home(home)
 
     def set_home(self,home):
         """The area `fit()` shows (scene units), with room around it to move the drawing."""
         self.home=home
-        room=max(home.width(),home.height(),10)
+        room=max(home.width(),home.height(),10) if self.room else 0
         self.scene().setSceneRect(home.adjusted(-room,-room,room,room))   # space to move the drawing around
         self.fitted=True   # follows the window size until the user zooms or moves the drawing
+
+    def moved(self):
+        self.fitted=False
 
     def fit(self):
         margin=max(self.home.width(),self.home.height())*0.03
         self.fitInView(self.home.adjusted(-margin,-margin,margin,margin),Qt.AspectRatioMode.KeepAspectRatio)
+        if self.largest and self.transform().m11()>self.largest:   # a small picture is not enlarged
+            self.setTransform(QTransform.fromScale(self.largest,self.largest)); self.centerOn(self.home.center())
         self.fitted=True
+        self.scaled.emit(self.transform().m11())
 
-    def zoom(self,factor):
-        if self.limits[0]<=self.transform().m11()*factor<=self.limits[1]: self.scale(factor,factor)
+    def zoom(self,factor,at=None):
+        """Zoom by `factor`, keeping the spot under `at` (a viewport position; the middle when None) in place."""
+        self.zoom_to(self.transform().m11()*factor,at)
+
+    def zoom_to(self,scale,at=None):
+        current=self.transform().m11()
+        scale=max(min(self.limits[0],current),min(max(self.limits[1],current),scale))   # never past the limits (or further past them)
         self.fitted=False
+        if abs(scale-current)>current*1e-9:
+            at=QPointF(self.viewport().rect().center()) if at is None else QPointF(at)
+            spot=self.mapToScene(at.toPoint())
+            self.scale(scale/current,scale/current)
+            shift=self.mapFromScene(spot)-at.toPoint()   # where that spot went
+            self.horizontalScrollBar().setValue(self.horizontalScrollBar().value()+shift.x())
+            self.verticalScrollBar().setValue(self.verticalScrollBar().value()+shift.y())
+        self.scaled.emit(self.transform().m11())
 
-    def wheelEvent(self,event):
-        steps=event.angleDelta().y()/120
-        if steps: self.zoom(1.2**steps)
-        event.accept()
+    def actual_size(self):
+        if self.actual: self.zoom_to(self.actual)
 
-    def mousePressEvent(self,event):
-        self.fitted=False
-        super().mousePressEvent(event)
+    def toggle(self,at):
+        """Double click: zoom in on that spot, or fit again when already zoomed or moved."""
+        if not self.fitted: return self.fit()
+        scale=self.transform().m11()
+        self.zoom_to(self.actual if self.actual and self.actual>scale*1.2 else scale*2,at)
+
+    def keyPressEvent(self,event):
+        if event.key() in (Qt.Key.Key_Left,Qt.Key.Key_Right,Qt.Key.Key_Up,Qt.Key.Key_Down,Qt.Key.Key_PageUp,Qt.Key.Key_PageDown):
+            self.fitted=False   # the scroll keys move the drawing (Qt scrolls the hidden scroll bars)
+        super().keyPressEvent(event)
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -1035,9 +1212,12 @@ def show_kicad(parent,name,data,actions=(),fallback=None):
             row.addWidget(box)
         row.addStretch(); layout.addLayout(row)
     layout.addWidget(view,1)
-    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),view.fit),(tr('Yakınlaştır'),lambda:view.zoom(1.25)),(tr('Uzaklaştır'),lambda:view.zoom(0.8)),*actions])
+    zoom_keys(dialog,lambda:view.zoom(1.25),lambda:view.zoom(0.8),view.fit)
+    viewer_buttons(layout,dialog,[(tr('Pencereye Sığdır'),view.fit,'Ctrl+0'),(tr('Yakınlaştır'),lambda:view.zoom(1.25),'Ctrl++'),
+                                  (tr('Uzaklaştır'),lambda:view.zoom(0.8),'Ctrl+-'),*actions])
     dialog.resize(max(dialog.width(),1100),max(dialog.height(),760))
     QTimer.singleShot(0,view.fit)
+    view.setFocus()
     dialog.exec()
 
 
@@ -1045,14 +1225,28 @@ def show_text(parent,name,data,actions=()):
     limit=5*1024*1024
     dialog,layout=viewer_dialog(parent,name)
     editor=QPlainTextEdit(); editor.setObjectName('text_view'); editor.setReadOnly(True)
-    editor.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
     if extension(name)=='csv':
         editor.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
     editor.setPlainText(decode_text(data[:limit]))
     if len(data)>limit:
         layout.addWidget(label(tr('Dosyanın yalnızca ilk 5 MB’ı gösteriliyor.'),'muted'))
     layout.addWidget(editor,1)
-    viewer_buttons(layout,dialog,actions)
+    # The app's style sheet sets every widget's font, which setFont() cannot change, so the fixed-width font and its
+    # size go in the editor's own style sheet (in points: Qt takes only whole pixels there).
+    fixed=QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family()
+    editor.ensurePolished(); normal=editor.font()
+    points=normal.pointSizeF() if normal.pointSizeF()>0 else normal.pixelSize()*72/editor.logicalDpiY()
+    steps=[0]; level=zoom_level()
+    def zoom(change):
+        """Larger or smaller text, 10% per step; `zoom(-steps[0])` is the normal size."""
+        steps[0]=max(-6,min(20,steps[0]+change)); factor=1.1**steps[0]
+        editor.setStyleSheet(f"QPlainTextEdit {{ font-family: '{fixed}'; font-size: {points*factor:.2f}pt; }}")
+        level.setText(percent(round(factor*100)))
+    zoom(0)
+    PanZoom(editor,lambda change,at:zoom(change),hand=False,line=lambda:editor.fontMetrics().lineSpacing())   # the left button selects text
+    zoom_keys(dialog,lambda:zoom(1),lambda:zoom(-1),lambda:zoom(-steps[0]))
+    viewer_buttons(layout,dialog,[(tr('Yakınlaştır'),lambda:zoom(1),'Ctrl++'),(tr('Uzaklaştır'),lambda:zoom(-1),'Ctrl+-'),*actions],level)
+    editor.setFocus()
     dialog.exec()
 
 
@@ -1240,7 +1434,7 @@ class AttachmentPanel(QWidget):
                 self.gallery.setItem(row,column,cell)
         self.gallery.blockSignals(False)
         total=sum(item['size'] for item in self.items)
-        self.info.setText(tr('{count} ek • Toplam {size} • Değişiklikler Kaydet ile uygulanır.\nResim, SVG, PDF, Word, Excel, TXT, STEP, KiCad, ZIP, 7Z, RAR • En fazla {limit} MB / dosya • Sürükle-bırak veya Ctrl+V ile de eklenebilir',count=len(self.items),size=format_size(total),limit=MAX_ATTACHMENT_MB))
+        self.info.setText(tr('{count} ek • Toplam {size} • Değişiklikler Kaydet ile uygulanır.\nResim, SVG, PDF, Word, Excel, PowerPoint, TXT, STEP, KiCad, ZIP, 7Z, RAR • En fazla {limit} MB / dosya • Sürükle-bırak veya Ctrl+V ile de eklenebilir',count=len(self.items),size=format_size(total),limit=MAX_ATTACHMENT_MB))
         if self.items:
             self.select(len(self.items)-1 if current is None else max(0,min(current,len(self.items)-1)))
         if self.on_change:
@@ -1377,16 +1571,23 @@ class AttachmentPanel(QWidget):
 
 
 class OptionalDate(QWidget):
-    def __init__(self,value=None,parent=None):
+    """A date and time ('YYYY-MM-DDTHH:MM'), or only a date ('YYYY-MM-DD') when `day`, that the check box sets or
+    leaves unset (None); it starts from now when unset."""
+    def __init__(self,value=None,parent=None,day=False):
         super().__init__(parent)
         layout=QHBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
         self.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Fixed)   # one line high, even in a maximized window
+        self.day=day
         self.enabled=QCheckBox(tr('Belirle'))
-        self.edit=QDateTimeEdit()
+        self.edit=QDateEdit() if day else QDateTimeEdit()
         self.edit.setCalendarPopup(True)
-        self.edit.setDisplayFormat('dd.MM.yyyy HH:mm')
-        self.edit.setDateTime(QDateTime.fromString(value or stamp(),'yyyy-MM-ddTHH:mm'))
+        if day:
+            self.edit.setDisplayFormat('dd.MM.yyyy')
+            self.edit.setDate(QDate.fromString(value or stamp()[:10],'yyyy-MM-dd'))
+        else:
+            self.edit.setDisplayFormat('dd.MM.yyyy HH:mm')
+            self.edit.setDateTime(QDateTime.fromString(value or stamp(),'yyyy-MM-ddTHH:mm'))
         self.enabled.setChecked(bool(value))
         self.edit.setEnabled(bool(value))
         self.enabled.toggled.connect(self.edit.setEnabled)
@@ -1394,10 +1595,35 @@ class OptionalDate(QWidget):
         layout.addWidget(self.edit,1)
 
     def value(self):
-        return self.edit.dateTime().toString('yyyy-MM-ddTHH:mm') if self.enabled.isChecked() else None
+        if not self.enabled.isChecked(): return None
+        return self.edit.date().toString('yyyy-MM-dd') if self.day else self.edit.dateTime().toString('yyyy-MM-ddTHH:mm')
+
+
+TASK_FIELDS_WIDTH=570   # the task window's fields column at its normal size (1180 px): never wider
+
+
+def form_state(root):
+    """What a window's fields hold (texts, choices, ticks, dates, numbers, picked projects, staged attachments), to tell
+    whether closing it would lose changes. Fields of other windows opened from it (pickers) are left out."""
+    values=[]
+    for widget in root.findChildren(QWidget):
+        if widget.window() is not root: continue
+        if isinstance(widget,(CheckCombo,ProjectPicker)): values.append(widget.value())
+        elif isinstance(widget,AttachmentPanel): values.append([dict(item) for item in widget.value()])
+        elif isinstance(widget,QLineEdit):
+            if not isinstance(widget.parentWidget(),(QAbstractSpinBox,QComboBox)): values.append(widget.text())   # theirs come below
+        elif isinstance(widget,(QTextEdit,QPlainTextEdit)): values.append(widget.toPlainText())
+        elif isinstance(widget,QComboBox): values.append(widget.currentIndex())
+        elif isinstance(widget,QAbstractSpinBox): values.append(widget.text())
+        elif isinstance(widget,QAbstractButton) and widget.isCheckable(): values.append(widget.isChecked())
+        elif isinstance(widget,QListWidget): values.append([widget.item(i).checkState()==Qt.CheckState.Checked for i in range(widget.count())])
+    return values
 
 
 class Form(QDialog):
+    """An edit window: fields over Kaydet / Kapat. Kaydet (Ctrl+S) saves and leaves the window open ("✓ Kaydedildi: HH:MM"
+    at the bottom left); Kapat, Esc and the title-bar X close it, asking first when something changed since the last save.
+    exec() is true when anything was saved (or the record deleted), so the caller refreshes its page."""
     def __init__(self,title,parent=None,width=640,scroll=True):
         super().__init__(parent)
         allow_maximize(self)
@@ -1419,18 +1645,38 @@ class Form(QDialog):
             self.layout.addWidget(body,1)
         self.buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setText(tr('Kaydet'))
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr('Vazgeç'))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr('Kapat'))
         self.buttons.accepted.connect(self.submit)
         self.buttons.rejected.connect(self.reject)
-        self.layout.addWidget(self.buttons)
+        # footer: a record's Sil (add_delete) and the time of the last save on the left, the buttons on the right
+        self.saved_at=label('','muted'); self.saved_at.setObjectName('saved_at')
+        self.footer=QHBoxLayout(); self.footer.addWidget(self.saved_at); self.footer.addStretch(); self.footer.addWidget(self.buttons)
+        self.layout.addLayout(self.footer)
         self.on_save=lambda:None
-        self.keep_open=False       # True: Save (Ctrl+S) saves and leaves the window open
-        self.confirm_close=None    # callable; returning False keeps the window open on Close, Esc or the title-bar X
+        self.keep_open=True        # False: Save also closes the window
+        self.state=lambda:form_state(self)   # what Save writes; compared with `saved` on closing
+        self.saved=None            # the state when the window opened or was last saved
+        self.saves=[0]             # how many times it was saved (a list, still readable after exec() has deleted the window)
+        self.close_question=tr('Kaydedilmemiş değişiklikler var. Kapatmadan önce kaydedilsin mi?')
+        self.confirm_close=self.ask_to_save   # callable; returning False keeps the window open on Close, Esc or the title-bar X
         self.save_shortcut=shortcut(self,'Ctrl+S',self.submit)
         self.buttons.button(QDialogButtonBox.StandardButton.Save).setToolTip(tr('Kaydet (Ctrl+S)'))
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setToolTip(tr('Vazgeç (Esc)'))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setToolTip(tr('Kapat (Esc)'))
 
-    def submit(self):
+    def exec(self):
+        self.saved=self.state()
+        saves=self.saves
+        result=super().exec()
+        return result or saves[0]>0
+
+    def mark_saved(self):
+        """After a save: closing now loses nothing, and the footer shows when it was saved."""
+        self.saves[0]+=1
+        self.saved=self.state()
+        self.saved_at.setText('✓ '+tr('Kaydedildi: {time}',time=now().strftime('%H:%M')))
+
+    def save(self):
+        """Save what the window shows; False (after telling the user why) when it cannot be saved."""
         for view in self.findChildren(QAbstractItemView):   # a cell still being edited (an attachment's description, saved
             if view.state()==QAbstractItemView.State.EditingState:   # with Ctrl+S) reaches its item only when the editor closes
                 for editor in view.viewport().findChildren(QWidget): view.itemDelegate().commitData.emit(editor)   # others are ignored
@@ -1438,9 +1684,27 @@ class Form(QDialog):
             self.on_save()
         except Exception as exc:
             QMessageBox.warning(self,tr('Kayıt yapılamadı'),str(exc))
-            return
-        if not self.keep_open:
+            return False
+        self.mark_saved()
+        return True
+
+    def submit(self):
+        if self.save() and not self.keep_open:
             self.accept()
+
+    def ask_to_save(self):
+        """Closing with changes made since the last save: save them, drop them, or stay (False)."""
+        if self.state()==self.saved:
+            return True
+        box=QMessageBox(QMessageBox.Icon.Question,tr('Kaydedilmemiş değişiklikler'),self.close_question,parent=self)
+        keep=box.addButton(tr('Kaydet'),QMessageBox.ButtonRole.AcceptRole)
+        drop=box.addButton(tr('Kaydetme'),QMessageBox.ButtonRole.DestructiveRole)
+        box.addButton(tr('Vazgeç'),QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(keep)
+        box.exec()
+        if box.clickedButton() is drop:
+            return True
+        return box.clickedButton() is keep and self.save()
 
     def reject(self):
         if self.confirm_close is None or self.confirm_close():
@@ -1492,6 +1756,56 @@ class Login(QDialog):
             QTimer.singleShot(1500,lambda:self.go.setEnabled(True))
 
 
+class UpdateChecker(QObject):
+    """Looks in the update folder for a newer SyncWork, in a thread because a network share can take seconds to answer:
+    soon after sign-in, every CHECK_MINUTES and on demand (Settings). `changed` fires when a check ends: `version` is the
+    newer version ('' when there is none), `remote` the folder's version, `error` why the folder could not be read."""
+    changed=Signal()
+
+    def __init__(self,parent,folder,automatic=True):
+        super().__init__(parent)
+        self.folder=folder   # the data folder, whose preferences.json holds the update folder
+        self.version=self.remote=self.error=''
+        self.job=None
+        self.waiting=QTimer(self); self.waiting.setInterval(200); self.waiting.timeout.connect(self.finish)
+        self.timer=QTimer(self); self.timer.setInterval(updater.CHECK_MINUTES*60000); self.timer.timeout.connect(self.check)
+        if automatic and updater.supported():
+            self.timer.start()
+            QTimer.singleShot(5000,self,self.check)
+
+    def check(self):
+        if self.job: return
+        folder=updater.source(self.folder)
+        result={}
+        def work():
+            try:
+                result['remote']=updater.read_version(folder) if folder else ''
+            except Exception as exc:   # UpdateError's text is meant for the user
+                result['error']=str(exc) if isinstance(exc,updater.UpdateError) else tr('Güncelleme kaynağı okunamadı.')
+        self.job=(threading.Thread(target=work,daemon=True),result)
+        self.job[0].start()
+        self.waiting.start()
+        self.changed.emit()
+
+    def finish(self):
+        thread,result=self.job
+        if thread.is_alive(): return
+        self.waiting.stop()
+        self.job=None
+        self.remote,self.error=result.get('remote',''),result.get('error','')
+        self.version=self.remote if updater.supported() and updater.is_newer(self.remote) else ''
+        self.changed.emit()
+
+    def clear(self):
+        """No update folder any more: forget the last result."""
+        self.version=self.remote=self.error=''
+        self.changed.emit()
+
+    def stop(self):
+        self.timer.stop()
+        self.waiting.stop()
+
+
 class MainWindow(QMainWindow):
     def __init__(self,service:Service,notifications=True):
         super().__init__()
@@ -1503,6 +1817,7 @@ class MainWindow(QMainWindow):
         self.open_records=set()  # ('tasks'|'meetings', id) of records whose edit dialogs are open
         self.copied_tasks=[]    # ids of the tasks Kopyala / Ctrl+C put on the in-app clipboard
         self.show_active_projects=True   # the Projects page's "Show Active Projects" box: ticked at sign-in, kept across pages
+        self.show_done_tasks=True        # its "Show Completed Tasks" box (the Tasks tab): ticked at sign-in, kept across pages
         self.view_maker=CadViewMaker(self)
         self.background_views=notifications   # make STEP view pictures in the background (not in tests)
         self.views_checked=False   # after sign-in every STEP file is checked once, so views of an earlier version are drawn again
@@ -1532,9 +1847,14 @@ class MainWindow(QMainWindow):
             nav.addWidget(b)
             self.nav.append(b)
         nav.addStretch()
+        self.update_button=button('',self.update_program)   # "Update to <version>" above the calendar sync line, while the update source has a newer one
+        self.update_button.setObjectName('update_button'); self.update_button.setCursor(Qt.CursorShape.PointingHandCursor); self.update_button.hide()
+        nav.addWidget(self.update_button)
         from .calendar_ui import SyncStatus
         self.sync_status=SyncStatus(self.calendar_sync)   # calendar sync runs in the background and shows here
         nav.addWidget(self.sync_status)
+        self.updates=UpdateChecker(self,self.s.vault.path.parent,automatic=notifications)
+        self.updates.changed.connect(self.show_update)
         row.addWidget(sidebar)
         self.content=QVBoxLayout()
         self.content.setContentsMargins(28,24,28,20)
@@ -1630,11 +1950,99 @@ class MainWindow(QMainWindow):
                 self.s.set_setting('legacy_checked','1')
         if self.s.setting('startup_alert')=='1':
             self.check_deadlines(force=True)
+        self.record_version()
 
-    def lock(self):
+    def record_version(self):
+        """Keep the program version in the vault: a change (an update) is logged in the LOG and announced once."""
+        previous=self.s.setting('program_version','')
+        if previous==__version__: return
+        if self.run(lambda:self.s.set_setting('program_version',__version__) or True) and previous and updater.is_newer(__version__,previous):
+            self.notify(tr('SyncWork {version} sürümüne güncellendi.',version=__version__))
+
+    def show_update(self):
+        """The sidebar's update button and the Settings line after an update check."""
+        version=self.updates.version
+        self.update_button.setVisible(bool(version))
+        if version:
+            self.update_button.setText(tr('{version} Sürümüne Güncelle',version=version))
+            self.update_button.setToolTip(tr('Güncelleme kaynağında SyncWork {version} var (yüklü sürüm {current}). Tıklayınca uygulama kapanır, güncellenir ve yeniden açılır.',version=version,current=__version__))
+        status=self.findChild(QLabel,'update_status')
+        if status: status.setText(self.update_text())
+
+    def update_text(self):
+        checker=self.updates
+        if not updater.supported(): return tr('Bu kurulum kendini güncelleyemez; yeni sürümü elle kurun.')
+        if not updater.source(checker.folder): return tr('Güncelleme klasörü veya linki girilmedi; güncellemeler denetlenmiyor.')
+        if checker.job: return tr('Denetleniyor…')
+        if checker.error: return checker.error
+        if checker.version: return tr('Güncelleme var: {version}. Sol menünün altındaki düğmeyle güncelleyin.',version=checker.version)
+        if checker.remote: return tr('SyncWork güncel (güncelleme kaynağındaki sürüm: {version}).',version=checker.remote)
+        return ''
+
+    def update_program(self):
+        """Update to the newer version. The source install starts the update process, which waits for SyncWork to exit,
+        copies the files and starts it again; the exe first gets the new exe (fetch_exe, with a progress window), then a
+        hidden batch file swaps the files once SyncWork has exited (swap_exe)."""
+        version=self.updates.version
+        if not version: return
+        answer=QMessageBox.question(self,tr('Programı Güncelle'),tr('SyncWork {version} sürümüne güncellenecek. Uygulama kapanır, güncelleme bitince yeniden açılır; verileriniz değişmez. Devam edilsin mi?',version=version))
+        if answer!=QMessageBox.StandardButton.Yes: return
+        source=updater.source(self.updates.folder)
+        if updater.frozen():
+            if not self.fetch_exe(source) or not self.run(lambda:updater.swap_exe() or True): return
+        elif not self.run(lambda:updater.launch(source) or True): return
+        self.stop_background()
+        self.hide()
+        QApplication.instance().exit(0)
+
+    def fetch_exe(self,source):
+        """The exe build: get the new SyncWork.exe next to the running one in a thread, with a progress window whose
+        Vazgeç stops it. True when it is in place; a problem is shown, a cancel is quiet."""
+        class Progress(QDialog):   # Esc and the title bar stop the copy; the window closes when the thread has ended
+            def reject(self): stop()
+            def closeEvent(self,event): event.ignore()
+        dialog=Progress(self); dialog.setObjectName('update_download'); dialog.setWindowTitle(tr('Programı Güncelle'))
+        dialog.setWindowFlag(Qt.WindowType.WindowCloseButtonHint,False)
+        layout=QVBoxLayout(dialog)
+        text=label(tr('Yeni sürüm alınıyor…')); text.setMinimumWidth(420); layout.addWidget(text)
+        bar=QProgressBar(); bar.setRange(0,0); bar.setTextVisible(False); layout.addWidget(bar)
+        state={'done':0,'total':0,'stop':False}
+        result={}
+        def stop():
+            state['stop']=True
+            text.setText(tr('Vazgeçiliyor…')); cancel.setEnabled(False)
+        cancel=button(tr('Vazgeç'),stop)
+        row=QHBoxLayout(); row.addStretch(); row.addWidget(cancel); layout.addLayout(row)
+        def work():
+            try:
+                result['version']=updater.fetch_exe(source,progress=lambda done,total:state.update(done=done,total=total),cancelled=lambda:state['stop'])
+            except updater.Cancelled:
+                pass
+            except updater.UpdateError as exc:
+                result['error']=str(exc)
+            except Exception as exc:
+                result['error']=tr('Güncelleme tamamlanamadı: {error}',error=exc)
+        thread=threading.Thread(target=work,daemon=True)
+        def tick():
+            if state['total'] and not state['stop']:
+                bar.setRange(0,1000); bar.setValue(int(state['done']*1000/state['total']))
+                text.setText(tr('Yeni sürüm alınıyor… {done} / {total}',done=format_size(state['done']),total=format_size(state['total'])))
+            if not thread.is_alive(): dialog.done(QDialog.DialogCode.Accepted)
+        poll=QTimer(dialog); poll.setInterval(100); poll.timeout.connect(tick)
+        thread.start(); poll.start()
+        dialog.exec()
+        thread.join()
+        if result.get('error'): QMessageBox.warning(self,tr('İşlem tamamlanamadı'),result['error'])
+        return bool(result.get('version'))
+
+    def stop_background(self):
         self.calendar_sync.stop()
         self.timer.stop()
         self.view_maker.stop()
+        self.updates.stop()
+
+    def lock(self):
+        self.stop_background()
         self.hide()
         QApplication.instance().exit(42)
 
@@ -1649,11 +2057,10 @@ class MainWindow(QMainWindow):
             item.setText(tr(name))
         self.statusBar().showMessage(tr('Yerel şifreli kayıt  •  Saat dilimi: İstanbul'))
         self.show_page(self.page_index)
+        self.show_update()
 
     def closeEvent(self,event):
-        self.calendar_sync.stop()
-        self.timer.stop()
-        self.view_maker.stop()
+        self.stop_background()
         event.accept()
         QApplication.instance().exit(0)
 
@@ -1760,7 +2167,8 @@ class MainWindow(QMainWindow):
         return answer==QMessageBox.StandardButton.Yes
 
     def add_delete(self,dialog,question,action):
-        """A Sil button in an edit dialog: asks first (`question` may be a callable), deletes, and closes the dialog."""
+        """A Sil button in an edit dialog's footer (far left, away from Save and Close): asks first (`question` may be a
+        callable), deletes, and closes the dialog."""
         def confirm():
             if not self.confirm_delete(dialog,question() if callable(question) else question): return
             try: action()
@@ -1769,7 +2177,7 @@ class MainWindow(QMainWindow):
             dialog.accept()
         delete=button(tr('Sil'),confirm); delete.setObjectName('delete_record')
         delete.setStyleSheet('color: #c12d3e;')
-        dialog.buttons.addButton(delete,QDialogButtonBox.ButtonRole.ResetRole)   # far left, away from Save and Cancel
+        dialog.footer.insertWidget(0,delete)
         return delete
 
     def tools(self,layout,buttons,right=()):
@@ -1783,10 +2191,11 @@ class MainWindow(QMainWindow):
         for widget in right: row.addWidget(widget)
         layout.addLayout(row)
 
-    def task_scope(self):
-        """Whose tasks a task list shows: all, the user's own, or the ones the user follows up on (someone else is
-        responsible); kept while the page is rebuilt. `scoped(combo)` turns its choice into `Service.tasks()` arguments."""
-        scope=combo([(tr('Tüm İşler'),None),(tr('Benim İşlerimi Göster'),'mine'),(tr('Takip Ettiğim İşler'),'others')]); scope.setObjectName('task_scope')
+    def task_scope(self,default=None):
+        """Whose tasks a task list shows: all (None), the user's own ('mine'), or the ones the user follows up on
+        ('others': someone else is responsible); starts at `default`, kept while the page is rebuilt. `scoped(combo)`
+        turns its choice into `Service.tasks()` arguments."""
+        scope=combo([(tr('Tüm İşler'),None),(tr('Benim İşlerimi Göster'),'mine'),(tr('Takip Ettiğim İşler'),'others')],default); scope.setObjectName('task_scope')
         scope.setToolTip(tr('Benim İşlerimi Göster: sorumlusu olmayan işler ile Ayarlar → Kullanıcı’da kendiniz olarak seçtiğiniz kişinin işleri\nTakip Ettiğim İşler: sorumlusu başka biri olan işler'))
         return self.keep(scope,'scope')
 
@@ -1818,7 +2227,10 @@ class MainWindow(QMainWindow):
                           date_text(t['due_at']),date_text(t['created_at']),date_text(t['completed_at'])]) for t in items]
 
     def open_tasks(self,**filters):
-        """Show the Tasks page with filters set (search, project, person, mode), e.g. from an Overview card."""
+        """Show the Tasks page with filters set (search, project, person, mode, scope), e.g. from an Overview card. It
+        shows everyone's tasks unless `scope` says otherwise: the cards count them all, and a person's tasks are not the
+        user's own."""
+        filters.setdefault('scope',None)
         self.show_page(1)   # clears the filters of the page we come from
         self.page_state.update({(1,name):value for name,value in filters.items()})
         self.show_page(1)
@@ -1904,7 +2316,8 @@ class MainWindow(QMainWindow):
                 item=people.item(row,0); item.setToolTip('\n'.join(titles.get(item.data(Qt.ItemDataRole.UserRole),[])))
             people.setMinimumHeight(140)
             people.cellDoubleClicked.connect(lambda *_:selected(people) and self.open_tasks(person=selected(people),mode=KINDS[1]))
-            self.list_menu(people,lambda pid:[(tr('İşlerini Göster'),lambda:self.open_tasks(person=pid,mode=KINDS[1])),(tr('Kişiyi Düzenle'),lambda:self.edit_person(pid))])
+            self.list_menu(people,lambda pid:[(tr('İşlerini Göster'),lambda:self.open_tasks(person=pid,mode=KINDS[1])),(tr('Kişiyi Düzenle'),lambda:self.edit_person(pid)),
+                                              (tr('E-posta Gönder…'),lambda:self.mail('people',[pid]))])
             rec.addWidget(people,1)
         else:
             rec.addWidget(label(tr('Takip ettiğiniz açık iş yok.'),'muted'))
@@ -1921,7 +2334,7 @@ class MainWindow(QMainWindow):
         person=combo([(tr('Tüm sorumlular'),None)]+[(p['name'],p['id']) for p in self.s.rows('SELECT * FROM people ORDER BY name')])
         mode=choice(['Tümü','Açık','Bugün Son Gün','Geciken',*KINDS,'Tamamlanan'],'Açık')   # open tasks by default
         area=combo([(tr('Tüm disiplinler'),None)]+[(tr(a),a) for a in AREAS])
-        scope=self.task_scope()
+        scope=self.task_scope('mine')   # the user's own tasks by default
         for widget,name in [(search,'search'),(project,'project'),(person,'person'),(area,'area'),(mode,'mode')]:
             filters.addWidget(self.keep(widget,name))
         self.body_layout.addLayout(filters)
@@ -1973,6 +2386,7 @@ class MainWindow(QMainWindow):
             pinned=all(t['pinned'] for t in tasks)
             pin=menu.addAction(tr('Bugün Odaklan bölümüne sabitle'),later(lambda:self.update_tasks(idents,pinned=not pinned)))
             pin.setCheckable(True); pin.setChecked(pinned)
+            menu.addAction(tr('E-posta ile Gönder…'),later(lambda:self.mail('tasks',idents)))
             menu.addSeparator()
             copy=menu.addAction(tr('Kopyala'),later(lambda:self.copy_tasks(idents)))
             copy.setShortcut(QKeySequence(QKeySequence.StandardKey.Copy))   # shown in the menu; the list's own shortcut does the work
@@ -2046,8 +2460,9 @@ class MainWindow(QMainWindow):
         """A calendar or agenda row: ('task'|'meeting', id)."""
         kind,ident=item
         if kind=='task':
-            return [(tr('Aç / Düzenle'),lambda:self.edit_task(ident)),(tr('Tamamlandı olarak işaretle'),lambda:self.update_task(ident,status='Tamamlandı'))]
-        return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('Word Çıktısı'),lambda:self.export_meeting(ident))]
+            return [(tr('Aç / Düzenle'),lambda:self.edit_task(ident)),(tr('Tamamlandı olarak işaretle'),lambda:self.update_task(ident,status='Tamamlandı')),
+                    (tr('E-posta ile Gönder…'),lambda:self.mail('tasks',[ident]))]
+        return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('E-posta ile Gönder…'),lambda:self.mail('meetings',[ident]))]
 
     def events_menu(self,items,after=None):
         """Several selected calendar or agenda rows (or tasks, as ('task', id)): the tasks among them can be marked done together."""
@@ -2063,7 +2478,7 @@ class MainWindow(QMainWindow):
         return [(tr('Seçilenleri Pasife Al'),lambda:self.set_active(table,idents,False)),(tr('Seçilenleri Aktif Yap'),lambda:self.set_active(table,idents,True))]
 
     def meeting_menu(self,ident):
-        return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('Word Çıktısı'),lambda:self.export_meeting(ident)),
+        return [(tr('Aç / Düzenle'),lambda:self.edit_meeting(ident)),(tr('E-posta ile Gönder…'),lambda:self.mail('meetings',[ident])),
                 None,(tr('Sil…'),lambda:self.ask_delete('meetings',ident))]
 
     def note_menu(self,ident,after=None):
@@ -2072,6 +2487,7 @@ class MainWindow(QMainWindow):
         return [(tr('Aç / Düzenle'),done(lambda:self.edit_note(ident))),
                 (tr('Bana İş Oluştur'),done(lambda:self.note_to_task(ident,KINDS[0]))),
                 (tr('Takip İşi Oluştur'),done(lambda:self.note_to_task(ident,KINDS[1]))),
+                (tr('E-posta ile Gönder…'),lambda:self.mail('notes',[ident])),
                 None,(tr('Sil…'),done(lambda:self.ask_delete('notes',ident)))]
 
     def ask_delete(self,table,idents):
@@ -2211,6 +2627,8 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(files,2)
         left_column=QWidget(); left_stack=QVBoxLayout(left_column); left_stack.setContentsMargins(0,0,0,0)
         left_stack.addWidget(left); left_stack.addStretch(1)   # the fields stay together at the top; spare height goes below
+        left_column.setObjectName('task_fields')
+        left_column.setMaximumWidth(TASK_FIELDS_WIDTH)   # a larger (maximized) window gives the extra width to the right side
         columns_layout.addWidget(left_column,1)
         columns_layout.addWidget(right,1)
         dialog.form.addRow(columns)
@@ -2220,19 +2638,24 @@ class MainWindow(QMainWindow):
                 source=button(tr('Kaynak Toplantıyı Aç'),lambda:self.edit_meeting(meeting['id']))
                 source.setToolTip(meeting['title'])
                 left_layout.addRow(tr('Kaynak toplantı'),source)
+        task_id=[ident]   # a new task has one once it is first saved; the window stays open
         def save():
             data=dict(title=title.text(),project_ids=project.value(),kind=kind.currentData(),area=area.currentData(),person_id=person.currentData(),status=status.currentData(),progress=progress.value(),priority=priority.currentData(),due_at=due.value(),planned_at=planned.value(),followup_at=follow.value(),description=description.toPlainText(),resolution=resolution.toPlainText(),pinned=pinned.isChecked())
-            if not ident:   # a saved task keeps its current links (the meeting may have been deleted meanwhile)
+            if not task_id[0]:   # a saved task keeps its current links (the meeting may have been deleted meanwhile)
                 for field in ['meeting_id','note_id']:
                     if field in task: data[field]=task[field]
-            self.s.save_task(data,ident,attachments=files.value())
+            task_id[0]=self.s.save_task(data,task_id[0],attachments=files.value())
+            self.open_records.add(('tasks',task_id[0]))
+            files.items=self.s.attachments(task=task_id[0]); files.refresh(0)   # saved now; the next Save must not add them again
+            delete.show()
         dialog.on_save=save
-        if ident:
-            self.add_delete(dialog,tr('“{title}” işi ve ekleri silinsin mi?',title=task['title']),lambda:self.s.delete_task(ident))
-            self.open_records.add(('tasks',ident))
-        try: accepted=dialog.exec()
-        finally: self.open_records.discard(('tasks',ident))
-        if accepted: self.show_page(self.page_index)
+        self.mail_button(dialog,'tasks',task_id)
+        delete=self.add_delete(dialog,lambda:tr('“{title}” işi ve ekleri silinsin mi?',title=title.text()),lambda:self.s.delete_task(task_id[0]))
+        delete.setVisible(bool(ident))   # a new task gets it once it is saved
+        if ident: self.open_records.add(('tasks',ident))
+        try: changed=dialog.exec()
+        finally: self.open_records.discard(('tasks',task_id[0]))
+        if changed: self.show_page(self.page_index)
 
     def calendar_page(self):
         # new records start on the selected day: a task planned for 09:00, a meeting on that date
@@ -2293,6 +2716,13 @@ class MainWindow(QMainWindow):
         files.setObjectName('project_attachments')
         file_rows={}
         tabs.addTab(tasks,tr('İşler')); tabs.addTab(meetings,tr('Toplantılar')); tabs.addTab(notes,tr('Bilgi Notları')); tabs.addTab(files,tr('Ekler'))
+        # at the right end of the tab row, shown with the Tasks tab: unticked, its list leaves out the completed tasks
+        show_done=QCheckBox(tr('Tamamlanan İşleri Göster')); show_done.setObjectName('show_done_tasks')
+        show_done.setChecked(self.show_done_tasks); show_done.toggled.connect(lambda value:setattr(self,'show_done_tasks',value))
+        show_done.setToolTip(tr('İşaretliyken tamamlanan işler de listenin sonunda görünür; işaretli değilken yalnızca devam eden işler listelenir'))
+        corner=QWidget(); corner_layout=QHBoxLayout(corner); corner_layout.setContentsMargins(0,0,6,0); corner_layout.addWidget(show_done)
+        tabs.setCornerWidget(corner,Qt.Corner.TopRightCorner)
+        tabs.currentChanged.connect(lambda index:corner.setVisible(index==0))
         def refresh():
             all_tasks=self.s.tasks()
             fill_table(projects,[(p['id'],[p['name'],sum(p['id'] in t['project_ids'] and t['status']!='Tamamlandı' for t in all_tasks),sum(p['id'] in t['project_ids'] and t['status']=='Tamamlandı' for t in all_tasks),tr('Aktif') if p['active'] else tr('Pasif')]) for p in self.s.rows('SELECT * FROM projects ORDER BY name')
@@ -2309,7 +2739,7 @@ class MainWindow(QMainWindow):
             details()
         def details():
             ident=selected(projects)
-            project_tasks=self.s.tasks(project=ident,**scoped(scope)) if ident else []
+            project_tasks=[t for t in self.s.tasks(project=ident,**scoped(scope)) if show_done.isChecked() or t['status']!='Tamamlandı'] if ident else []
             # completed tasks always at the bottom, also when a column is sorted
             fill_table(tasks,self.task_rows(project_tasks),last={t['id'] for t in project_tasks if t['status']=='Tamamlandı'})
             fill_table(meetings,[(m['id'],[m['title'],Cell(shown_date(m['meeting_date']),m['meeting_date']),m['location']]) for m in self.s.meetings(project=ident)] if ident else [])
@@ -2341,13 +2771,16 @@ class MainWindow(QMainWindow):
         search.textChanged.connect(refresh)
         active_only.toggled.connect(refresh)
         scope.currentIndexChanged.connect(lambda *_:details())
+        show_done.toggled.connect(lambda *_:details())
         projects.itemSelectionChanged.connect(chosen)
+        projects.cellDoubleClicked.connect(lambda *_:selected(projects) and self.edit_project(selected(projects)))   # the project's window
         tasks.cellDoubleClicked.connect(lambda *_:self.edit_selected_task(tasks))
         self.task_menu(tasks)
         meetings.cellDoubleClicked.connect(lambda *_:self.edit_meeting(selected(meetings)))
         notes.cellDoubleClicked.connect(lambda *_:self.edit_note(selected(notes)))
         self.list_menu(projects,lambda pid:[(tr('Projeyi Düzenle'),lambda:self.edit_project(pid)),
                                             (tr('Proje Klasörünü Aç'),lambda:self.open_folder((self.s.get('projects',pid) or {}).get('folder',''))),
+                                            (tr('E-posta ile Gönder…'),lambda:self.mail('projects',[pid])),
                                             (tr('+ Projeye İş'),lambda:self.edit_task(defaults={'project_id':pid})),
                                             (tr('+ Bilgi Notu'),lambda:self.edit_note(projects=[pid])),None,(self.active_label('projects',pid),lambda:self.toggle_active('projects',pid))],
                        [(tr('+ Proje'),lambda:self.edit_project())],lambda ids:self.active_entries('projects',ids))
@@ -2395,8 +2828,11 @@ class MainWindow(QMainWindow):
     def edit_project(self,ident=None):
         data=self.s.get('projects',ident) if ident else {}
         dialog=Form(tr('Proje'),self,760)
-        dialog.resize(760,min(780,self.screen().availableGeometry().height()-60))   # room for the folder row too
-        name=QLineEdit(data.get('name','')); name.setObjectName('project_name'); desc=textedit(data.get('description',''),80)
+        dialog.resize(760,min(900,self.screen().availableGeometry().height()-60))   # room for the dates, the folder and the attachments
+        name=QLineEdit(data.get('name','')); name.setObjectName('project_name')
+        desc=textedit(data.get('description',''),140); desc.setObjectName('project_description')
+        start=OptionalDate(data.get('start_date') or None,day=True); start.setObjectName('project_start')
+        end=OptionalDate(data.get('end_date') or None,day=True); end.setObjectName('project_end')
         active=QCheckBox(tr('Aktif proje')); active.setChecked(bool(data.get('active',1)))
         # the folder where the project's files live: typed, pasted or chosen, opened from here or the Projects list
         folder=QLineEdit(data.get('folder','')); folder.setObjectName('project_folder')
@@ -2408,11 +2844,19 @@ class MainWindow(QMainWindow):
         folder.textChanged.connect(lambda text:open_button.setEnabled(bool(text.strip()))); open_button.setEnabled(bool(folder.text().strip()))
         folder_row=QWidget(); row=QHBoxLayout(folder_row); row.setContentsMargins(0,0,0,0)
         row.addWidget(folder,1); row.addWidget(button(tr('Gözat…'),browse)); row.addWidget(open_button)
-        dialog.form.addRow(tr('Proje adı'),name); dialog.form.addRow(tr('Açıklama'),desc); dialog.form.addRow(tr('Proje klasörü'),folder_row); dialog.form.addRow('',active)
+        dialog.form.addRow(tr('Proje adı'),name); dialog.form.addRow(tr('Açıklama'),desc)
+        dialog.form.addRow(tr('Başlangıç tarihi'),start); dialog.form.addRow(tr('Bitiş tarihi'),end)
+        dialog.form.addRow(tr('Proje klasörü'),folder_row); dialog.form.addRow('',active)
         files=AttachmentPanel(self.s,self.s.attachments(project=ident) if ident else [])
         dialog.form.addRow(label(tr('Proje ekleri'),'subheading'))
         dialog.form.addRow(files)
-        dialog.on_save=lambda:self.s.save_project(dict(name=name.text(),description=desc.toPlainText(),active=active.isChecked(),folder=folder.text()),ident,attachments=files.value())
+        project_id=[ident]   # a new project has one once it is first saved; the window stays open
+        def save():
+            project_id[0]=self.s.save_project(dict(name=name.text(),description=desc.toPlainText(),active=active.isChecked(),folder=folder.text(),
+                                                   start_date=start.value(),end_date=end.value()),project_id[0],attachments=files.value())
+            files.items=self.s.attachments(project=project_id[0]); files.refresh(0)   # saved now; the next Save must not add them again
+        dialog.on_save=save
+        self.mail_button(dialog,'projects',project_id)
         if dialog.exec(): self.show_page(self.page_index)
 
     def people_page(self):
@@ -2429,7 +2873,7 @@ class MainWindow(QMainWindow):
         search.textChanged.connect(refresh)
         grid.cellDoubleClicked.connect(lambda *_:self.edit_person(selected(grid)))
         self.list_menu(grid,lambda pid:[(tr('Düzenle'),lambda:self.edit_person(pid)),(tr('İşlerini Göster'),lambda:self.open_tasks(person=pid,mode='Açık')),
-                                        None,(self.active_label('people',pid),lambda:self.toggle_active('people',pid))],
+                                        (tr('E-posta Gönder…'),lambda:self.mail('people',[pid])),None,(self.active_label('people',pid),lambda:self.toggle_active('people',pid))],
                        [(tr('+ Personel'),lambda:self.edit_person()),(tr('Excel’den Aktar'),self.import_excel)],lambda ids:self.active_entries('people',ids))
         refresh()
 
@@ -2440,7 +2884,10 @@ class MainWindow(QMainWindow):
         for title,key in [(tr('Ad Soyad'),'name'),(tr('E-posta'),'email'),(tr('Firma / Bölüm'),'company'),(tr('Görev'),'role')]:
             fields[key]=QLineEdit(data.get(key,'')); dialog.form.addRow(title,fields[key])
         active=QCheckBox(tr('Aktif personel')); active.setChecked(bool(data.get('active',1))); dialog.form.addRow('',active)
-        dialog.on_save=lambda:self.s.save_person({**{k:w.text() for k,w in fields.items()},'active':active.isChecked()},ident)
+        person_id=[ident]   # a new person has one once first saved; the window stays open
+        def save():
+            person_id[0]=self.s.save_person({**{k:w.text() for k,w in fields.items()},'active':active.isChecked()},person_id[0])
+        dialog.on_save=save
         if dialog.exec(): self.show_page(self.page_index)
 
     def import_excel(self):
@@ -2471,7 +2918,7 @@ class MainWindow(QMainWindow):
             fill_table(grid,[(m['id'],[m['title']+(' — '+tr('İptal edildi') if m['calendar_cancelled'] else ''),m['project_name'] or tr('Genel'),Cell(shown_date(m['meeting_date']),m['meeting_date']),m['meeting_time'],m['location']]) for m in meetings],
                        bold=todays())
         ticker=QTimer(grid,objectName='meeting_day'); ticker.timeout.connect(lambda:mark_bold(grid,todays())); ticker.start(60000)   # the day changes while the page is open
-        self.tools(self.body_layout,[(tr('+ Toplantı'),lambda:self.edit_meeting()),(tr('Aç / Düzenle'),lambda:self.edit_meeting(selected(grid)) if selected(grid) else None),(tr('Word Çıktısı'),lambda:self.export_meeting(selected(grid))),(tr('Eski Verileri Aktar'),self.import_legacy)])
+        self.tools(self.body_layout,[(tr('+ Toplantı'),lambda:self.edit_meeting()),(tr('Aç / Düzenle'),lambda:self.edit_meeting(selected(grid)) if selected(grid) else None),(tr('Eski Verileri Aktar'),self.import_legacy)])
         self.body_layout.addWidget(grid,1)
         self.body_layout.addWidget(label(tr('Toplantıyı açıp notları bilgi notuna veya bağlantılı işe dönüştürebilirsiniz.'),'muted'))
         search.textChanged.connect(refresh); project.currentIndexChanged.connect(refresh)
@@ -2582,40 +3029,19 @@ class MainWindow(QMainWindow):
             values.update(end_at=end.date().toString('yyyy-MM-dd') if all_day.isChecked() else end.dateTime().toString('yyyy-MM-ddTHH:mm'),all_day=all_day.isChecked())
             participants=[people.item(i).data(Qt.ItemDataRole.UserRole) for i in range(people.count()) if people.item(i).checkState()==Qt.CheckState.Checked]
             meeting_id[0]=self.s.save_meeting(values,participants,meeting_id[0],attachments=files.value())
-            self.open_records.add(('meetings',meeting_id[0]))   # a new meeting is saved early by notes and exports
-            # add_note/export also save; reload so staged files are not inserted twice
+            self.open_records.add(('meetings',meeting_id[0]))   # a new meeting is saved early by notes and tasks
+            # add_note/add_task also save; reload so staged files are not inserted twice
             files.items=self.s.attachments(meeting=meeting_id[0]); files.refresh(0)
-            saved_at.setText('✓ '+tr('Kaydedildi: {time}',time=now().strftime('%H:%M')))
             delete.show()
-            snapshot[0]=state()
+            dialog.mark_saved()   # also when a note or a task saved it
         dialog.on_save=save
-        dialog.keep_open=True   # Save keeps the meeting open for more notes; Close ends it
-        close=dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel)
-        close.setText(tr('Kapat')); close.setToolTip(tr('Kapat (Esc)'))
-        saved_at=label('','muted'); saved_at.setObjectName('meeting_saved_at')
+        dialog.saved_at.setObjectName('meeting_saved_at')
         def state():
             """Everything the Save button writes, to tell whether closing would lose changes."""
             return (title.text(),project.value(),day.date().toString('yyyy-MM-dd'),time.text(),end.dateTime().toString('yyyy-MM-ddTHH:mm'),all_day.isChecked(),location.text(),agenda.text(),notes.toPlainText(),
                     [people.item(i).checkState()==Qt.CheckState.Checked for i in range(people.count())],[dict(item) for item in files.value()])
-        snapshot=[None]
-        def confirm_close():
-            if state()==snapshot[0]:
-                return True
-            box=QMessageBox(QMessageBox.Icon.Question,tr('Kaydedilmemiş değişiklikler'),tr('Toplantıda kaydedilmemiş değişiklikler var. Kapatmadan önce kaydedilsin mi?'),parent=dialog)
-            keep=box.addButton(tr('Kaydet'),QMessageBox.ButtonRole.AcceptRole)
-            drop=box.addButton(tr('Kaydetme'),QMessageBox.ButtonRole.DestructiveRole)
-            box.addButton(tr('Vazgeç'),QMessageBox.ButtonRole.RejectRole)
-            box.setDefaultButton(keep)
-            box.exec()
-            if box.clickedButton() is drop:
-                return True
-            if box.clickedButton() is keep:
-                try:
-                    save(); return True
-                except Exception as exc:
-                    QMessageBox.warning(dialog,tr('Kayıt yapılamadı'),str(exc))
-            return False
-        dialog.confirm_close=confirm_close
+        dialog.state=state
+        dialog.close_question=tr('Toplantıda kaydedilmemiş değişiklikler var. Kapatmadan önce kaydedilsin mi?')
         note_list=table([tr('Bilgi notu'),tr('Bağlantılı iş')])
         note_list.setObjectName('meeting_info_notes')
         linked=table([tr('İş'),tr('Sorumlu'),tr('Son Tarih'),tr('Durum')])
@@ -2683,28 +3109,20 @@ class MainWindow(QMainWindow):
         files.on_change=update_counts
         # right below the agenda, taking all the remaining height of the window
         dialog.layout.setStretchFactor(dialog.form.parentWidget(),0)
-        dialog.layout.insertWidget(dialog.layout.indexOf(dialog.buttons),tabs,1)
+        dialog.layout.insertWidget(dialog.layout.count()-1,tabs,1)   # above the footer
         linked.cellDoubleClicked.connect(lambda *_:(self.edit_task(selected(linked)),refresh_related()))
         note_list.cellDoubleClicked.connect(lambda *_:(self.edit_note(selected(note_list)),refresh_related()))
         self.list_menu(note_list,lambda nid:self.note_menu(nid,after=refresh_related),[(tr('+ Bilgi Notu'),add_note)],
                        lambda ids:self.delete_entries('notes',ids,after=refresh_related))
         self.list_menu(linked,lambda tid:[(tr('Aç / Düzenle'),lambda:(self.edit_task(tid),refresh_related())),
-                                          (tr('Tamamlandı olarak işaretle'),lambda:(self.update_task(tid,status='Tamamlandı'),refresh_related()))],
+                                          (tr('Tamamlandı olarak işaretle'),lambda:(self.update_task(tid,status='Tamamlandı'),refresh_related())),
+                                          (tr('E-posta ile Gönder…'),lambda:self.mail('tasks',[tid]))],
                        [(tr('İş Oluştur'),add_task)],lambda ids:self.events_menu([('task',i) for i in ids],after=refresh_related))
-        def export():
-            try: save(); self.export_meeting(meeting_id[0])
-            except Exception as exc: QMessageBox.warning(dialog,tr('Çıktı alınamadı'),str(exc))
-        dialog.buttons.addButton(button(tr('Word Çıktısı'),export),QDialogButtonBox.ButtonRole.ActionRole)
+        self.mail_button(dialog,'meetings',meeting_id)
         delete=self.add_delete(dialog,lambda:tr('“{title}” toplantısı ve ekleri silinsin mi? Bilgi notları ve bağlantılı işler silinmez; yalnızca toplantıyla bağlantıları kaldırılır.',title=title.text()),
                                lambda:self.s.delete_meeting(meeting_id[0]))
         if ident: self.open_records.add(('meetings',ident))
-        # footer: Sil and the time of the last save on the left, Kaydet / Word Çıktısı / Kapat on the right
-        dialog.buttons.removeButton(delete)
-        dialog.layout.removeWidget(dialog.buttons)
-        footer=QHBoxLayout(); footer.addWidget(delete); footer.addWidget(saved_at); footer.addStretch(); footer.addWidget(dialog.buttons)
-        dialog.layout.addLayout(footer)
         delete.setVisible(bool(ident))   # a new meeting gets it once it is saved
-        snapshot[0]=state()
         refresh_related()
         try: dialog.exec()
         finally: self.open_records.discard(('meetings',meeting_id[0]))
@@ -2721,10 +3139,32 @@ class MainWindow(QMainWindow):
         files=AttachmentPanel(self.s,self.s.attachments(note=ident) if ident else [])
         files.setObjectName('note_attachments')
         dialog.form.addRow(tr('Projeler'),proj); dialog.form.addRow(tr('Not'),body); dialog.form.addRow(tr('Ekler'),files)
-        dialog.on_save=lambda:self.s.save_note(body.toPlainText(),meeting=data.get('meeting_id',meeting),ident=ident,project_ids=proj.value(),attachments=files.value())
-        if ident:
-            self.add_delete(dialog,tr('Bu bilgi notu ve ekleri silinsin mi? Nottan oluşturulan iş silinmez.'),lambda:self.s.delete_note(ident))
+        note_id=[ident]   # a new note has one once it is first saved; the window stays open
+        def save():
+            note_id[0]=self.s.save_note(body.toPlainText(),meeting=data.get('meeting_id',meeting),ident=note_id[0],project_ids=proj.value(),attachments=files.value())
+            files.items=self.s.attachments(note=note_id[0]); files.refresh(0)   # saved now; the next Save must not add them again
+            delete.show()
+        dialog.on_save=save
+        self.mail_button(dialog,'notes',note_id)
+        delete=self.add_delete(dialog,tr('Bu bilgi notu ve ekleri silinsin mi? Nottan oluşturulan iş silinmez.'),lambda:self.s.delete_note(note_id[0]))
+        delete.setVisible(bool(ident))   # a new note gets it once it is saved
         if dialog.exec(): self.show_page(self.page_index)
+
+    def mail(self,kind,idents,parent=None):
+        """E-posta ile Gönder: the compose window for records of `kind` ('tasks', 'meetings', 'projects', 'notes', 'people')."""
+        from .mail_ui import compose
+        return compose(self,parent or QApplication.activeModalWidget() or self,kind,idents)
+
+    def mail_button(self,dialog,kind,record):
+        """E-posta ile Gönder in an edit window's footer; `record` is the window's [id]. A new record, or one changed since
+        the last save, is saved first, so the e-mail shows what the window shows."""
+        def send():
+            if (record[0] is None or dialog.state()!=dialog.saved) and not dialog.save(): return
+            self.mail(kind,[record[0]],dialog)
+        mail_button=button(tr('E-posta ile Gönder'),send); mail_button.setObjectName('mail_button')
+        mail_button.setToolTip(tr('Kaydeder ve kaydı ekleriyle birlikte Microsoft 365 hesabınızdan e-postayla gönderir'))
+        dialog.buttons.addButton(mail_button,QDialogButtonBox.ButtonRole.ActionRole)
+        return mail_button
 
     def note_to_task(self,note_id,kind):
         note=self.s.get('notes',note_id)
@@ -2732,15 +3172,6 @@ class MainWindow(QMainWindow):
         if existing:
             self.edit_task(existing[0]['id']); return
         self.edit_task(defaults=dict(title=first_line(note['body']),description=note['body'],project_ids=note['project_ids'],meeting_id=note['meeting_id'],note_id=note_id,kind=kind))
-
-    def export_meeting(self,ident):
-        if not ident: return
-        path,_=QFileDialog.getSaveFileName(self,tr('Word çıktısı (şifresiz paylaşım dosyası)'),f'toplanti-{ident}.docx','Word (*.docx)')
-        if path:
-            def export():
-                self.s.export_word(ident,path)
-                QMessageBox.information(self,tr('Word çıktısı'),tr('Dosya oluşturuldu. Paylaşım için oluşturulan Word dosyası şifreli değildir.'))
-            self.run(export)
 
     def import_legacy(self):
         path,_=QFileDialog.getOpenFileName(self,tr('Eski Toplantı Veritabanı'),str(LEGACY_PATH),tr('SQLite (*.db *.sqlite);;Tüm Dosyalar (*)'))
@@ -2756,6 +3187,8 @@ class MainWindow(QMainWindow):
         left=lambda widget:layout.addWidget(widget,0,Qt.AlignmentFlag.AlignLeft)   # as wide as its text, not the whole row
         from .calendar_ui import add_settings
         add_settings(self,layout)
+        from .mail_ui import add_settings as mail_settings
+        mail_settings(self,layout)
         layout.addWidget(label(tr('Kullanıcı'),'subheading'))
         name_row=QHBoxLayout()
         name_row.addWidget(label(tr('Adı Soyadı')))
@@ -2771,7 +3204,7 @@ class MainWindow(QMainWindow):
         name_row.addWidget(button(tr('+ Personel'),lambda:self.show_page(PAGES.index('Personel'))))
         name_row.addStretch()
         layout.addLayout(name_row)
-        layout.addWidget(label(tr('Personel listesinden kendinizi seçin; kendi işlerinizde Sorumlu olarak bu ad görünür (seçilmezse “Ben”). Word çıktılarında ve uyarılarda da kullanılır. Listede yoksanız önce Personel ekranından ekleyin.'),'muted'))
+        layout.addWidget(label(tr('Personel listesinden kendinizi seçin; kendi işlerinizde Sorumlu olarak bu ad görünür (seçilmezse “Ben”). Uyarılarda da kullanılır. Listede yoksanız önce Personel ekranından ekleyin.'),'muted'))
         layout.addWidget(label(tr('Dil / Language'),'subheading'))
         choice_=QComboBox(); choice_.setObjectName('language_choice')
         for code,name in LANGUAGES.items(): choice_.addItem(name,code)
@@ -2802,7 +3235,7 @@ class MainWindow(QMainWindow):
         row.addWidget(compact)
         row.addStretch()
         layout.addLayout(row)
-        layout.addWidget(label(tr('Tüm ekler data klasöründeki tek bir ek dosyasında, her biri kendi anahtarıyla ayrı şifrelenmiş olarak saklanır. Silinen eklerin yeri, uygulama açılırken veya Ek Dosyasını Sıkıştır ile geri kazanılır; anahtarları silindiği için o veriler okunamaz. Resim, PDF ve metin dosyaları uygulama içinde, diske şifresiz kopya çıkarılmadan açılır. Word ve Excel dosyaları açılırken geçici, salt okunur, şifresiz bir kopya oluşturulur; uygulama kilitlenince veya kapanınca silinir.'),'muted'))
+        layout.addWidget(label(tr('Tüm ekler data klasöründeki tek bir ek dosyasında, her biri kendi anahtarıyla ayrı şifrelenmiş olarak saklanır. Silinen eklerin yeri, uygulama açılırken veya Ek Dosyasını Sıkıştır ile geri kazanılır; anahtarları silindiği için o veriler okunamaz. Resim, PDF ve metin dosyaları uygulama içinde, diske şifresiz kopya çıkarılmadan açılır. Word, Excel ve PowerPoint dosyaları açılırken geçici, salt okunur, şifresiz bir kopya oluşturulur; uygulama kilitlenince veya kapanınca silinir.'),'muted'))
         layout.addWidget(label(tr('Şifreli Yedekleme'),'subheading'))
         row=QHBoxLayout()
         row.addWidget(button(tr('Şifreli Yedek Al'),self.backup))
@@ -2819,6 +3252,7 @@ class MainWindow(QMainWindow):
         row.addWidget(button(tr('Excel’den Personel Aktar'),self.import_excel))
         row.addStretch()
         layout.addLayout(row)
+        self.update_settings(layout)
         layout.addWidget(label(tr('Veritabanı: ')+str(self.s.vault.path),'muted'))
         layout.addStretch(); area.setWidget(body)
         self.settings_tabs=QTabWidget(); self.settings_tabs.setObjectName('settings_tabs')
@@ -2826,6 +3260,44 @@ class MainWindow(QMainWindow):
         self.settings_tabs.addTab(manual_browser(),tr('Kullanım Kılavuzu (F1)'))
         self.settings_tabs.setCornerWidget(self.search_bar,Qt.Corner.TopRightCorner)   # same row as the tabs
         self.body_layout.addWidget(self.settings_tabs)
+
+    def update_settings(self,layout):
+        """Settings → Program Güncelleme: the installed version and the update folder (kept in preferences.json)."""
+        data=self.updates.folder
+        layout.addWidget(label(tr('Program Güncelleme'),'subheading'))
+        kind=tr('derlenmiş exe') if updater.frozen() else tr('Python kaynak kodu')
+        version=label(tr('Yüklü sürüm: {version} ({kind})',version=__version__,kind=kind)); version.setObjectName('program_version'); layout.addWidget(version)
+        row=QHBoxLayout()
+        name=label(tr('Güncelleme klasörü veya linki')); name.setWordWrap(False)
+        row.addWidget(name)
+        folder=QLineEdit(updater.source(data)); folder.setObjectName('update_source'); folder.setMinimumWidth(420)
+        folder.setPlaceholderText(tr(r'\\sunucu\paylaşım\SyncWork veya https://github.com/…')); folder.setClearButtonEnabled(True)
+        def save():
+            text=updater.clean_source(folder.text())
+            folder.setText(text)
+            if text==updater.source(data): return False
+            if not self.run(lambda:updater.set_source(data,text) or True): return False
+            self.updates.check() if text else self.updates.clear()
+            return True
+        def browse():
+            chosen=QFileDialog.getExistingDirectory(self,tr('Güncelleme klasörünü seçin'),folder.text())
+            if chosen:
+                folder.setText(str(Path(chosen)))
+                save()
+        folder.editingFinished.connect(save)
+        row.addWidget(folder,1)
+        row.addWidget(button(tr('Gözat…'),browse))
+        def check_now():
+            if not save() and updater.source(data):   # a changed folder has just been checked
+                self.updates.check()
+        check=button(tr('Şimdi Denetle'),check_now)
+        check.setObjectName('check_update'); check.setEnabled(updater.supported())
+        row.addWidget(check)
+        row.addStretch()
+        layout.addLayout(row)
+        status=label(self.update_text(),'muted'); status.setObjectName('update_status'); status.setWordWrap(True)
+        layout.addWidget(status)
+        layout.addWidget(label(tr('Açılışta ve her {minutes} dakikada bir bu klasördeki veya linkteki SyncWork sürümü denetlenir; yüklü olandan yeniyse sol menünün altında, Takvim Eşitleme satırının üstünde güncelleme düğmesi görünür. Tıklayınca yeni sürüm alınır, uygulama kapanır ve yeni sürümle yeniden açılır; data klasöründeki verileriniz değişmez. Python kaynak koduyla çalışan kurulum klasördeki program dosyalarını, exe kurulumu klasördeki SyncWork.exe dosyasını alır. Link olarak herkese açık bir GitHub deposu (https://github.com/…; exe için deponun son Release’i) veya bir web sunucusundaki latest.json verilebilir; yalnızca https:// linkleri kabul edilir. Alan boş bırakılırsa güncelleme denetlenmez.',minutes=updater.CHECK_MINUTES),'muted'))
 
     def show_manual(self):
         self.show_page(PAGES.index('Ayarlar'))
@@ -2878,8 +3350,9 @@ class MainWindow(QMainWindow):
             if fields[1].text()!=fields[2].text(): raise ValueError(tr('Yeni parolalar eşleşmiyor.'))
             self.s.change_password(fields[0].text(),fields[1].text())
             for edit in fields: edit.clear()
+            QMessageBox.information(dialog,tr('Parola değiştirildi'),tr('Yeni parola kaydedildi. Eski yedeklerin parolası değişmedi.'))
         dialog.on_save=save
-        if dialog.exec(): QMessageBox.information(self,tr('Parola değiştirildi'),tr('Yeni parola kaydedildi. Eski yedeklerin parolası değişmedi.'))
+        dialog.exec()
 
     def compact_attachments(self):
         def perform():

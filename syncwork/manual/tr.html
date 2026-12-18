@@ -34,6 +34,7 @@ Bu kılavuzu istediğiniz an <b>F1</b> tuşuyla açabilirsiniz.</p>
 <li><a href="#arama">Genel arama ve klavye kısayolları</a></li>
 <li><a href="#ayarlar">Ayarlar: dil, parola, bildirimler, yedekleme</a></li>
 <li><a href="#google-calendar">Mail / Takvim Senkronizasyonu (Google Takvim / Outlook)</a></li>
+<li><a href="#eposta">E-posta ile gönderme (Microsoft 365)</a></li>
 <li><a href="#guvenlik">Verileriniz ve güvenlik</a></li>
 <li><a href="#sss">Sık sorulan sorular</a></li>
 </ol>
@@ -74,9 +75,10 @@ bölümüne sabitleme, <i>Kopyala</i>, <i>Yapıştır</i> ve onay alındıktan s
 <p><b>Kopyala / yapıştır:</b> <i>Kopyala</i> (listede Ctrl+C) işi hafızaya alır; <i>Yapıştır</i> (Ctrl+V veya listede herhangi bir yere
 sağ tıklayarak) ondan “… (kopya)” adlı yeni bir iş oluşturur. Projeler, iş türü, sorumlu, öncelik, tarihler, açıklama ve ekler kopyalanır;
 kopya <i>Yapılacak</i> durumunda, sabitlenmemiş ve çözüm metni boş başlar. İstediğiniz kadar yapıştırabilirsiniz.</p>
-<p>Düğme satırının sağ ucundaki liste hangi işlerin görüneceğini seçer: <b>Tüm İşler</b> (varsayılan); <b>Benim İşlerimi Göster</b>
-yalnızca sizin işlerinizi listeler: sorumlusu olmayan işler ve Ayarlar → Kullanıcı'da kendiniz olarak seçtiğiniz kişinin işleri;
-<b>Takip Ettiğim İşler</b> sorumlusu başka biri olan, takip ettiğiniz işleri listeler. Seçim, liste üzerinde çalışırken korunur.</p>
+<p>Düğme satırının sağ ucundaki liste hangi işlerin görüneceğini seçer: <b>Tüm İşler</b>; <b>Benim İşlerimi Göster</b>
+(varsayılan) yalnızca sizin işlerinizi listeler: sorumlusu olmayan işler ve Ayarlar → Kullanıcı'da kendiniz olarak seçtiğiniz kişinin işleri;
+<b>Takip Ettiğim İşler</b> sorumlusu başka biri olan, takip ettiğiniz işleri listeler. Seçim, liste üzerinde çalışırken korunur.
+Genel Bakış'taki sayaçlardan veya Personel ekranındaki <i>İşlerini Göster</i>'den gelince liste <b>Tüm İşler</b> ile açılır.</p>
 <p>Liste <b>Açık</b> işlerle açılır; biten işleri de görmek için son filtrede <i>Tümü</i> veya <i>Tamamlanan</i>'ı seçin.</p>
 <p>Üstteki arama kutusu ve filtrelerle (proje, sorumlu ve tür/durum: açık, bugün son gün, geciken, benim işim, takip ettiğim iş,
 tamamlanan) listeyi daraltabilirsiniz. Arama Türkçe karakter ve
@@ -100,6 +102,10 @@ Ctrl+C satırları sekmeyle ayrılmış olarak panoya kopyalar, Excel'e yapışt
 <p><img src="images/tr/09-task-attachments.png" width="760"></p>
 <ul>
 <li><b>+ Yeni İş</b> (Ctrl+N) ile yeni iş açın; listede çift tıklayarak mevcut işi düzenleyin. <b>Kaydet</b> (Ctrl+S) ile kaydedin.</li>
+<li>İş, proje, personel, toplantı ve bilgi notu pencerelerinde <b>Kaydet</b> pencereyi kapatmaz: kaydedip çalışmaya devam
+edebilirsiniz, son kayıt saati sol altta görünür. <b>Kapat</b> (Esc) pencereyi kapatır; kaydedilmemiş değişiklik varsa önce
+<b>Kaydet</b>, <b>Kaydetme</b> veya <b>Vazgeç</b> diye sorulur. Yeni bir kayıt ilk kaydedişte oluşur; sonraki kayıtlar aynı
+kaydı günceller ve <b>Sil</b> düğmesi o zaman görünür.</li>
 <li>İş, toplantı, proje ve personel pencereleri ile dosya görüntüleyicileri, başlık çubuğundaki <b>büyüt</b> düğmesiyle veya başlığa
 çift tıklayarak tam ekran yapılabilir.</li>
 <li><b>Projeler:</b> <i>Projeleri Seç</i> ile bir işi birden fazla projeye bağlayabilirsiniz. İş tek kayıttır, her projede görünür ve
@@ -134,6 +140,7 @@ ancak daha önce alınmış bir yedekten geri yüklenerek geri alınabilir; bite
 <tr><td>Metin</td><td>TXT, CSV</td><td>Uygulama içinde (istenirse harici programla)</td></tr>
 <tr><td>Word</td><td>DOC, DOCX</td><td>Bilgisayardaki Word ile</td></tr>
 <tr><td>Excel</td><td>XLS, XLSX</td><td>Bilgisayardaki Excel ile</td></tr>
+<tr><td>PowerPoint</td><td>PPT, PPTX</td><td>Bilgisayardaki PowerPoint ile</td></tr>
 <tr><td>CAD</td><td>STEP, STP</td><td>Uygulama içinde tüm eksenlerden 3B görünümler olarak (istenirse CAD programıyla)</td></tr>
 <tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Şema, kart ve footprint uygulama içinde çizilir; proje ve sembol kütüphanesi metin olarak açılır (istenirse KiCad ile)</td></tr>
 <tr><td>Arşiv</td><td>ZIP, 7Z, RAR</td><td>Bilgisayardaki arşiv programıyla (ör. 7-Zip, WinRAR; ZIP Windows Gezgini ile de açılır), Word/Excel gibi geçici salt okunur bir kopyadan</td></tr>
@@ -187,20 +194,36 @@ Word ve Excel'de olduğu gibi geçici, salt okunur bir kopya kullanılır; KiCad
 </ul>
 <p>Her dosya en fazla 100 MB, resimler en fazla 40 megapiksel olabilir. Uzantısı içeriğiyle uyuşmayan dosyalar
 (ör. adı <i>.pdf</i> olan bir program) kabul edilmez. Eklenen ve kaldırılan ekler yalnızca <b>Kaydet</b> ile uygulanır;
-<b>Vazgeç</b> değişiklikleri iptal eder.</p>
+kaydetmeden <b>Kapat</b>'ıp <b>Kaydetme</b>'yi seçerseniz değişiklikler bırakılır.</p>
 <h3>Ek listesi ve açıklamalar</h3>
 <p>Ekler bir liste olarak görünür: küçük önizleme (resimlerde resmin kendisi, diğer dosyalarda türünü gösteren renkli simge),
 <b>dosya adı</b>, <b>açıklama</b> ve <b>boyut</b>. Bir ekin <b>Açıklama</b> hücresine çift tıklayıp kısa bir not yazın
 (ör. "Rev B, müşteri onaylı") ve Enter'a basın; sağ tık menüsündeki <b>Açıklama Yaz…</b> da aynı işi yapar. Açıklama tek
 satırdır, en fazla 500 karakterdir ve ad değişikliği gibi <b>Kaydet</b> ile uygulanır. Projeler sayfasının <b>Ekler</b>
 sekmesinde sağ tıklayarak yazdığınız açıklama ise hemen kaydedilir. Genel arama açıklamaları da tarar; iş kopyalanınca
-açıklamalar da kopyalanır ve toplantının Word çıktısında ek adının yanında yazar.</p>
+açıklamalar da kopyalanır.</p>
 <h3>Açmak, kaydetmek, kaldırmak</h3>
 <p><img src="images/tr/10-pdf-viewer.png" width="560"></p>
 <ul>
-<li>Eke (açıklama hücresi dışında bir yere) <b>çift tıklayın</b> veya <b>Aç</b>'a basın. Resim, PDF, metin, STEP ve KiCad dosyaları uygulama içinde açılır; PDF'te
-yakınlaştırma ve sayfaya sığdırma vardır.</li>
-<li>Word ve Excel dosyaları bilgisayarınızdaki programla açılır. Bunun için geçici, <b>salt okunur</b> bir kopya oluşturulur;
+<li>Eke (açıklama hücresi dışında bir yere) <b>çift tıklayın</b> veya <b>Aç</b>'a basın. Resim, PDF, metin, STEP ve KiCad dosyaları uygulama içinde,
+Windows'un alışılmış fare ve klavye kontrolleriyle açılır (yakınlaştırma oranı <b>Kapat</b>'ın yanında görünür):
+<table border="0">
+<tr><th>Kontrol</th><th>Resim, STEP görünümü, KiCad çizimi</th><th>PDF</th><th>Metin (TXT, CSV)</th></tr>
+<tr><td>Tekerlek</td><td>Farenin olduğu yere yakınlaştırır</td><td>Kaydırır</td><td>Kaydırır</td></tr>
+<tr><td>Ctrl + tekerlek (dokunmatik yüzeyde iki parmakla sıkıştırma)</td><td>Farenin olduğu yere yakınlaştırır</td><td>Farenin olduğu yere yakınlaştırır</td><td>Yazıyı büyütür / küçültür</td></tr>
+<tr><td>Shift + tekerlek (dokunmatik yüzeyde yana kaydırma)</td><td>Yana kaydırır</td><td>Yana kaydırır</td><td>Yana kaydırır</td></tr>
+<tr><td>Sol tuşla sürükleme</td><td>Kaydırır</td><td>Sayfaları kaydırır</td><td>Metin seçer</td></tr>
+<tr><td>Orta tuşla (tekerlekle) sürükleme</td><td>Kaydırır</td><td>Sayfaları kaydırır</td><td>Kaydırır</td></tr>
+<tr><td>Çift tıklama</td><td>O noktaya yakınlaştırır (resimde gerçek boyuta); yakınlaştırılmış veya kaydırılmışsa yeniden sığdırır</td><td>—</td><td>Kelimeyi seçer</td></tr>
+<tr><td>Ctrl + + / Ctrl + − (sayısal tuş takımındakiler de)</td><td>Yakınlaştırır / uzaklaştırır</td><td>Yakınlaştırır / uzaklaştırır</td><td>Yazıyı büyütür / küçültür</td></tr>
+<tr><td>Ctrl + 0</td><td>Pencereye sığdırır</td><td>Sayfaya sığdırır</td><td>Normal boyut</td></tr>
+<tr><td>Ctrl + 1</td><td>Gerçek boyut (resim ve STEP görünümü)</td><td>Gerçek boyut (%100)</td><td>—</td></tr>
+<tr><td>Ctrl + 2</td><td>—</td><td>Genişliğe sığdırır</td><td>—</td></tr>
+<tr><td>Ok tuşları, Page Up / Page Down</td><td>Kaydırır</td><td>Kaydırır</td><td>İmleci taşır / kaydırır</td></tr>
+<tr><td>Home / End</td><td>—</td><td>İlk / son sayfa</td><td>Satır başı / sonu (Ctrl ile dosyanın başı / sonu)</td></tr>
+</table>
+Küçük resimler gerçek boyutlarında açılır, pencereyi doldurmak için büyütülmez.</li>
+<li>Word, Excel ve PowerPoint dosyaları bilgisayarınızdaki programla açılır. Bunun için geçici, <b>salt okunur</b> bir kopya oluşturulur;
 uygulama kilitlenince veya kapanınca (çökme ya da elektrik kesintisinden sonra bir sonraki açılışta) silinir. Bu kopyada yaptığınız değişiklikler eke kaydedilmez. Değiştirmek
 isterseniz <b>Farklı Kaydet</b> ile saklayın, düzenleyin ve yeniden ekleyin.</li>
 <li><b>Farklı Kaydet</b> ekin şifresiz bir kopyasını seçtiğiniz yere kaydeder.</li>
@@ -225,6 +248,9 @@ oklarla veya ay ve yıl adına tıklayarak geçin.</p>
 <ul>
 <li>Üstteki listeden bir proje seçin; alttaki sekmeler o projenin <b>işlerini</b>, <b>toplantılarını</b>, <b>bilgi notlarını</b> ve
 <b>eklerini</b> gösterir.</li>
+<li>Bir projeye <b>çift tıklayınca</b> (veya <b>Projeyi Düzenle</b>) proje penceresi açılır: proje adı, <b>açıklama</b>,
+<b>başlangıç tarihi</b> ve <b>bitiş tarihi</b> (vermek için <b>Belirle</b>'yi işaretleyin; bitiş başlangıçtan önce olamaz), proje
+klasörü ve proje ekleri.</li>
 <li><b>Proje klasörü:</b> proje penceresinde projenin dosyalarının bulunduğu klasörü yazın, yapıştırın (Gezgin'in “Yol olarak
 kopyala”sındaki tırnaklar kendiliğinden temizlenir) veya <b>Gözat…</b> ile seçin; ağ klasörleri (\\sunucu\paylaşım) de olur.
 Yanındaki <b>Aç</b> ya da Projeler listesinde projeye sağ tıklayıp <b>Proje Klasörünü Aç</b> klasörü Windows Gezgini'nde açar.
@@ -243,6 +269,9 @@ kilitleyene veya uygulamayı kapatana kadar sayfalar arasında korunur. Arama ku
 <b>Tüm İşler</b> (varsayılan), <b>Benim İşlerimi Göster</b> (sorumlusu olmayan işler ve Ayarlar → Kullanıcı'da kendiniz olarak
 seçtiğiniz kişinin işleri) veya <b>Takip Ettiğim İşler</b> (sorumlusu başka biri olan işler). Üstteki listedeki iş sayıları
 projenin tüm işlerini saymaya devam eder.</li>
+<li>Sekmelerin sağ ucundaki <b>Tamamlanan İşleri Göster</b> (İşler sekmesi açıkken görünür) işaretliyken tamamlanan işler de
+listenin sonunda görünür; işaretini kaldırınca yalnızca devam eden işler listelenir. Kutu girişte işaretli gelir, seçiminiz
+kilitleyene veya uygulamayı kapatana kadar sayfalar arasında korunur.</li>
 </ul>
 
 <a name="toplanti"></a><h2>7. Toplantı Notları ve bilgi notları</h2>
@@ -275,8 +304,6 @@ Bağlantılı İşler sekmesi açılır. Bağlantılı İşler listesinin boş y
 <li><b>Bilgi Notları</b> sekmesinde bir not seçip <b>Bana İş Oluştur</b> veya <b>Takip İşi Oluştur</b> ile iş açın; iş, kaynak toplantıya
 bağlı kalır ve Bağlantılı İşler sekmesi açılır. Bu sekmedeki <b>+ Bilgi Notu</b> ile boş bir not da ekleyebilirsiniz.</li>
 <li><b>Ekler</b> sekmesinden toplantıya tutanak, sunum gibi dosyalar ekleyin.</li>
-<li><b>Word Çıktısı</b> toplantıyı tarih, saat, konum, projeler, katılımcılar, notlar, bilgi notları, bağlantılı işler ve ek adlarıyla
-paylaşılabilir bir Word dosyası olarak kaydeder. Bu dosya <b>şifresizdir</b>.</li>
 <li><b>Kaydet</b> (Ctrl+S) toplantıyı kaydeder ve pencereyi açık bırakır; toplantı sürerken yazmaya devam edebilirsiniz. Son kayıt
 saati sol altta görünür. <b>Kapat</b> (Esc) pencereyi kapatır; kaydedilmemiş değişiklik varsa önce kaydedilip kaydedilmeyeceği
 sorulur.</li>
@@ -338,14 +365,14 @@ aranır; tarihleri listelerdeki gibi yazabilirsiniz (ör. <i>03.12.2026</i>). Sa
 <p>Herhangi bir listede bir satıra sağ tıklayınca o satıra uygun işlemler çıkar; satırların altındaki boş alana sağ tıklayınca yeni kayıt eklenebilir.</p>
 <table border="0">
 <tr><th>Ekran / liste</th><th>Menü</th></tr>
-<tr><td>İşlerim, bir projenin İşler sekmesi</td><td>Aç / Düzenle, Durum, Öncelik, Disiplin, Sabitle, Kopyala, Yapıştır, Sil…</td></tr>
-<tr><td>Genel Bakış: Bugünün Akışı, Bu Hafta; Takvim</td><td>Aç / Düzenle, Tamamlandı olarak işaretle (işler), Word Çıktısı (toplantılar); satırların altında: + Yeni İş, + Toplantı (Takvim'de seçili güne)</td></tr>
-<tr><td>Genel Bakış: Başkalarından Beklediklerim</td><td>İşlerini Göster, Kişiyi Düzenle</td></tr>
-<tr><td>Projeler</td><td>Projeyi Düzenle, Proje Klasörünü Aç, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
-<tr><td>Bir projenin Toplantıları; Toplantı Notları</td><td>Aç / Düzenle, Word Çıktısı, Sil…; satırların altında: + Toplantı</td></tr>
-<tr><td>Bilgi notları (proje veya toplantı)</td><td>Aç / Düzenle, Bana İş Oluştur, Takip İşi Oluştur, Sil…</td></tr>
-<tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle; satırların altında: İş Oluştur</td></tr>
-<tr><td>Personel</td><td>Düzenle, İşlerini Göster, Pasife Al / Aktif Yap; satırların altında: + Personel, Excel'den Aktar</td></tr>
+<tr><td>İşlerim, bir projenin İşler sekmesi</td><td>Aç / Düzenle, Durum, Öncelik, Disiplin, Sabitle, E-posta ile Gönder…, Kopyala, Yapıştır, Sil…</td></tr>
+<tr><td>Genel Bakış: Bugünün Akışı, Bu Hafta; Takvim</td><td>Aç / Düzenle, Tamamlandı olarak işaretle (işler), E-posta ile Gönder…; satırların altında: + Yeni İş, + Toplantı (Takvim'de seçili güne)</td></tr>
+<tr><td>Genel Bakış: Başkalarından Beklediklerim</td><td>İşlerini Göster, Kişiyi Düzenle, E-posta Gönder…</td></tr>
+<tr><td>Projeler</td><td>Projeyi Düzenle, Proje Klasörünü Aç, E-posta ile Gönder…, + Projeye İş, + Bilgi Notu, Pasife Al / Aktif Yap; satırların altında: + Proje</td></tr>
+<tr><td>Bir projenin Toplantıları; Toplantı Notları</td><td>Aç / Düzenle, E-posta ile Gönder…, Sil…; satırların altında: + Toplantı</td></tr>
+<tr><td>Bilgi notları (proje veya toplantı)</td><td>Aç / Düzenle, Bana İş Oluştur, Takip İşi Oluştur, E-posta ile Gönder…, Sil…</td></tr>
+<tr><td>Toplantı penceresi: Bağlantılı İşler</td><td>Aç / Düzenle, Tamamlandı olarak işaretle, E-posta ile Gönder…; satırların altında: İş Oluştur</td></tr>
+<tr><td>Personel</td><td>Düzenle, İşlerini Göster, E-posta Gönder…, Pasife Al / Aktif Yap; satırların altında: + Personel, Excel'den Aktar</td></tr>
 <tr><td>Bir projenin Ekleri; ek listeleri</td><td>Aç, Yeniden Adlandır…, Açıklama Yaz…</td></tr>
 <tr><td>Genel arama sonuçları</td><td>Aç</td></tr>
 </table>
@@ -357,11 +384,11 @@ işaretle; ek listelerinde Farklı Kaydet (seçtiğiniz bir klasöre) ve Kaldır
 
 <a name="ayarlar"></a><h2>10. Ayarlar</h2>
 <p><img src="images/tr/07-settings.png" width="760"></p>
-<p>Ayarlar şu başlıklar altında toplanır: Kullanıcı, Dil, Güvenlik, Bildirimler, Ekler, Şifreli Yedekleme, Değişiklik Geçmişi, Veri Aktarımı ve
-Mail / Takvim Senkronizasyonu.</p>
+<p>Ayarlar şu başlıklar altında toplanır: Kullanıcı, Dil, Güvenlik, Bildirimler, Ekler, Şifreli Yedekleme, Değişiklik Geçmişi, Veri Aktarımı, Program
+Güncelleme ve Mail / Takvim Senkronizasyonu.</p>
 <ul>
 <li><b>Kullanıcı:</b> personel listesinden kendinizi (<b>Adı Soyadı</b>) seçin. Kendi işlerinizde Sorumlu olarak <i>Ben</i> yerine bu ad
-görünür; Word çıktılarında ve uyarılarda da kullanılır. Seçim hemen kaydedilir; listede yoksanız önce Personel ekranında
+görünür; uyarılarda da kullanılır. Seçim hemen kaydedilir; listede yoksanız önce Personel ekranında
 <b>+ Personel</b> ile kendinizi ekleyin. Kişinin adı sonradan değişirse yeni ad görünür. Bu kişi için Personel listesindeki açık iş
 sayısı, <i>İşlerini Göster</i> ve İşlerim'deki sorumlu filtresi kendi işlerinizi de kapsar.</li>
 <li><b>Dil / Language:</b> arayüzü Türkçe veya İngilizce yapar. Değişiklik hemen uygulanır ve giriş ekranı dahil hatırlanır.
@@ -391,6 +418,26 @@ işaretiyle başlatılır. Kayıtlar yedeklere de girer; bir yedek geri yüklend
 kaydı eklenir. Pencere en fazla en yeni 1000 kaydı gösterir; daha eskiler için filtreleri daraltın.
 <p><img src="images/tr/16-change-log.png" width="760"></p></li>
 <li><b>Veri Aktarımı:</b> eski toplantı uygulamasının veritabanından ve Excel'den personel aktarımı.</li>
+<li><b>Program Güncelleme:</b> yüklü sürümü ve kurulum türünü (<i>Python kaynak kodu</i> veya <i>derlenmiş exe</i>) gösterir.
+<b>Güncelleme klasörü veya linki</b>, programın yeni sürümlerinin bulunduğu yerdir. Yazın, yapıştırın ya da klasörü
+<b>Gözat…</b> ile seçin. Şunlardan biri olabilir:
+<ul>
+<li>bir klasör: ağ sürücüsü, <i>\\sunucu\paylaşım\SyncWork</i> veya OneDrive'ın eşitlediği bir klasör;</li>
+<li>herkese açık bir GitHub deposunun linki: <i>https://github.com/&lt;kullanıcı&gt;/&lt;depo&gt;</i>, belirli bir dal için
+sonuna <i>/tree/&lt;dal&gt;</i>;</li>
+<li>bir web sunucusundaki <i>latest.json</i> dosyasının linki.</li>
+</ul>
+Yalnızca <i>https://</i> linkleri kabul edilir. SyncWork açılışta ve açıkken her 30 dakikada bir buradaki sürüme bakar;
+<b>Şimdi Denetle</b> hemen bakar ve sonucu altına yazar. Buradaki sürüm yüklü olandan yeniyse sol menünün altında, Takvim
+Eşitleme satırının üstünde turuncu <b>… Sürümüne Güncelle</b> düğmesi görünür. Tıklayıp
+onaylayınca uygulama kapanır, program dosyaları klasörden kopyalanır (gerekirse yeni paketler kurulur) ve uygulama yeni sürümle
+yeniden açılır; sürüm değişikliği LOG Kayıtları'na <i>Program sürümü</i> olarak yazılır. <b>Exe kurulumunda</b> klasördeki
+<i>SyncWork.exe</i> (linkte latest.json'daki exe; GitHub deposunda son Release'teki) alınır: yeni exe, ilerleme gösteren bir
+pencerede kopyalanır veya indirilir (<b>Vazgeç</b> durdurur), sonra uygulama kapanır, eski exe'nin yerine konur ve yeni sürüm
+açılır. data klasöründeki verileriniz ve
+yedekleriniz, .venv ortamı ve logs klasörü kopyalanmaz, değişmez. Linkten gelen ZIP dosyası önce
+indirilir ve (latest.json'daki SHA-256 ile) denetlenir. İndirme veya kopyalama yarıda kalırsa (ör. bağlantı koparsa) hiçbir
+dosya değişmez ve eski sürüm yeniden açılır. Alanı boşaltırsanız güncelleme denetlenmez.</li>
 <li><b>Mail / Takvim Senkronizasyonu:</b> toplantıların Google Takvim (ve onu gösteren Outlook) ile eşitlenmesi; kurulum ve
 ayrıntılar <a href="#google-calendar">11. bölümde</a>.</li>
 </ul>
@@ -437,21 +484,79 @@ veya takvim seçerseniz uygulama onay ister: onaylarsanız eski eşleştirmeler 
 kalır), eşitleme kapanır ve yeniden açtığınızda toplantılar yeni takvime gönderilir. Erişim bilgileri yalnızca şifreli kasada
 ve onun yedeklerinde tutulur. Yedekten dönüş eşitlemeyi pasife alır; tekrar açmadan önce kayıtları kontrol edin.</p>
 
-<a name="guvenlik"></a><h2>12. Verileriniz ve güvenlik</h2>
+<a name="eposta"></a><h2>12. E-posta ile gönderme (Microsoft 365)</h2>
+<p>İşleri, toplantıları, projeleri ve bilgi notlarını, ekleriyle birlikte, doğrudan SyncWork'ün içinden Microsoft 365 hesabınızla
+e-postayla gönderebilirsiniz. Gönderilen e-posta Outlook'taki <b>Gönderilmiş Öğeler</b> klasöründe de görünür. Önce bir kez
+<a href="#email-setup">kurulum</a> gerekir.</p>
+<h3>Nereden gönderilir?</h3>
+<ul>
+<li>İş, Toplantı, Proje ve Bilgi Notu pencerelerindeki <b>E-posta ile Gönder</b> düğmesi. Kayıt yeniyse veya kaydedilmemiş
+değişiklik varsa önce kaydeder; e-posta pencerede gördüğünüzü içerir.</li>
+<li>Listelerin sağ tık menüsündeki <b>E-posta ile Gönder…</b>: İşlerim ve bir projenin İşler sekmesi (birden çok iş seçiliyse
+hepsi tek e-postada), Genel Bakış ve Takvim satırları, Toplantı Notları, Projeler, bilgi notları ve toplantı penceresindeki listeler.</li>
+<li>Personel listesinde ve Genel Bakış'taki Başkalarından Beklediklerim listesinde <b>E-posta Gönder…</b>: kişiye, sorumlu olduğu
+açık işlerin listesiyle bir e-posta hazırlar (ör. hatırlatma için).</li>
+</ul>
+<h3>E-posta penceresi</h3>
+<p><img src="images/tr/17-email.png" alt="E-posta penceresi" width="760"></p>
+<ul>
+<li><b>Kime</b> hazır gelir: toplantıda katılımcılar, takip işinde sorumlu kişi, kişiye gönderirken kişinin kendisi (Personel'de
+e-posta adresi yazılı olanlar; kendi adresiniz eklenmez). <b>Kişi Seç…</b> Personel listesinden e-posta adresi olan kişileri
+seçtirir; adresleri noktalı virgülle ayırarak elle de yazabilirsiniz. <b>Bilgi</b> alanı aynı şekilde çalışır.</li>
+<li><b>Konu</b> ve <b>metin</b> kayıttan doldurulur; göndermeden önce istediğiniz gibi değiştirebilirsiniz. Toplantıda tarih,
+saat, konum, projeler, katılımcılar, gündem, notlar, bilgi notları, bağlantılı işler ve ek adları; işte durum, öncelik, projeler,
+sorumlu, tarihler, açıklama ve çözüm; projede açık ve tamamlanan işler ile toplantılar yer alır.</li>
+<li><b>Ekler</b> listesinde gönderilecek dosyaları işaretleyin. Kaydın kendi ekleri işaretli gelir; bir projede işlerin,
+toplantıların ve notların ekleri, birden çok iş seçildiğinde de bütün ekler işaretsiz listelenir. Seçilenlerin toplam boyutu
+altta görünür. Microsoft 365'te bir e-postanın varsayılan sınırı 35 MB'tır (BT yöneticiniz değiştirebilir); aşılırsa uyarı
+çıkar. Bir dosya en fazla 150 MB olabilir.</li>
+<li><b>Gönder</b> (Ctrl+Enter) e-postayı gönderir. İlerleme penceresindeki <b>Vazgeç</b> gönderimi durdurur ve yarım kalan
+taslağı siler. Gönderilemezse nedeni gösterilir ve pencere açık kalır. Bir şey değiştirdikten sonra <b>Vazgeç</b> önce sorar.</li>
+</ul>
+<p>Ekler diske şifresiz kopya çıkarılmadan, doğrudan bellekten gönderilir. Ancak e-posta şifresiz gider: alıcılar ve posta
+sunucuları metni ve ekleri okuyabilir.</p>
+<a name="email-setup"></a><h3>Kurulum (bir kez)</h3>
+<p>SyncWork'ün hesabınızdan e-posta gönderebilmesi için Microsoft Entra'da (eski adıyla Azure Active Directory) ücretsiz bir
+uygulama kaydı gerekir. Bunu bir kez siz veya BT yöneticiniz yapar (portal İngilizce ise adlar parantez içindeki gibidir):</p>
+<ol>
+<li><a href="https://entra.microsoft.com">entra.microsoft.com</a> adresinde iş hesabınızla oturum açın; <b>Uygulamalar →
+Uygulama kayıtları → Yeni kayıt</b>'ı (Applications → App registrations → New registration) seçin.</li>
+<li>Ad olarak <i>SyncWork</i> yazın. <b>Desteklenen hesap türleri</b>nde <i>Yalnızca bu kuruluş dizinindeki hesaplar</i>'ı
+(Accounts in this organizational directory only) seçin.</li>
+<li><b>Yeniden yönlendirme URI'si</b>nde platform olarak <i>Genel istemci/yerel (mobil ve masaüstü)</i> (Public client/native
+(mobile &amp; desktop)) seçip <code>http://localhost</code> yazın ve <b>Kaydet</b>'e basın.</li>
+<li>Uygulamanın <b>API izinleri</b> (API permissions) sayfasında <b>İzin ekle → Microsoft Graph → Temsilci izinleri</b> (Add a
+permission → Microsoft Graph → Delegated permissions) ile <code>Mail.ReadWrite</code>, <code>Mail.Send</code> ve
+<code>offline_access</code> izinlerini ekleyin (<code>User.Read</code> zaten vardır). Kuruluşunuz kullanıcıların izin vermesini
+kapattıysa yönetici <b>Yönetici onayı ver</b> (Grant admin consent) düğmesine basar.</li>
+<li><b>Genel bakış</b> (Overview) sayfasındaki <b>Uygulama (istemci) kimliği</b> ve <b>Dizin (kiracı) kimliği</b> değerlerini kopyalayın.</li>
+<li>SyncWork'te <b>Ayarlar → E-posta Gönderimi (Microsoft 365)</b> bölümüne bu iki değeri yazıp <b>Microsoft Hesabını Bağla</b>'ya
+basın. Tarayıcıda hesabınızı seçip izinleri onaylayın; SyncWork en fazla üç dakika bekler ve bağlı hesabı gösterir.</li>
+</ol>
+<p><code>Mail.ReadWrite</code>, 3 MB'tan büyük ekleri gönderilecek taslağa yükleyebilmek için gerekir; SyncWork postalarınızı
+okumaz, yalnızca kendi oluşturduğu taslağa yazar ve onu gönderir. Parolanız SyncWork'e girmez: oturum tarayıcıda açılır, oturum
+anahtarı şifreli veritabanında ve onun yedeklerinde saklanır. <b>Bağlantıyı Kaldır</b> bu anahtarı siler; uygulama kimliği bir
+sonraki bağlantı için kalır. Oturumun süresi dolarsa (ör. parolanızı değiştirdikten sonra) gönderirken hesabı yeniden bağlamanız
+istenir. Hesap bağlama ve bağlantıyı kaldırma LOG Kayıtları'nda görünür. Kiracı alanı boş bırakılırsa herhangi bir iş hesabıyla
+oturum açılır; bu yalnızca uygulama kaydı birden çok kuruluşa açıksa çalışır.</p>
+
+<a name="guvenlik"></a><h2>13. Verileriniz ve güvenlik</h2>
 <ul>
 <li>Tüm kayıtlar <i>data/work_calendar.wcal</i> dosyasında AES-256-GCM ile şifrelidir. Parola diske yazılmaz.</li>
 <li>Ekler tek bir dosyada (<i>data/work_calendar.attachments.bin</i>) her biri kendi anahtarıyla ayrı şifrelenir; ek adları ve
 türleri yalnızca şifreli veritabanında durur. Kaldırılan bir ekin anahtarı silindiği için verisi okunamaz; kapladığı yer sıkıştırmayla geri kazanılır.</li>
-<li>Şifresiz dosya yalnızca şu durumlarda oluşur: <b>Word çıktısı</b>, ekler için <b>Farklı Kaydet</b> ve bir ek harici programla
-açılırken (Word, Excel, ZIP/7Z/RAR arşivleri, <b>Harici Programla Aç</b> ile CAD ve KiCad dosyaları) oluşan geçici, salt okunur
+<li>Şifresiz dosya yalnızca şu durumlarda oluşur: ekler için <b>Farklı Kaydet</b> ve bir ek harici programla
+açılırken (Word, Excel, PowerPoint, ZIP/7Z/RAR arşivleri, <b>Harici Programla Aç</b> ile CAD ve KiCad dosyaları) oluşan geçici, salt okunur
 kopya; kilitleme veya kapanışta, uygulama düzgün kapanmadıysa (çökme, elektrik kesintisi) bir sonraki açılışta silinir. Resim, PDF, metin, STEP görünümleri ve KiCad çizimleri yalnızca bellekte açılır.</li>
 <li>Takvim eşitlemesi açıksa toplantıların yalnızca başlığı, konumu, başlangıcı ve bitişi Google'a gönderilir. Google erişim
 bilgileri şifreli kasada ve yedeklerinde durur.</li>
+<li>E-postayla gönderdiğiniz metin ve ekler şifresiz gider. Ekler gönderilirken diske yazılmaz; Microsoft oturum anahtarı
+şifreli kasada ve yedeklerinde durur.</li>
 <li>Verilerinizi elle kopyalayacaksanız <i>data</i> klasörünün <b>tamamını</b> kopyalayın; en kolayı <b>Şifreli Yedek Al</b>'dır.</li>
 <li>Açık oturum sırasında veriler bellekte açıktır; bilgisayarınızı kilitlemeyi ve Windows disk şifrelemesini (BitLocker) kullanmayı düşünün.</li>
 </ul>
 
-<a name="sss"></a><h2>13. Sık sorulan sorular</h2>
+<a name="sss"></a><h2>14. Sık sorulan sorular</h2>
 <h3>Parolamı unuttum, ne yapabilirim?</h3>
 <p>Parola sıfırlanamaz. Bir yedek, alındığı sırada geçerli olan parolayla açılır: parolasını hatırladığınız bir yedeğiniz varsa
 yeni bir kurulumda yeni bir kasa oluşturup o yedeği geri yükleyebilirsiniz. Yedekten sonra yapılan değişiklikler kaybolur.</p>

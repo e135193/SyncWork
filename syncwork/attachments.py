@@ -45,7 +45,7 @@ SVG_RENDER_SIDE = 2400   # vector images are drawn this large (longest side) for
 FILE_TYPES = {
     **{ext: 'Resim' for ext in IMAGE_EXTENSIONS},
     'pdf': 'PDF', 'doc': 'Word', 'docx': 'Word',
-    'xls': 'Excel', 'xlsx': 'Excel', 'csv': 'Excel', 'txt': 'Metin',
+    'xls': 'Excel', 'xlsx': 'Excel', 'csv': 'Excel', 'ppt': 'PowerPoint', 'pptx': 'PowerPoint', 'txt': 'Metin',
     'step': 'CAD', 'stp': 'CAD',   # STEP (ISO 10303-21) 3D models, opened with the CAD program on the computer
     # KiCad schematic, board, footprint, project and symbol library: shown in the app, opened externally in KiCad
     'kicad_sch': 'KiCad', 'kicad_pcb': 'KiCad', 'kicad_mod': 'KiCad', 'kicad_pro': 'KiCad', 'kicad_sym': 'KiCad',
@@ -55,7 +55,7 @@ ARCHIVE_HEADS = {'zip': (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08'),   # a ZIP
                  '7z': (b"7z\xbc\xaf'\x1c",), 'rar': (b'Rar!\x1a\x07\x00', b'Rar!\x1a\x07\x01\x00')}   # RAR 4 and RAR 5
 KICAD_HEADS = {'kicad_sch': (b'(kicad_sch',), 'kicad_pcb': (b'(kicad_pcb',), 'kicad_mod': (b'(footprint', b'(module'),
                'kicad_sym': (b'(kicad_symbol_lib',), 'kicad_pro': (b'{',)}   # how each file starts, after a BOM and white space
-ALLOWED_DESCRIPTION = 'resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV), metin (TXT), CAD (STEP, STP), KiCad (şema, kart, footprint, proje, sembol kütüphanesi) ve arşiv (ZIP, 7Z, RAR)'
+ALLOWED_DESCRIPTION = 'resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX), Excel (XLS, XLSX, CSV), PowerPoint (PPT, PPTX), metin (TXT), CAD (STEP, STP), KiCad (şema, kart, footprint, proje, sembol kütüphanesi) ve arşiv (ZIP, 7Z, RAR)'
 DAMAGED = 'Ek dosyası hasarlı veya değiştirilmiş.'
 MISSING = 'Ekin verisi ek dosyasında bulunamadı. Yedekten geri yükleyebilirsiniz.'
 OLE_SIGNATURE = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
@@ -71,7 +71,7 @@ class MissingAttachmentsError(ValueError):
 def dialog_filter():
     return ';;'.join([tr('Desteklenen dosyalar')+' ('+' '.join('*.'+e for e in sorted(FILE_TYPES))+')',
                       tr('Resimler')+' (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.svg)', 'PDF (*.pdf)', 'Word (*.doc *.docx)',
-                      'Excel (*.xls *.xlsx *.csv)', tr('Metin')+' (*.txt)', 'CAD - STEP (*.step *.stp)',
+                      'Excel (*.xls *.xlsx *.csv)', 'PowerPoint (*.ppt *.pptx)', tr('Metin')+' (*.txt)', 'CAD - STEP (*.step *.stp)',
                       'KiCad (*.kicad_sch *.kicad_pcb *.kicad_mod *.kicad_pro *.kicad_sym)', tr('Arşiv')+' (*.zip *.7z *.rar)'])
 
 
@@ -227,8 +227,10 @@ def _check_signature(ext, data):
     head = data[:8192]
     if ext == 'pdf':
         ok = b'%PDF-' in data[:1024]
-    elif ext in ('docx', 'xlsx'):
+    elif ext in ('docx', 'xlsx', 'pptx'):
         ok = data.startswith((b'PK\x03\x04', OLE_SIGNATURE))   # password-protected Office files are OLE containers
+    elif ext == 'ppt':
+        ok = data.startswith(OLE_SIGNATURE)   # PowerPoint 97–2003 presentations are always OLE containers
     elif ext in ('step', 'stp'):
         ok = data.lstrip(b'\xef\xbb\xbf \t\r\n').startswith(b'ISO-10303-21')   # the STEP exchange-file header
     elif ext in KICAD_HEADS:

@@ -255,11 +255,16 @@ def interpreter():
 def make_views(data, timeout=TIMEOUT, cancelled=lambda: False):
     """Run build_bundle() in a separate process. Raises ViewError if the model cannot be drawn,
     TimeoutError when it takes too long, InterruptedError when `cancelled()` becomes true."""
-    root = Path(__file__).resolve().parent.parent
-    program, extra = interpreter()
-    env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONPATH=str(root) + os.pathsep + os.environ.get('PYTHONPATH', ''), **extra)
+    if getattr(sys, 'frozen', False):   # the compiled program has no python.exe: a copy of itself draws (SyncWork.py --cad-views)
+        root = Path(sys.executable).resolve().parent
+        command, env = [sys.executable, '--cad-views'], dict(os.environ, QT_QPA_PLATFORM='offscreen')
+    else:
+        root = Path(__file__).resolve().parent.parent
+        program, extra = interpreter()
+        command = [program, '-m', 'syncwork.cad_views']
+        env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONPATH=str(root) + os.pathsep + os.environ.get('PYTHONPATH', ''), **extra)
     flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-    process = subprocess.Popen([program, '-m', 'syncwork.cad_views'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, cwd=str(root), env=env, creationflags=flags)
     import threading
     result = {}
@@ -286,14 +291,18 @@ def make_views(data, timeout=TIMEOUT, cancelled=lambda: False):
 def main():
     from PySide6.QtGui import QGuiApplication
     app = QGuiApplication(sys.argv[:1])   # QPainter needs Qt's GUI side, even off screen
-    data = sys.stdin.buffer.read()
+    # A windowed exe (the compiled program) may start without sys.stdin/stdout; the pipes are still file 0 and 1.
+    stream = lambda std, number, mode: std.buffer if std is not None else open(number, mode, closefd=False)
+    data = stream(sys.stdin, 0, 'rb').read()
     try:
         bundle = build_bundle(data)
     except Exception as exc:   # the parent shows a translated message; this line only explains it
-        print(f'{type(exc).__name__}: {exc}', file=sys.stderr)
+        if sys.stderr is not None:
+            print(f'{type(exc).__name__}: {exc}', file=sys.stderr)
         return 1
-    sys.stdout.buffer.write(bundle)
-    sys.stdout.buffer.flush()
+    out = stream(sys.stdout, 1, 'wb')
+    out.write(bundle)
+    out.flush()
     del app
     return 0
 

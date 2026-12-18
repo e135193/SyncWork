@@ -33,6 +33,7 @@ You can open this guide at any time with <b>F1</b>.</p>
 <li><a href="#search">Global search and keyboard shortcuts</a></li>
 <li><a href="#settings">Settings: language, password, notifications, backups</a></li>
 <li><a href="#google-calendar">Mail / Calendar Synchronization (Google Calendar / Outlook)</a></li>
+<li><a href="#email">Sending by e-mail (Microsoft 365)</a></li>
 <li><a href="#security">Your data and security</a></li>
 <li><a href="#faq">Frequently asked questions</a></li>
 </ol>
@@ -75,10 +76,11 @@ discipline only.</p>
 list) creates a new task from it, titled “… (copy)”, with the same projects, type, responsible person, priority, dates,
 description and attachments. The copy starts as <i>To do</i>, unpinned and without a resolution; you can paste it as many times as
 you need.</p>
-<p>The list at the right end of the button row chooses which tasks are shown: <b>All Tasks</b> (the default); <b>Show My Tasks</b>
-lists only your own tasks: those without a responsible person and those of the person you picked as yourself in Settings → User;
-<b>Follow-up Tasks</b> lists the tasks you follow up on, which someone else is responsible for. The choice is kept while you work
-on the list.</p>
+<p>The list at the right end of the button row chooses which tasks are shown: <b>All Tasks</b>; <b>Show My Tasks</b>
+(the default) lists only your own tasks: those without a responsible person and those of the person you picked as yourself in
+Settings → User; <b>Follow-up Tasks</b> lists the tasks you follow up on, which someone else is responsible for. The choice is kept
+while you work on the list. Coming from a counter on the Overview or from <i>Show Tasks</i> on the People page, the list opens
+with <b>All Tasks</b>.</p>
 <p>The list opens with the <b>Open</b> tasks; choose <i>All</i> or <i>Completed</i> in the last filter to see finished tasks too.</p>
 <p>Narrow the list with the search box and the filters (project, person, and type or state: open, due today, overdue, my tasks,
 follow-up tasks, completed). Search ignores Turkish
@@ -102,6 +104,10 @@ to the clipboard with tab-separated cells, ready to paste into Excel (in task li
 <p><img src="images/en/09-task-attachments.png" width="760"></p>
 <ul>
 <li>Open a new task with <b>+ New Task</b> (Ctrl+N); double-click a task in the list to edit it. Save with <b>Save</b> (Ctrl+S).</li>
+<li>In the task, project, person, meeting and info note windows <b>Save</b> does not close the window: you can save and keep
+working, and the time of the last save is shown at the bottom left. <b>Close</b> (Esc) closes the window; if there are unsaved
+changes, you are first asked <b>Save</b>, <b>Don't Save</b> or <b>Cancel</b>. A new record is created by its first save; later
+saves update the same record, and the <b>Delete</b> button appears then.</li>
 <li>Task, meeting, project and person windows and the file viewers can be maximized with the <b>maximize</b> button in the title
 bar or by double-clicking the title.</li>
 <li><b>Projects:</b> with <i>Select Projects</i> a task can belong to several projects. It is still one task: it appears in every
@@ -136,6 +142,7 @@ you. This cannot be undone except by restoring an earlier backup; to keep the hi
 <tr><td>Text</td><td>TXT, CSV</td><td>Inside the application (or in an external program)</td></tr>
 <tr><td>Word</td><td>DOC, DOCX</td><td>With Word on your computer</td></tr>
 <tr><td>Excel</td><td>XLS, XLSX</td><td>With Excel on your computer</td></tr>
+<tr><td>PowerPoint</td><td>PPT, PPTX</td><td>With PowerPoint on your computer</td></tr>
 <tr><td>CAD</td><td>STEP, STP</td><td>Inside the application as 3D views from every axis (or in your CAD program)</td></tr>
 <tr><td>KiCad</td><td>KICAD_SCH, KICAD_PCB, KICAD_MOD, KICAD_PRO, KICAD_SYM</td><td>Schematics, boards and footprints are drawn inside the application; projects and symbol libraries open as text (or in KiCad)</td></tr>
 <tr><td>Archive</td><td>ZIP, 7Z, RAR</td><td>In the archive program on your computer (for example 7-Zip or WinRAR; Windows Explorer also opens ZIP), from a temporary read-only copy like Word/Excel</td></tr>
@@ -191,21 +198,36 @@ not saved to the attachment.</li>
 </ul>
 <p>Each file can be up to 100 MB, images up to 40 megapixels. Files whose content does not match their extension
 (for example a program named <i>.pdf</i>) are rejected. Added and removed attachments are applied only when you click
-<b>Save</b>; <b>Cancel</b> discards the changes.</p>
+<b>Save</b>; if you <b>Close</b> without saving and choose <b>Don't Save</b>, the changes are dropped.</p>
 <h3>Attachment list and descriptions</h3>
 <p>Attachments are shown as a list: a small preview (the picture itself for images, a coloured badge showing the type for
 other files), the <b>file name</b>, a <b>description</b> and the <b>size</b>. Double-click an attachment's <b>Description</b>
 cell, type a short note (for example "Rev B, approved by the customer") and press Enter; <b>Write Description…</b> in the
 right-click menu does the same. A description is one line of at most 500 characters and, like a new name, is applied when you
 click <b>Save</b>. A description written by right-clicking in the <b>Attachments</b> tab of the Projects page is saved immediately.
-The global search also looks through descriptions; copying a task copies them too, and the meeting's Word export shows them
-next to the attachment names.</p>
+The global search also looks through descriptions, and copying a task copies them too.</p>
 <h3>Opening, saving, removing</h3>
 <p><img src="images/en/10-pdf-viewer.png" width="560"></p>
 <ul>
-<li><b>Double-click</b> an attachment (anywhere but its description cell) or press <b>Open</b>. Images, PDF, text, STEP and KiCad files open inside the application;
-the PDF viewer can zoom and fit the page.</li>
-<li>Word and Excel files open in the program on your computer. For this a temporary, <b>read-only</b> copy is created and
+<li><b>Double-click</b> an attachment (anywhere but its description cell) or press <b>Open</b>. Images, PDF, text, STEP and KiCad files open inside the application,
+with the usual Windows mouse and keyboard controls (the zoom level is shown next to <b>Close</b>):
+<table border="0">
+<tr><th>Control</th><th>Pictures, STEP views, KiCad drawings</th><th>PDF</th><th>Text (TXT, CSV)</th></tr>
+<tr><td>Wheel</td><td>Zoom around the mouse</td><td>Scroll</td><td>Scroll</td></tr>
+<tr><td>Ctrl + wheel (touchpad pinch)</td><td>Zoom around the mouse</td><td>Zoom around the mouse</td><td>Larger / smaller text</td></tr>
+<tr><td>Shift + wheel (touchpad sideways swipe)</td><td>Move sideways</td><td>Scroll sideways</td><td>Scroll sideways</td></tr>
+<tr><td>Drag with the left button</td><td>Move</td><td>Move the pages</td><td>Select text</td></tr>
+<tr><td>Drag with the middle button (wheel)</td><td>Move</td><td>Move the pages</td><td>Scroll</td></tr>
+<tr><td>Double-click</td><td>Zoom in on that spot (pictures to their actual size); once zoomed or moved, fit again</td><td>—</td><td>Select a word</td></tr>
+<tr><td>Ctrl + + / Ctrl + − (also on the keypad)</td><td>Zoom in / out</td><td>Zoom in / out</td><td>Larger / smaller text</td></tr>
+<tr><td>Ctrl + 0</td><td>Fit to window</td><td>Fit page</td><td>Normal size</td></tr>
+<tr><td>Ctrl + 1</td><td>Actual size (pictures and STEP views)</td><td>Actual size (100%)</td><td>—</td></tr>
+<tr><td>Ctrl + 2</td><td>—</td><td>Fit width</td><td>—</td></tr>
+<tr><td>Arrow keys, Page Up / Page Down</td><td>Move</td><td>Scroll</td><td>Move the cursor / scroll</td></tr>
+<tr><td>Home / End</td><td>—</td><td>First / last page</td><td>Start / end of the line (with Ctrl: of the file)</td></tr>
+</table>
+Small pictures open at their actual size and are not enlarged to fill the window.</li>
+<li>Word, Excel and PowerPoint files open in the program on your computer. For this a temporary, <b>read-only</b> copy is created and
 deleted when the application is locked or closed (after a crash or power cut, at its next start). Changes made in that copy are not saved to the attachment. To change
 the file, keep it with <b>Save As</b>, edit it and attach it again.</li>
 <li><b>Save As</b> saves an unencrypted copy of the attachment wherever you choose.</li>
@@ -230,6 +252,9 @@ change the month with the arrows at the top or by clicking the month and year.</
 <p><img src="images/en/04-projects.png" width="760"></p>
 <ul>
 <li>Select a project in the upper list; the tabs below show its <b>tasks</b>, <b>meetings</b>, <b>info notes</b> and <b>attachments</b>.</li>
+<li><b>Double-click</b> a project (or press <b>Edit Project</b>) to open the project window: its name, a <b>description</b>, the
+<b>start date</b> and <b>end date</b> (tick <b>Set</b> to give one; the end cannot be before the start), the project folder and
+its attachments.</li>
 <li><b>Project folder:</b> in the project window, type or paste the folder where the project's files live (the quotes that
 Explorer's “Copy as path” adds are removed) or choose it with <b>Browse…</b>; network folders (\\server\share) work too.
 <b>Open</b> next to it, or right-clicking the project in the Projects list and choosing <b>Open Project Folder</b>, opens it in
@@ -248,6 +273,9 @@ kept across pages until you lock or close the application. It works together wit
 <b>All Tasks</b> (the default), <b>Show My Tasks</b> (those without a responsible person and those of the person you picked as
 yourself in Settings → User) or <b>Follow-up Tasks</b> (those someone else is responsible for). The task counts in the upper
 list still count all of the project's tasks.</li>
+<li>With <b>Show Completed Tasks</b> (at the right end of the tab row, shown with the Tasks tab) ticked, completed tasks are listed
+too, at the end of the list; untick it to list only the ongoing ones. The box is ticked when you sign in, and your choice is kept
+across pages until you lock or close the application.</li>
 </ul>
 
 <a name="meetings"></a><h2>7. Meeting Notes and info notes</h2>
@@ -280,8 +308,6 @@ saved, the Linked Tasks tab opens. You can also right-click the empty space of t
 <li>On the <b>Info Notes</b> tab, select a note and use <b>Create My Task</b> or <b>Create Follow-up Task</b>; the task stays linked
 to the meeting and the Linked Tasks tab opens. <b>+ Info Note</b> on that tab adds an empty note.</li>
 <li>Use the <b>Attachments</b> tab to add minutes, presentations and other files to the meeting.</li>
-<li><b>Word Export</b> saves the meeting as a Word file for sharing, with its date, time, location, projects, participants, notes,
-info notes, linked tasks and attachment names. That file is <b>not encrypted</b>.</li>
 <li><b>Save</b> (Ctrl+S) saves the meeting and keeps the window open, so you can keep writing during the meeting; the time of the
 last save is shown at the bottom left. <b>Close</b> (Esc) closes the window; if there are unsaved changes, you are asked whether to
 save them first.</li>
@@ -344,14 +370,14 @@ on screen, and dates can be typed the way the lists show them (for example <i>03
 <p>Right-click a row in any list for the actions that fit it; right-click the empty space below the rows to add a new record.</p>
 <table border="0">
 <tr><th>Screen / list</th><th>Menu</th></tr>
-<tr><td>Tasks screen, a project's Tasks tab</td><td>Open / Edit, Status, Priority, Discipline, Pin, Copy, Paste, Delete…</td></tr>
-<tr><td>Overview: Today's Schedule, This Week; Calendar</td><td>Open / Edit, Mark as done (tasks), Word Export (meetings); below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
-<tr><td>Overview: Waiting on Others</td><td>Show their tasks, Edit person</td></tr>
-<tr><td>Projects</td><td>Edit Project, Open Project Folder, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
-<tr><td>A project's Meetings; Meeting Notes</td><td>Open / Edit, Word Export, Delete…; below the rows: + Meeting</td></tr>
-<tr><td>Info notes (project or meeting)</td><td>Open / Edit, Create My Task, Create Follow-up Task, Delete…</td></tr>
-<tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done; below the rows: Create Task</td></tr>
-<tr><td>People</td><td>Edit, Show their tasks, Make inactive / Make active; below the rows: + Person, Import from Excel</td></tr>
+<tr><td>Tasks screen, a project's Tasks tab</td><td>Open / Edit, Status, Priority, Discipline, Pin, Send by E-mail…, Copy, Paste, Delete…</td></tr>
+<tr><td>Overview: Today's Schedule, This Week; Calendar</td><td>Open / Edit, Mark as done (tasks), Send by E-mail…; below the rows: + New Task, + Meeting (on the selected day in the Calendar)</td></tr>
+<tr><td>Overview: Waiting on Others</td><td>Show their tasks, Edit person, Send E-mail…</td></tr>
+<tr><td>Projects</td><td>Edit Project, Open Project Folder, Send by E-mail…, + Task for Project, + Info Note, Make inactive / Make active; below the rows: + Project</td></tr>
+<tr><td>A project's Meetings; Meeting Notes</td><td>Open / Edit, Send by E-mail…, Delete…; below the rows: + Meeting</td></tr>
+<tr><td>Info notes (project or meeting)</td><td>Open / Edit, Create My Task, Create Follow-up Task, Send by E-mail…, Delete…</td></tr>
+<tr><td>Meeting window: Linked Tasks</td><td>Open / Edit, Mark as done, Send by E-mail…; below the rows: Create Task</td></tr>
+<tr><td>People</td><td>Edit, Show their tasks, Send E-mail…, Make inactive / Make active; below the rows: + Person, Import from Excel</td></tr>
 <tr><td>A project's Attachments; attachment lists</td><td>Open, Rename…, Write Description…</td></tr>
 <tr><td>Global search results</td><td>Open</td></tr>
 </table>
@@ -363,11 +389,11 @@ choose) and Remove in attachment lists. Select a single row for one-record actio
 
 <a name="settings"></a><h2>10. Settings</h2>
 <p><img src="images/en/07-settings.png" width="760"></p>
-<p>The settings are grouped as User, Language, Security, Notifications, Attachments, Encrypted Backup, Change History, Data Import and
-Mail / Calendar Synchronization.</p>
+<p>The settings are grouped as User, Language, Security, Notifications, Attachments, Encrypted Backup, Change History, Data Import,
+Program Updates and Mail / Calendar Synchronization.</p>
 <ul>
 <li><b>User:</b> pick yourself (<b>name and surname</b>) from the People list. Your name is then shown as the responsible person of
-your own tasks instead of <i>Me</i>, and used in Word exports and alerts. The choice is saved at once; if you are not in the list,
+your own tasks instead of <i>Me</i>, and used in alerts. The choice is saved at once; if you are not in the list,
 add yourself with <b>+ Person</b> on the People screen first. If that person is later renamed, the new name is shown. For that
 person, the People list's open-task count, <i>Show their tasks</i> and the person filter on the Tasks screen also include your own tasks.</li>
 <li><b>Language / Dil:</b> switches the interface between Turkish and English. The change applies immediately and is remembered,
@@ -397,6 +423,25 @@ starts from the records' own dates (when tasks and meetings were added, tasks co
 The window shows at most the newest 1000 entries; narrow the filters to see older ones.
 <p><img src="images/en/16-change-log.png" width="760"></p></li>
 <li><b>Data Import:</b> import from the old meeting application's database and people from Excel.</li>
+<li><b>Program Updates:</b> shows the installed version and the kind of install (<i>Python source code</i> or <i>compiled
+exe</i>). The <b>Update folder or link</b> is where new versions of the program are. Type it, paste it or choose a folder with <b>Browse…</b>. It can be:
+<ul>
+<li>a folder: a network drive, <i>\\server\share\SyncWork</i> or a folder that OneDrive syncs;</li>
+<li>the link of a public GitHub repository: <i>https://github.com/&lt;owner&gt;/&lt;repo&gt;</i>, with <i>/tree/&lt;branch&gt;</i>
+added for a particular branch;</li>
+<li>the link of a <i>latest.json</i> file on a web server.</li>
+</ul>
+Only <i>https://</i> links are accepted. SyncWork checks the version there at sign-in and every 30 minutes while it is open;
+<b>Check Now</b> checks at once and shows the result below. When a newer version is there, an orange <b>Update to …</b> button
+appears at the bottom of the sidebar, above the Calendar Sync line. Click it
+and confirm: the application closes, the program files are copied from the folder (new packages are installed when needed) and
+the application opens again with the new version; the version change is written to the LOGs as <i>Program version</i>. <b>The
+exe install</b> takes the <i>SyncWork.exe</i> in the folder (for a link, the exe in latest.json; for a GitHub repository, the one
+in its latest Release): the new exe is copied or downloaded in a window that shows the progress (<b>Cancel</b> stops it), then
+the application closes, the new exe replaces the old one and the new version opens. Your data
+and backups in the data folder, the .venv environment and the logs folder are never copied or changed. A link's ZIP file is downloaded
+and checked first (against the SHA-256 in latest.json). If the download or the copy stops half-way (for example when the
+connection drops), no file is changed and the old version opens again. Empty the field to turn update checks off.</li>
 <li><b>Mail / Calendar Synchronization:</b> keeps meetings in step with Google Calendar (and Outlook showing it); setup and
 details in <a href="#google-calendar">section 11</a>.</li>
 </ul>
@@ -445,24 +490,80 @@ are), synchronization is switched off, and once you switch it on again the meeti
 Credentials live only in the encrypted vault and its backups.
 Restoring a backup disables synchronization until you explicitly enable it again.</p>
 
-<a name="security"></a><h2>12. Your data and security</h2>
+<a name="email"></a><h2>12. Sending by e-mail (Microsoft 365)</h2>
+<p>Tasks, meetings, projects and info notes can be sent by e-mail with their attachments straight from SyncWork, through your
+Microsoft 365 account. The sent e-mail also appears in the <b>Sent Items</b> folder in Outlook. It needs a one-time
+<a href="#email-setup">setup</a> first.</p>
+<h3>Where to send from</h3>
+<ul>
+<li>The <b>Send by E-mail</b> button in the Task, Meeting, Project and Info Note windows. A new record, or one with unsaved changes,
+is saved first, so the e-mail holds what the window shows.</li>
+<li><b>Send by E-mail…</b> in the lists' right-click menu: Tasks and a project's Tasks tab (several selected tasks go in one
+e-mail), the Overview and Calendar rows, Meeting Notes, Projects, info notes and the lists in the meeting window.</li>
+<li><b>Send E-mail…</b> in the People list and in Waiting on Others on the Overview: an e-mail to that person with the open tasks
+they are responsible for (for example as a reminder).</li>
+</ul>
+<h3>The e-mail window</h3>
+<p><img src="images/en/17-email.png" alt="The e-mail window" width="760"></p>
+<ul>
+<li><b>To</b> is filled in for you: a meeting's participants, a follow-up task's responsible person, or the person you are writing
+to (those with an e-mail address in People; your own address is left out). <b>Choose People…</b> lets you tick people with an
+e-mail address from the People list; you can also type addresses, separated by semicolons. <b>Cc</b> works the same way.</li>
+<li>The <b>Subject</b> and the <b>text</b> come from the record, and you can change them before sending. A meeting gives its date,
+time, location, projects, participants, agenda, notes, info notes, linked tasks and attachment names; a task its status, priority,
+projects, responsible person, dates, description and resolution; a project its open and completed tasks and its meetings.</li>
+<li>Tick the files to send in the <b>Attachments</b> list. The record's own attachments are ticked; in a project the files of its
+tasks, meetings and notes, and with several tasks all files, are listed unticked. The total size of the selected files is shown
+below. Microsoft 365's default limit for one e-mail is 35 MB (your IT administrator can change it); you are warned above it. One
+file can be at most 150 MB.</li>
+<li><b>Send</b> (Ctrl+Enter) sends the e-mail. <b>Cancel</b> in the progress window stops it and deletes the half-made draft. If it
+cannot be sent, the reason is shown and the window stays open. After a change, <b>Cancel</b> asks first.</li>
+</ul>
+<p>Attachments are sent straight from memory, without an unencrypted copy on disk. The e-mail itself is not encrypted: the
+recipients and mail servers can read its text and attachments.</p>
+<a name="email-setup"></a><h3>Setup (once)</h3>
+<p>To let SyncWork send from your account, a free app registration is needed in Microsoft Entra (formerly Azure Active Directory).
+You or your IT administrator do this once:</p>
+<ol>
+<li>Sign in at <a href="https://entra.microsoft.com">entra.microsoft.com</a> with your work account and choose <b>Applications →
+App registrations → New registration</b>.</li>
+<li>Enter <i>SyncWork</i> as the name. Under <b>Supported account types</b> choose <i>Accounts in this organizational directory only</i>.</li>
+<li>Under <b>Redirect URI</b> choose the platform <i>Public client/native (mobile &amp; desktop)</i>, enter <code>http://localhost</code>
+and click <b>Register</b>.</li>
+<li>On the app's <b>API permissions</b> page use <b>Add a permission → Microsoft Graph → Delegated permissions</b> to add
+<code>Mail.ReadWrite</code>, <code>Mail.Send</code> and <code>offline_access</code> (<code>User.Read</code> is already there). If
+your organization does not let users consent, an administrator clicks <b>Grant admin consent</b>.</li>
+<li>Copy the <b>Application (client) ID</b> and the <b>Directory (tenant) ID</b> from the <b>Overview</b> page.</li>
+<li>In SyncWork, enter both in <b>Settings → E-mail Sending (Microsoft 365)</b> and click <b>Connect Microsoft Account</b>. Choose
+your account in the browser and accept the permissions; SyncWork waits for up to three minutes and then shows the connected account.</li>
+</ol>
+<p><code>Mail.ReadWrite</code> is needed to upload attachments over 3 MB to the draft being sent; SyncWork does not read your mail,
+it only writes to the draft it creates and sends it. Your password never reaches SyncWork: you sign in in the browser, and the
+sign-in token is kept in the encrypted database and its backups. <b>Disconnect</b> deletes that token; the application ID stays for
+the next connection. If the sign-in expires (for example after you change your password), you are asked to connect the account
+again when sending. Connecting and disconnecting show in the LOGs. With the Tenant field left empty, any work account can sign in;
+that only works if the app registration is open to several organizations.</p>
+
+<a name="security"></a><h2>13. Your data and security</h2>
 <ul>
 <li>All records are encrypted with AES-256-GCM in <i>data/work_calendar.wcal</i>. The password is never written to disk.</li>
 <li>Attachments are kept in a single file (<i>data/work_calendar.attachments.bin</i>), each encrypted separately with its own key;
 their names and types are only in the encrypted database. A removed attachment's key is deleted, so its data cannot be read;
 its space is reclaimed by compaction.</li>
-<li>Unencrypted files are created only by the <b>Word export</b>, by <b>Save As</b> for attachments, and as the temporary,
-read-only copy made when an attachment opens in another program (Word, Excel, ZIP/7Z/RAR archives, and CAD and KiCad files
+<li>Unencrypted files are created only by <b>Save As</b> for attachments, and as the temporary,
+read-only copy made when an attachment opens in another program (Word, Excel, PowerPoint, ZIP/7Z/RAR archives, and CAD and KiCad files
 with <b>Open in External Program</b>); it is deleted on lock or exit, or at the next start if the application did not close
 normally (a crash or power cut). Images, PDFs, text, STEP views and KiCad drawings open in
 memory only.</li>
 <li>When calendar synchronization is on, only the title, location, start and end of meetings are sent to Google. The Google
 credentials stay in the encrypted vault and its backups.</li>
+<li>Text and attachments you send by e-mail travel unencrypted. Attachments are not written to disk while being sent; the
+Microsoft sign-in token stays in the encrypted vault and its backups.</li>
 <li>If you copy your data by hand, copy the <b>whole</b> <i>data</i> folder; the easiest way is <b>Create Encrypted Backup</b>.</li>
 <li>During an open session the data is decrypted in memory; consider locking your computer and using Windows disk encryption (BitLocker).</li>
 </ul>
 
-<a name="faq"></a><h2>13. Frequently asked questions</h2>
+<a name="faq"></a><h2>14. Frequently asked questions</h2>
 <h3>I forgot my password. What can I do?</h3>
 <p>The password cannot be reset. A backup opens with the password that was in use when it was made: if you remember the
 password of a backup, create a new vault in a new installation and restore that backup. Changes made after the backup are lost.</p>

@@ -60,6 +60,67 @@ parola yoktur. Sonraki açılışlarda aynı parola istenir.
 Başka bilgisayarda Python 3.13 veya uv kurduktan sonra `Kurulum.bat` çalıştırın.
 Kurulum internet ister; normal kullanım internetsizdir.
 
+## Güncelleme
+
+SyncWork kendini güncelleyebilir: hem Python kaynak dosyalarından çalışırken hem de derlenmiş tek dosyalık `SyncWork.exe`
+olarak. Ayarlar hangi kurulumun yüklü olduğunu gösterir. Kaynak **Ayarlar → Program Güncelleme → Güncelleme klasörü veya
+linki** alanına yazılır ve `data/preferences.json` içinde saklanır. Şunlardan biri olabilir:
+
+- **Bir klasör:** ağ paylaşımı veya OneDrive/SharePoint'in eşitlediği bir klasör. Kaynak kod kurulumu sürümü klasördeki
+  `syncwork/__init__.py` dosyasından, exe kurulumu klasördeki `SyncWork.exe` dosyasının sürüm bilgisinden okur. Aynı klasör
+  ikisine birden hizmet edebilir (kaynak kod güncellemesi `.exe` dosyalarını hiç kopyalamaz).
+- **Herkese açık bir GitHub deposu:** `https://github.com/<kullanıcı>/<depo>`, isterseniz sonuna `/tree/<dal>`. Kaynak kod
+  kurulumu sürümü deponun `syncwork/__init__.py` dosyasından okur, dosyaları deponun ZIP'inden alır. Exe kurulumu deponun son
+  Release'ine eklenmiş `latest.json` dosyasını okur.
+- **Herhangi bir web sunucusundaki `latest.json`:** `{"version", "url", "sha256", "exe", "exe_sha256"}`. `url`/`sha256` kaynak
+  ZIP'inin adresi (göreli olabilir) ve özeti, `exe`/`exe_sha256` exe'ninkilerdir.
+
+Yalnızca `https://` linkleri kabul edilir. Sürüm denetlenirken kaynaktan hiçbir şey çalıştırılmaz. Denetim açılışta ve her 30
+dakikada bir yapılır. Sürüm daha yeniyse sol menünün altında, takvim eşitleme satırının üstünde **… Sürümüne Güncelle** düğmesi
+görünür.
+
+**Exe**, çalışan kendi dosyasının üzerine yazamaz. Düğmeye tıklayınca yeni exe, çalışanın yanına `SyncWork.exe.new` adıyla
+kopyalanır veya indirilir (ilerleme penceresi ve Vazgeç düğmesiyle; indirme `exe_sha256` ile denetlenir, dosyanın sürümü
+sunulan sürüm olmalıdır). Sonra SyncWork küçük, gizli bir toplu iş dosyası başlatıp kapanır. Bu dosya SyncWork'ün kapanmasını
+bekler, `SyncWork.exe.new` dosyasını `SyncWork.exe` yerine taşır ve SyncWork'ü yeniden açar. Değiştirme olmazsa bir sonraki
+açılış bunu bildirir ve kalan dosyayı siler. Yalnızca tek dosyalık derleme kendini güncelleyebilir; yanında `_internal`
+klasörü olan tek klasörlük derleme güncelleyemez.
+
+**Kaynak kod kurulumu:** düğmeye tıklayınca SyncWork kapanır ve ayrı bir güncelleme işlemi (`python -m syncwork.updater`)
+başlar. Bu işlem:
+
+1. uygulamanın kapanmasını bekler;
+2. kaynak bir linkse ZIP'i indirir, SHA-256 ile denetler ve açar; klasörün dışına çıkacak adlar reddedilir;
+3. program dosyalarını önce geçici bir klasöre, sonra yerine kopyalar;
+4. `requirements.txt` değiştiyse paketleri kurar;
+5. SyncWork'ü yeniden açar.
+
+`data/`, `.venv/`, `logs/`, `test-output/`, diğer `.*` klasörleri ve `__pycache__` hiç kopyalanmaz. Yarıda kalan bir indirme veya
+kopyalama hiçbir dosyayı değiştirmez. Her güncelleme `logs/update-<zaman>.txt` dosyasına yazılır.
+
+Yeni sürüm yayınlamak için önce `syncwork/__init__.py` içindeki `__version__` değerini artırın. Exe için onu yeniden derleyin
+(aşağıya bakın), böylece sürüm bilgisi eşleşir. Sonra şunlardan birini yapın:
+
+- program klasörünü güncelleme klasörüne kopyalayın (`data/` klasörünü kopyalamayın: şifreli veritabanınız oradadır) ve yeni
+  `dist\SyncWork.exe` dosyasını oraya `SyncWork.exe` adıyla koyun;
+- GitHub deposuna gönderin (push); exe için `pack` komutunun yazdığı dosyaları bir GitHub Release'ine de ekleyin;
+- `.\.venv\Scripts\python.exe -m syncwork.updater pack` çalıştırıp `release\` klasörüne yazdıklarını yan yana web sunucusuna
+  yükleyin: `SyncWork-<sürüm>.zip`, `SyncWork-<sürüm>.exe` (`dist\SyncWork.exe` derlenmişse) ve `latest.json`. Sürümü kaynak
+  koddan farklı bir exe'yi kabul etmez.
+
+## Exe derleme
+
+PyInstaller `requirements.txt` içinde değildir. Derlemede kullandığınız ortama kurun, sonra tek dosyalık exe'yi derleyin:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\pyinstaller.exe --noconfirm main.spec
+```
+
+Sonuç `dist\SyncWork.exe` dosyasıdır. `main.spec` logoları ve kullanım kılavuzunu exe'ye ekler, simgeyi ayarlar ve
+`syncwork/__init__.py` içindeki sürümü exe'nin sürüm bilgisine yazar. Exe verilerini yanındaki `data` klasöründe tutar. STEP
+görünümlerini kendi kopyasını `--cad-views` ile çalıştırarak çizer.
+
 ## Ekran turu
 
 Ekran görüntüleri `preview.py` ile örnek verilerden üretilir; aynı resimler uygulama içi kullanım kılavuzunda da kullanılır.
@@ -82,7 +143,7 @@ Açık, bugün son gün ve geciken iş sayaçları (tıklayınca o işler listel
 ### İşlerim
 
 Durum, % ilerleme, öncelik, projeler, disiplin (Elektronik, Mekanik, Yazılım, Proje, Üretim, Satın Alma, Kalite), sorumlu, son tarih ve işin açıldığı ve
-kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, sağ üstteki listeden **Benim İşlerimi Göster** veya **Takip Ettiğim İşler**'i seçin; bir işe sağ
+kapandığı zaman. Proje, kişi, disiplin ve duruma göre süzün, arayın, sağ üstteki listeden **Benim İşlerimi Göster** (varsayılan), **Tüm İşler** veya **Takip Ettiğim İşler**'i seçin; bir işe sağ
 tıklayıp durumunu veya önceliğini değiştirin, sabitleyin, kopyalayın, yapıştırın ya da silin.
 
 ![İşlerim](syncwork/manual/images/tr/02-tasks.png)
@@ -101,7 +162,7 @@ Resim, PDF ve metin dosyaları yerleşik görüntüleyicilerde, yalnızca bellek
 olmadan tüm eksenlerden (izometrik ile ön, arka, üst, alt, sol, sağ) ve dosyadaki kendi renkleriyle gösterilir, büyük görünüm
 yakınlaştırılıp kaydırılabilir; **KiCad** şeması, kartı ve footprinti
 uygulamanın kendi çiziminde, yakınlaştırma, kaydırma ve kart katmanlarıyla açılır, KiCad kurulu olması gerekmez. **Harici
-Programla Aç** bunları yine KiCad'de veya CAD programında açar; Word ve Excel geçici, salt okunur bir kopyadan kurulu programla
+Programla Aç** bunları yine KiCad'de veya CAD programında açar; Word, Excel ve PowerPoint geçici, salt okunur bir kopyadan kurulu programla
 açılır.
 
 ![PDF görüntüleyici](syncwork/manual/images/tr/10-pdf-viewer.png)
@@ -120,19 +181,21 @@ başında ve sonunda görünen önceki ve sonraki ayın günleri soluktur ve tı
 
 ### Projeler
 
-Her projenin işleri, toplantıları, bilgi notları ve ekleri tek yerde; proje penceresine projenin dosyalarının bulunduğu
-klasör de kaydedilir, projeye sağ tıklayıp **Proje Klasörünü Aç** ile Gezgin'de açılır. **Ekler** sekmesi projenin kendi, işlerinin ve
+Her projenin işleri, toplantıları, bilgi notları ve ekleri tek yerde. Projeye çift tıklayınca proje penceresi açılır:
+açıklama, başlangıç ve bitiş tarihleri ve **Gözat…** ile seçilebilen, projenin
+dosyalarının bulunduğu klasör; projeye sağ tıklayıp **Proje Klasörünü Aç** ile klasör Gezgin'de açılır. **Ekler** sekmesi projenin kendi, işlerinin ve
 toplantılarının dosyalarını açıklamalarıyla birlikte listeler; listelere daha fazla yer vermek için ayırıcıyı sürükleyin.
 **Aktif Projeleri Göster** (girişte işaretli) pasif projeleri listeden gizler; işaretini kaldırınca hepsi görünür.
-Yanındaki liste İşler sekmesini **Benim İşlerimi Göster** veya **Takip Ettiğim İşler** ile süzer.
+Yanındaki liste İşler sekmesini **Benim İşlerimi Göster** veya **Takip Ettiğim İşler** ile süzer; sekmelerin sağ ucundaki
+**Tamamlanan İşleri Göster** işaretli değilken tamamlanan işler listelenmez.
 
 ![Projeler](syncwork/manual/images/tr/04-projects.png)
 
 ### Toplantı notları
 
 Katılımcılar, bir veya birden fazla proje, gündem ve notlarla toplantılar. Toplantı penceresinde notlar, bilgi notları,
-bağlantılı işler ve ekler için ayrı sekmeler vardır (her biri kayıt sayısını gösterir); **Kaydet** pencereyi kapatmaz,
-toplantı Word'e aktarılabilir. **İş Oluştur / Seçili Metni Al** toplantıya bağlı yeni bir iş
+bağlantılı işler ve ekler için ayrı sekmeler vardır (her biri kayıt sayısını gösterir); **Kaydet** pencereyi
+kapatmaz. **İş Oluştur / Seçili Metni Al** toplantıya bağlı yeni bir iş
 açar; notlarda seçili metin işin açıklaması olur.
 
 | Toplantı listesi | Toplantı penceresi |
@@ -154,6 +217,16 @@ hücreler kayıtlı değerleri silmez). Kişiler silinmez, pasife alınır. Bir 
 
 ![Personel](syncwork/manual/images/tr/06-people.png)
 
+### E-posta ile gönderme
+
+İşler, toplantılar, projeler ve bilgi notları ekleriyle birlikte, doğrudan SyncWork'ten Microsoft 365 hesabınızla
+gönderilebilir (pencerelerde **E-posta ile Gönder**, listelerin sağ tık menüsünde **E-posta ile Gönder…**; bir kişide
+**E-posta Gönder…** açık işlerini listeler). Metin kayıttan hazırlanır ve değiştirilebilir; toplantının katılımcıları alıcı
+olarak gelir, gönderilecek ekleri işaretlersiniz. Ekler dosyaya yazılmadan bellekten gönderilir; e-posta Outlook'taki
+Gönderilmiş Öğeler'de görünür. Bir kez uygulama kaydı gerekir; adımlar kılavuzun **E-posta ile gönderme** bölümündedir.
+
+<p align="center"><img src="syncwork/manual/images/tr/17-email.png" alt="E-posta penceresi" width="640"></p>
+
 ### Genel arama
 
 Her ekranda düğmelerin yanındaki arama kutusu (Ctrl+F) işlerde, projelerde, personelde, toplantılarda, bilgi notlarında ve ek
@@ -167,12 +240,14 @@ Personel listesinden kendinizi seçin (adınız kendi işlerinizde sorumlu olara
 bildirimleri ayarlayın, ekleri doğrulayıp ek dosyasını sıkıştırın, şifreli yedek alıp geri yükleyin. **Kullanım Kılavuzu**
 sekmesi (veya **F1**) iki dilde resimli kılavuzu açar. **LOG Kayıtları** değişiklik geçmişini açar: her ekleme, değişiklik ve
 silme zamanıyla ve neyin değiştiğiyle listelenir; tarihe, personele, projeye ve kayıt türüne göre süzülür.
+**Program Güncelleme** yüklü sürümü ve güncelleme klasörünü veya linkini gösterir; orada daha yeni bir SyncWork varsa sol
+menünün altında, takvim eşitleme satırının üstünde **… Sürümüne Güncelle** düğmesi görünür (bkz. [Güncelleme](#güncelleme)).
 
 ![Ayarlar](syncwork/manual/images/tr/07-settings.png)
 
 ## Listeler, tarihler ve projeler
 
-- Sağ tık menüleri: her listede o ekrana uygun işlemler (aç, durum, tamamlandı, Word çıktısı, kopyala,
+- Sağ tık menüleri: her listede o ekrana uygun işlemler (aç, durum, tamamlandı, kopyala,
   yapıştır, yeniden adlandır, açıklama yaz, sil, pasife al…).
 - Çoklu seçim: tüm listelerde Ctrl+tık ve Shift+tık ile birden fazla satır seçilir; sağ tık menüsü
   ve Tamamlandı / Sabitle düğmeleri seçilen tüm kayıtlara uygulanır (durum, öncelik, sabitleme,
@@ -223,7 +298,7 @@ ekrandan **F1** ile açılır. Kılavuz seçili dilde gösterilir.
 
 İş, toplantı ve proje ekranlarındaki **Ekler → + Dosya / Resim Ekle** ile şu türleri
 ekleyebilirsiniz: resim (PNG, JPEG, WebP, BMP, GIF, SVG), PDF, Word (DOC, DOCX),
-Excel (XLS, XLSX, CSV), metin (TXT), CAD (STEP, STP) ve KiCad (şema `.kicad_sch`, kart
+Excel (XLS, XLSX, CSV), PowerPoint (PPT, PPTX), metin (TXT), CAD (STEP, STP) ve KiCad (şema `.kicad_sch`, kart
 `.kicad_pcb`, footprint `.kicad_mod`, proje `.kicad_pro`, sembol kütüphanesi `.kicad_sym`) ve arşiv
 (ZIP, 7Z, RAR; Word/Excel gibi geçici salt okunur bir kopyadan bilgisayardaki arşiv programıyla açılır).
 SVG uygulama içinde açılır.
@@ -241,7 +316,13 @@ Eke çift tıklayınca (veya **Aç**) dosya açılır:
 
 - Resim, PDF ve TXT/CSV uygulamanın içinde açılır; diske şifresiz kopya çıkarılmaz.
   PDF görüntüleyicide yakınlaştırma ve sayfaya sığdırma vardır.
-- Word ve Excel dosyaları Windows'taki ilgili programla açılır. Bunun için geçici,
+- Tüm görüntüleyicilerde Windows'un alışılmış fare ve klavye kontrolleri geçerlidir: tekerlek resim
+  ve çizimleri farenin olduğu yere yakınlaştırır, PDF ve metni kaydırır; Ctrl+tekerlek (veya dokunmatik
+  yüzeyde sıkıştırma) her yerde yakınlaştırır; Shift+tekerlek yana kaydırır; sol veya orta tuşla
+  sürükleme içeriği kaydırır; çift tıklama o noktaya yakınlaştırır veya yeniden sığdırır;
+  Ctrl++ / Ctrl+- / Ctrl+0 (sığdır) / Ctrl+1 (gerçek boyut) / Ctrl+2 (PDF: genişliğe sığdır) diğer
+  Windows görüntüleyicilerindeki gibi çalışır.
+- Word, Excel ve PowerPoint dosyaları Windows'taki ilgili programla açılır. Bunun için geçici,
   **salt okunur ve şifresiz** bir kopya oluşturulur; uygulama kilitlenince,
   kapanınca veya bir sonraki açılışta silinir. Kopyada yapılan değişiklikler eke
   kaydedilmez; değiştirmek için **Farklı Kaydet** ile saklayıp yeniden ekleyin.
@@ -260,8 +341,8 @@ Eke çift tıklayınca (veya **Aç**) dosya açılır:
   Ekler sekmesinde hemen uygulanır.
 
 Eklenen ve kaldırılan ekler yalnızca **Kaydet** ile kayıtla birlikte uygulanır;
-**Vazgeç** değişiklikleri iptal eder. Kaynak dosya sonradan taşınsa veya silinse de
-ek açılır. Toplantı Word çıktısı eklerin adlarını ve açıklamalarını listeler.
+kaydetmeden kapatıp **Kaydetme**'yi seçmek değişiklikleri bırakır. Kaynak dosya sonradan taşınsa veya silinse de
+ek açılır.
 
 Tüm ekler tek bir dosyada, `data/work_calendar.attachments.bin` içinde saklanır.
 Her ek bu dosyada ayrı bir kayıttır ve kendine ait rastgele 256 bit anahtarla
@@ -301,7 +382,8 @@ Arama yerel, açılmış şifreli veritabanının bellekteki kayıtlarında çal
 - F1: Kullanım kılavuzunu aç.
 - Ctrl+F: Genel aramaya odaklan ve metni seç (sonuç penceresinde kendi arama alanı).
 - Ctrl+N: Aktif bölüme göre yeni iş, proje, toplantı veya personel oluştur.
-- Ctrl+S: Açık düzenleme formunu kaydet.
+- Ctrl+S: Açık düzenleme formunu kaydet. Düzenleme pencereleri (iş, proje, personel, toplantı, bilgi notu) kayıttan sonra
+  açık kalır; **Kapat** (Esc) kapatır ve kaydedilmemiş değişiklik varsa önce sorar.
 - F5: Ana ekranı veya arama sonuçlarını yenile.
 - Ctrl+L: Oturumu kilitle ve giriş ekranına dön (ayrı bir kilit düğmesi yoktur).
 - Esc: Açık formu/sonuç penceresini kapat veya vazgeç.
@@ -341,6 +423,9 @@ Dosya başlığı da doğrulanır; yanlış parola veya değiştirilmiş içerik
 Kaydetme şifreli geçici dosya + atomik değiştirme kullanır. Kaydetme başarısızsa
 bellekteki değişiklik geri alınır. Aynı kasayı iki süreç açamaz.
 
+E-posta ile gönderme isteğe bağlıdır: oturum tarayıcıda açılır (PKCE'li OAuth), parola SyncWork'e girmez; yalnızca
+oturum yenileme anahtarı şifreli veritabanında saklanır, ekler bellekten gönderilir. E-postanın kendisi şifresizdir.
+
 Bu, diskteki uygulama verisini korur; açık oturumun RAM'i, işletim sistemi
 swap/hibernation/crash dump dosyaları ve ekran görüntüleri üzerinde güvence vermez.
 Veritabanının tamamı belleğe alındığından kişisel kullanım boyutları hedeflenir.
@@ -377,7 +462,7 @@ Verileri elle kopyalayacaksanız yalnızca `.wcal` dosyasını değil, `data`
 klasörünün tamamını kopyalayın; en kolayı **Şifreli Yedek Al** ile tek bir
 `.wcalbak` dosyası almaktır.
 
-Word çıktısı, eklerin **Farklı Kaydet** kopyaları ve Word/Excel eklerinin açılırken
+Eklerin **Farklı Kaydet** kopyaları ve Word/Excel eklerinin açılırken
 oluşturulan geçici kopyaları **şifresizdir**. Dil tercihi (`data/preferences.json`)
 şifresizdir ve yalnızca dil kodunu içerir.
 
@@ -401,7 +486,8 @@ görüntülerini örnek verilerle yeniden üretir; gerçek veritabanını açmaz
 
 Kaynaklar: `syncwork/storage.py` şifreleme, atomik kayıt ve şema geçişleri;
 `attachments.py` ek dosyası şifrelemesi, tür denetimi, geçici kopyalar;
-`service.py` iş kuralları, ekler, yedekleme, aktarım, Word çıktısı; `ui.py`
+`service.py` iş kuralları, ekler, yedekleme, aktarım; `mail.py` ve `mail_ui.py` Microsoft 365 ile
+e-posta gönderimi (oturum, Graph, e-posta penceresi); `ui.py`
 PySide6 arayüzü ve görüntüleyiciler; `cad_views.py` STEP 3B görünümleri (ayrı süreçte);
 `kicad_view.py` KiCad olmadan şema, kart ve footprint çizimi; `i18n.py` ve `lang_en.py` arayüz dili;
 `manual/` kullanım kılavuzu (HTML + ekran görüntüleri); `assets/` logo ve ikon
